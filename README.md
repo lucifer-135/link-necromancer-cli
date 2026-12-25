@@ -52,7 +52,7 @@ Use lychee to find broken links quickly in any kind of file, or to check relativ
 | `necro` CLI | `scan`, `fix`, `check`, `baseline` and `lock`, with pretty, JSON, SARIF, Markdown and patch output. | [packages/cli/README.md](packages/cli/README.md) |
 | GitHub Action | `pr` mode checks the lines a pull request changes. `patrol` mode checks every file and opens a Resurrection pull request with the safe fixes. See it at work in [this pull request](https://github.com/lucifer-135/haunted-docs/pull/1). | [packages/action/README.md](packages/action/README.md) |
 | Web app | Shows each finding of a public GitHub repository as a then-and-now comparison. | [apps/web/README.md](apps/web/README.md) |
-| MCP server | Gives agents that cite sources the tools `check_link`, `resurrect_link`, `seance` and `scan_path` over stdio. | [packages/mcp/](packages/mcp/) |
+| MCP server | Gives agents that cite sources the tools `check_link`, `resurrect_link`, `seance` and `scan_path` over stdio. | [packages/mcp/README.md](packages/mcp/README.md) |
 
 ## How a verdict is reached
 
