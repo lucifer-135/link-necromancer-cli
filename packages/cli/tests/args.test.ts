@@ -178,6 +178,11 @@ describe("parseCommand: check", () => {
 
   it("passes a non-http URL through so the command can report it as skipped", () => {
     expect(parseCommand(["check", "ftp://example.org/x"])).toMatchObject({ url: "ftp://example.org/x" });
+    expect(parseCommand(["check", "mailto:x"])).toMatchObject({ url: "mailto:x" });
+  });
+
+  it("rejects an address without a scheme and suggests https://", () => {
+    expect(usageError(["check", "nodejs.org"]).message).toContain("https://nodejs.org");
   });
 });
 

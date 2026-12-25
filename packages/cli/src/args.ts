@@ -191,12 +191,18 @@ function parseFix(p: Parsed): Command {
   return cmd;
 }
 
+const URI_SCHEME = /^[a-z][a-z0-9+.-]*:/i;
+
 function parseCheck(p: Parsed): Command {
   if (p.positionals.length === 0 || p.positionals[0] === "") {
     throw new UsageError("necro check needs a URL");
   }
   if (p.positionals.length > 1) throw new UsageError("necro check takes exactly one URL");
-  const cmd: Extract<Command, { name: "check" }> = { name: "check", url: p.positionals[0]! };
+  const url = p.positionals[0]!;
+  if (!URI_SCHEME.test(url)) {
+    throw new UsageError(`necro check needs a URL with a scheme (did you mean https://${url}?)`);
+  }
+  const cmd: Extract<Command, { name: "check" }> = { name: "check", url };
   const linkedAt = str(p, "linked-at");
   if (linkedAt !== undefined) cmd.linkedAt = parseIsoDate(linkedAt);
   return cmd;
