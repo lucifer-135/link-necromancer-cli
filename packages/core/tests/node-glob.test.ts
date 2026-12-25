@@ -4,6 +4,7 @@
 
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { cpuTimeMs } from "./support/cpu-time.js";
 import { compileGlob, matchesAny } from "../src/node/index.js";
 import { GLOB_LIMITS } from "../src/node/glob.js";
 
@@ -135,9 +136,9 @@ describe("compileGlob: worst cases finish quickly", () => {
   const LIMIT_MS = 2_000;
 
   function timed(pattern: string, path: string): { ms: number; result: boolean } {
-    const start = performance.now();
+    const start = cpuTimeMs();
     const result = compileGlob(pattern).test(path);
-    return { ms: performance.now() - start, result };
+    return { ms: cpuTimeMs() - start, result };
   }
 
   it.each<[string, string, string]>([
@@ -159,9 +160,9 @@ describe("compileGlob: worst cases finish quickly", () => {
   it("matches a 1,000-character pattern against a 4,000-character path within the limit", () => {
     const pattern = ("**/" + "*{a,b}?[!/]").repeat(70).slice(0, GLOB_LIMITS.maxPatternLength);
     const path = "ab/".repeat(1333) + "c";
-    const start = performance.now();
+    const start = cpuTimeMs();
     compileGlob(pattern).test(path);
-    expect(performance.now() - start).toBeLessThan(LIMIT_MS);
+    expect(cpuTimeMs() - start).toBeLessThan(LIMIT_MS);
   });
 });
 

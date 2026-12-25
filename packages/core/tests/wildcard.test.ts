@@ -4,6 +4,7 @@
 
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { cpuTimeMs } from "./support/cpu-time.js";
 import { compileWildcard, matchesWildcard } from "../src/wildcard.js";
 
 /** Oracle for small inputs: the same language as a RegExp. */
@@ -107,8 +108,8 @@ describe("matchesWildcard: worst cases finish quickly", () => {
     ["prefix and suffix overlap", "a".repeat(50_000) + "*" + "a".repeat(50_001), "a".repeat(100_000)],
     ["no star, near-equal", "a".repeat(100_000) + "b", "a".repeat(100_001)],
   ])("%s", (_label, pattern, text) => {
-    const start = performance.now();
+    const start = cpuTimeMs();
     expect(matchesWildcard(pattern, text)).toBe(false);
-    expect(performance.now() - start).toBeLessThan(LIMIT_MS);
+    expect(cpuTimeMs() - start).toBeLessThan(LIMIT_MS);
   });
 });
