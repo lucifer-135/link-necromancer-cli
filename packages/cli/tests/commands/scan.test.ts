@@ -84,6 +84,16 @@ describe("scan", () => {
     expect(written).not.toContain("\u001b[");
   });
 
+  it("--output fails before scanning when the parent folder does not exist", async () => {
+    const ports = fakePorts({ pages });
+    const h = harness(root, ports);
+    const ctx = await createContext(h.deps);
+    await expect(scanCommand(cmd({ output: "reports/out.json" }), ctx)).rejects.toThrow(
+      '--output: the folder "reports" does not exist',
+    );
+    expect(ports.requests).toHaveLength(0);
+  });
+
   it("reports the hidden count on stderr; machine formats hold only visible findings", async () => {
     await writeFiles(root, { [BASELINE_PATH]: serializeBaseline([fingerprint("docs/a.md", GONE, "http-404")]) });
     const { out, err } = await runScan({ format: "json" });

@@ -3,9 +3,11 @@
  * says the visible findings meet the failure threshold.
  */
 
+import { stat } from "node:fs/promises";
 import path from "node:path";
 import { formatReport, shouldFail } from "@link-necromancer/core";
 import type { Command } from "../args.js";
+import { CliError } from "../errors.js";
 import type { ExitCode } from "../main.js";
 import { writeReport } from "../output.js";
 import { formatPretty, shouldColor } from "../pretty.js";
@@ -20,6 +22,15 @@ export function hiddenNote(hidden: number): string | undefined {
 }
 
 export async function scanCommand(cmd: ScanCommand, ctx: CommandContext): Promise<ExitCode> {
+  if (cmd.output !== undefined) {
+    const outFile = path.resolve(ctx.root, cmd.output);
+    const outDir = path.dirname(outFile);
+    const exists = await stat(outDir).then((s) => s.isDirectory(), () => false);
+    if (!exists) {
+      throw new CliError(`--output: the folder "${path.dirname(cmd.output)}" does not exist`);
+    }
+  }
+
   const p = await prepare(
     {
       paths: cmd.paths,
