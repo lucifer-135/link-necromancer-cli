@@ -8,6 +8,7 @@
  * the containment checks, never through a symbolic link.
  */
 
+import { access, constants } from "node:fs/promises";
 import {
   applyFixes,
   createResurrectCache,
@@ -39,7 +40,9 @@ export function containedIo(root: string): PatchIo {
       return read.content;
     },
     async writeFile(file, data) {
-      await writeFileAtomic(await resolveInside(root, file), data);
+      const target = await resolveInside(root, file);
+      await access(target, constants.W_OK);
+      await writeFileAtomic(target, data);
     },
   };
 }

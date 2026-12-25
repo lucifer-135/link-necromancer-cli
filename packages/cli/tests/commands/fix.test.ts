@@ -159,4 +159,19 @@ describe("fix", () => {
 
     expect((await stat(script)).mode & 0o777).toBe(0o755);
   });
+
+  it.skipIf(process.platform === "win32")("containedIo refuses to overwrite a read-only file", async () => {
+    const readonly = join(root, "readonly.md");
+    await writeFile(readonly, "keep this\n", "utf8");
+    await chmod(readonly, 0o444);
+
+    try {
+      await expect(
+        containedIo(root).writeFile("readonly.md", Buffer.from("overwrite\n", "utf8")),
+      ).rejects.toMatchObject({ code: "EACCES" });
+      expect(await readFile(readonly, "utf8")).toBe("keep this\n");
+    } finally {
+      await chmod(readonly, 0o644);
+    }
+  });
 });
