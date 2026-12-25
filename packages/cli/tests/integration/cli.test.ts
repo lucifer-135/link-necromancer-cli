@@ -7,7 +7,7 @@ import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import type { CdxCapture, GitHubOwnerStatus, Ports } from "@link-necromancer/core";
 import { createGit } from "@link-necromancer/core/node";
 import { makeMockGitHubClient } from "@link-necromancer/core/testing";
@@ -91,6 +91,10 @@ async function noPwned(dir: string): Promise<void> {
 }
 
 describe("necro on a repository with hostile names", () => {
+  afterEach(async () => {
+    await removeDir(join(root, ".necromancer"));
+  });
+
   it("scan finds every file and exits by failOn", async () => {
     const { code, out } = await necro(["scan", "--format", "json", "--no-seance"]);
     expect(code).toBe(0);
