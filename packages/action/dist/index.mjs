@@ -74907,7 +74907,7 @@ function parseWithHandler(type, src) {
     case "workflow":
       return [...extractBareUrls(src.text), ...workflowHits(src.text)].sort((a, b) => a.urlStart - b.urlStart);
     case "text":
-      return extractBareUrls(src.text);
+      return extractBareUrls(src.text.replace(/[。、「」『』“”]/g, " "));
   }
 }
 function workflowHits(text5) {

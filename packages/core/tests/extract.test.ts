@@ -491,6 +491,32 @@ describe("bare-url extraction", () => {
     }
   });
 
+  it.each([
+    ["https://example.org/fs.html。", ["https://example.org/fs.html"]],
+    ["「https://example.org/path.html」を見る", ["https://example.org/path.html"]],
+    [
+      "https://example.org/a、https://example.org/b",
+      ["https://example.org/a", "https://example.org/b"],
+    ],
+    ["https://example.org/a「説明」", ["https://example.org/a"]],
+    ["https://example.org/a『説明』", ["https://example.org/a"]],
+    ["『https://example.org/a』を読む", ["https://example.org/a"]],
+    ["https://example.org/a“说明”", ["https://example.org/a"]],
+    ["“https://example.org/a”后文", ["https://example.org/a"]],
+    ["https://example.org/wiki/日本", ["https://example.org/wiki/日本"]],
+    ["https://example.org/%E3%80%82", ["https://example.org/%E3%80%82"]],
+  ] as const)("finds the plain text URLs in %s", async (text, expected) => {
+    const buf = Buffer.from(text, "utf8");
+    const occs = await extractUrls(buf, "notes.txt", noBlame, cfg);
+    assertRanges(buf, occs);
+    expect(occs.map((o) => o.rawUrl)).toEqual(expected);
+  });
+
+  it("keeps the full stop in a Markdown autolink", async () => {
+    const { occs } = await md("https://example.org/fs.html。");
+    expect(occs.map((o) => o.rawUrl)).toEqual(["https://example.org/fs.html。"]);
+  });
+
   it("returns nothing for binary content", async () => {
     const buf = Buffer.concat([Buffer.from("https://bin.example.org "), Buffer.from([0, 1, 2, 3])]);
     expect(await extractUrls(buf, "img.png", noBlame, cfg)).toEqual([]);

@@ -91,7 +91,9 @@ function parseWithHandler(type: FileType, src: SourceText): RawHit[] {
     case "workflow":
       return [...extractBareUrls(src.text), ...workflowHits(src.text)].sort((a, b) => a.urlStart - b.urlStart);
     case "text":
-      return extractBareUrls(src.text);
+      // Each separator occupies one UTF-16 code unit. Replacing it with a space
+      // keeps offsets into the original text, even for a second URL on the same line.
+      return extractBareUrls(src.text.replace(/[。、「」『』“”]/g, " "));
   }
 }
 
