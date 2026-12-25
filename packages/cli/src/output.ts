@@ -8,7 +8,7 @@
  */
 
 import { randomBytes } from "node:crypto";
-import { open, rename, rm } from "node:fs/promises";
+import { open, rename, rm, stat } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 
 export interface ReportTarget {
@@ -30,14 +30,26 @@ function writeStream(stream: NodeJS.WritableStream, text: string): Promise<void>
   });
 }
 
-async function writeFileAtomic(file: string, text: string): Promise<void> {
+async function existingMode(file: string): Promise<number> {
+  try {
+    return (await stat(file)).mode & 0o777;
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") return 0o644;
+    throw err;
+  }
+}
+
+export async function writeFileAtomic(file: string, data: string | Buffer, mode?: number): Promise<void> {
+  const fileMode = mode ?? (await existingMode(file));
   const temp = join(dirname(file), `.${basename(file)}.${randomBytes(6).toString("hex")}.tmp`);
   let created = false;
   try {
-    const handle = await open(temp, "wx", 0o644);
+    const handle = await open(temp, "wx", fileMode);
     created = true;
     try {
-      await handle.writeFile(text, "utf8");
+      if (process.platform !== "win32") await handle.chmod(fileMode);
+      if (typeof data === "string") await handle.writeFile(data, "utf8");
+      else await handle.writeFile(data);
       await handle.sync();
     } finally {
       await handle.close();
