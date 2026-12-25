@@ -67,6 +67,21 @@ describe("parseConfigText defaults", () => {
 });
 
 describe("parseConfigText warnings", () => {
+  const longKey = "exlude".repeat(7);
+  it.each([
+    ["exlude", { exlude: ["CHANGELOG.md"] }, ' (did you mean "exclude"?)'],
+    ["timeoutMS", { timeoutMS: 5000 }, ' (did you mean "timeoutMs"?)'],
+    ["seance.enabeld", { seance: { enabeld: false } }, ' (did you mean "seance.enabled"?)'],
+    ["colour", { colour: "red" }, ""],
+    ["ixclude", { ixclude: ["a"] }, ""],
+    ["seance.exlude", { seance: { exlude: true } }, ""],
+    [longKey, { [longKey]: true }, ""],
+  ] as const)("only suggests nearby keys in the same object for %s", (key, input, hint) => {
+    const { warnings, config } = parseConfigText(JSON.stringify(input), "cfg.json");
+    expect(warnings).toEqual([`cfg.json: unknown key "${key}" ignored${hint}`]);
+    expect(config).toEqual(parseConfigText("{}", "cfg.json").config);
+  });
+
   it("ignores $schema and warns about unknown keys, nested ones included", () => {
     const { warnings, config } = parseConfigText(
       JSON.stringify({ $schema: "./s.json", colour: "red", seance: { enabled: false, foo: 1 } }),

@@ -103623,13 +103623,43 @@ var PROTOTYPE_KEYS2 = /* @__PURE__ */ new Set(["__proto__", "constructor", "prot
 function isObject2(v) {
   return typeof v === "object" && v !== null && !Array.isArray(v);
 }
+function editDistance(key2, candidate) {
+  let row = Array.from({ length: candidate.length + 1 }, (_, j) => j);
+  for (let i2 = 0; i2 < key2.length; i2++) {
+    const next = [i2 + 1];
+    for (let j = 0; j < candidate.length; j++) {
+      const substitution = row[j] + (key2[i2] === candidate[j] ? 0 : 1);
+      next.push(Math.min(row[j + 1] + 1, next[j] + 1, substitution));
+    }
+    row = next;
+  }
+  return row[candidate.length];
+}
+function suggestKey(key2, known) {
+  if (key2.length > 40) return void 0;
+  const limit = key2.length <= 3 ? 1 : 2;
+  let best = limit + 1;
+  let suggestion;
+  for (const candidate of known) {
+    if (Math.abs(candidate.length - key2.length) > limit) continue;
+    const distance = editDistance(key2, candidate);
+    if (distance < best) {
+      best = distance;
+      suggestion = candidate;
+    } else if (distance === best) {
+      suggestion = void 0;
+    }
+  }
+  return suggestion;
+}
 function stripUnknown(obj, at2, warn) {
   const known = Object.hasOwn(KNOWN_KEYS, at2) ? KNOWN_KEYS[at2] : [];
   const out = {};
   for (const key2 of Object.keys(obj)) {
-    const keyPath = at2 === "" ? key2 : `${at2}.${key2}`;
     if (!known.includes(key2) && !PROTOTYPE_KEYS2.has(key2)) {
-      warn(keyPath);
+      const prefix = at2 === "" ? "" : `${at2}.`;
+      const suggestion = suggestKey(key2, known);
+      warn(prefix + key2, suggestion && prefix + suggestion);
       continue;
     }
     const value = obj[key2];
@@ -103653,7 +103683,10 @@ function parseConfigText(text5, source) {
   }
   if (!isObject2(json)) invalid(source, "config must be a JSON object");
   const warnings = [];
-  const stripped = stripUnknown(json, "", (key2) => warnings.push(`${source}: unknown key "${key2}" ignored`));
+  const stripped = stripUnknown(json, "", (key2, suggestion) => {
+    const hint = suggestion ? ` (did you mean "${suggestion}"?)` : "";
+    warnings.push(`${source}: unknown key "${key2}" ignored${hint}`);
+  });
   if (stripped.failOn !== void 0 && !FAIL_ON.includes(stripped.failOn)) {
     invalid(source, `failOn: must be one of ${FAIL_ON.join(", ")}`);
   }
