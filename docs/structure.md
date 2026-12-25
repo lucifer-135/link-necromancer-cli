@@ -3,9 +3,11 @@
 ## Directory tree
 
 ```
-link-necromancer/
+link-necromancer-cli/
   .github/
-    workflows/    ci.yml; links.yml
+    ISSUE_TEMPLATE/ bug_report.yml, config.yml, feature_request.yml, wrong_verdict.yml
+    workflows/      ci.yml; links.yml
+    pull_request_template.md
   packages/
     core/         verdict engine, extraction, normalization, SSRF guard, séance, resurrection,
                   patcher, cache, links.lock (src/lock/), runs-code detection (src/exec/);
@@ -24,17 +26,28 @@ link-necromancer/
   examples/
     haunted-docs/ demo docs with planted links for every verdict; copied to a public repository
                   and scanned live, so no link in it uses a name anyone could register
-  docs/           this file, verdict-rules.md, security-rules.md
-  necromancer.config.json
-  links.lock
+  docs/           this file, verdict-rules.md, verdicts.md, security-rules.md, images/
+  scripts/        npm packaging script, docs checks, and their tests
+  CHANGELOG.md
+  CODE_OF_CONDUCT.md
+  CONTRIBUTING.md
   LICENSE         Apache-2.0
   README.md
+  SECURITY.md
+  eslint.config.js
+  links.lock
+  necromancer.config.json
+  package.json
+  pnpm-lock.yaml
+  pnpm-workspace.yaml
+  tsconfig.base.json
+  vitest.config.ts
 ```
 
 ## Package boundaries
 
 **`packages/core`** owns:
-- URL extraction (Markdown/MDX via remark, HTML via rehype, `package.json` fields, bare-URL regex) and runs-code detection.
+- URL extraction (Markdown/MDX via remark, HTML via parse5, `package.json` fields, bare-URL regex) and runs-code detection.
 - Normalization and the SSRF guard (before every connection and redirect hop).
 - The verdict classifier: DNS, HTTP, parked check, soft-404 probe, fragment check, re-registration check, séance, lock drift.
 - Resurrection: finding, ranking and verifying fix candidates.
