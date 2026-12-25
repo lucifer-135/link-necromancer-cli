@@ -41,7 +41,6 @@
     "diff": "^9.0.0",
     "linkedom": "^0.18.15",
     "parse5": "^8.1.1",
-    "rehype-parse": "^9.0.1",
     "remark-gfm": "^4.0.1",
     "remark-mdx": "^3.1.1",
     "remark-parse": "^11.0.0",
