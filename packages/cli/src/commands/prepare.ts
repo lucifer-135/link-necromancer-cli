@@ -211,11 +211,7 @@ async function checkPathArgs(root: string, paths: readonly string[]): Promise<vo
 export async function selectCandidates(ctx: CommandContext, paths: readonly string[], config: SurfaceConfig): Promise<string[]> {
   await checkPathArgs(ctx.root, paths);
   return selectFiles(ctx.root, paths, { include: config.include, exclude: config.exclude }, ctx.git, {
-    onSkip: (file, reason) => {
-      // Every file that matches no include glob is reported as unsupported-type; that is not news.
-      if (reason === "unsupported-type") return;
-      warnUnread(ctx, file, SKIP_TEXT[reason]);
-    },
+    onSkip: (file, reason) => warnUnread(ctx, file, SKIP_TEXT[reason]),
   });
 }
 

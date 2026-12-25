@@ -22,6 +22,16 @@ async function necro(args: string[]) {
 }
 
 describe("files whose links cannot be read", () => {
+  it("warns for a named unsupported file but not when scanning its folder", async () => {
+    await writeFiles(root, { "docs/notes.yaml": "key: value" });
+    const named = await necro(["scan", "docs/notes.yaml", "--no-seance"]);
+    expect(named.code).toBe(0);
+    expect(named.err).toContain('necro: skipped "docs/notes.yaml": its type is not scanned');
+    const folder = await necro(["scan", "docs", "--no-seance"]);
+    expect(folder.code).toBe(0);
+    expect(folder.err).not.toContain("notes.yaml");
+  });
+
   it("scan reports a dead link in a file that is nested too deeply for the parser", async () => {
     await writeFiles(root, { "deep.md": DEEP });
     const { code, out } = await necro(["scan", "--no-seance", "--fail-on", "ghost"]);
