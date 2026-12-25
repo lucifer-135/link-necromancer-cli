@@ -413,6 +413,20 @@ describe("formatMarkdown", () => {
     expect(formatMarkdown([], CONFIG)).toMatch(/no findings/i);
   });
 
+  it("picks the auto-applicable fix on a confidence tie, in either order", () => {
+    const manual = { url: "https://example.org/manual", confidence: 0.9, source: "sitemap" as const, autoApply: false };
+    const auto = { url: "https://example.org/auto", confidence: 0.9, source: "live-redirect" as const, autoApply: true };
+    for (const fixes of [
+      [manual, auto],
+      [auto, manual],
+    ]) {
+      const out = formatMarkdown([finding("ghost", "http-404", { fixes })], CONFIG);
+      const fixLine = out.split("\n").find((l) => l.includes("Fix:"))!;
+      expect(fixLine).toContain("`https://example.org/auto`");
+      expect(fixLine).not.toContain("example.org/manual");
+    }
+  });
+
   describe("hostile file names and URLs", () => {
     const hostile = finding("ghost", "http-404", {
       occurrences: [

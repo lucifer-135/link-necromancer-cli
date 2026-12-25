@@ -95,9 +95,14 @@ function entry(f: Finding): string[] {
   return out;
 }
 
+/** Highest confidence first; on a tie an auto-applicable candidate wins. */
 function bestFix(fixes: FixCandidate[]): FixCandidate | undefined {
   let best: FixCandidate | undefined;
-  for (const f of fixes) if (!best || f.confidence > best.confidence) best = f;
+  for (const c of fixes) {
+    if (!best || c.confidence > best.confidence || (c.confidence === best.confidence && c.autoApply && !best.autoApply)) {
+      best = c;
+    }
+  }
   return best;
 }
 
