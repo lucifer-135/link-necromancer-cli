@@ -402,6 +402,44 @@ describe("package.json extraction", () => {
     }
   });
 
+  it("extracts author.url, contributors[].url and maintainers[].url from object entries", async () => {
+    const pkg = `{
+  "author": { "name": "Alice", "url": "https://alice.example.org" },
+  "contributors": [
+    "Bob <bob@example.org> (https://bob.example.org)",
+    { "name": "Carol" },
+    { "name": "Dave", "url": "https://dave.example.org" }
+  ],
+  "maintainers": [
+    { "name": "Eve", "url": "https://eve.example.org" }
+  ]
+}
+`;
+    const buf = Buffer.from(pkg, "utf8");
+    const occs = await extractUrls(buf, "package.json", noBlame, cfg);
+    assertRanges(buf, occs);
+    expect(occs.map((o) => [o.linkText, o.rawUrl, o.url])).toEqual([
+      ["author.url", "https://alice.example.org", "https://alice.example.org"],
+      ["contributors[2].url", "https://dave.example.org", "https://dave.example.org"],
+      ["maintainers[0].url", "https://eve.example.org", "https://eve.example.org"],
+    ]);
+    for (const o of occs) {
+      expect(o.kind).toBe("pkg-field");
+      expect(bytesAt(buf, o.nodeRange)).toBe(`"${o.rawUrl}"`);
+    }
+  });
+
+  it("skips string-form author and non-array contributors or maintainers", async () => {
+    const pkg = `{
+  "author": "Alice <alice@example.org> (https://alice.example.org)",
+  "contributors": { "name": "Bob", "url": "https://bob.example.org" },
+  "maintainers": "Carol (https://carol.example.org)"
+}
+`;
+    const occs = await extractUrls(Buffer.from(pkg, "utf8"), "package.json", noBlame, cfg);
+    expect(occs).toEqual([]);
+  });
+
   it("accepts funding as a single string or a single object", async () => {
     const a = await extractUrls(
       Buffer.from('{"funding": "https://f.example.org/s"}'),
