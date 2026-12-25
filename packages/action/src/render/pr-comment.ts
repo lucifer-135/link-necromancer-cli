@@ -106,21 +106,44 @@ function rowsFor(f: CommentFinding, searched: ReadonlySet<Finding>): string[] {
   return locations.map((l) => `| ${verdict} | ${cell(l.where)} | ${cell(l.url)} | ${reason} | ${conf} | ${fix} |`);
 }
 
-function undecidedList(unknown: readonly CommentFinding[]): string[] {
-  if (unknown.length === 0) return [];
-  const lines = [
-    "",
-    `**Could not decide (${unknown.length})**: the site blocked the check or did not answer. These are not counted as dead.`,
-    "",
-  ];
-  for (const f of unknown.slice(0, MAX_UNDECIDED)) {
+function isNeverRequested(f: CommentFinding): boolean {
+  return f.reasonCode === "skipped" && f.evidence.httpStatus === undefined;
+}
+
+function unknownEntries(items: readonly CommentFinding[]): string[] {
+  const lines: string[] = [];
+  for (const f of items.slice(0, MAX_UNDECIDED)) {
     const occ = sortedOccurrences(f)[0];
     const where = occ ? `${code(`${occ.file}:${occ.line}`)} ` : "";
     const kinds = runsCodeOf(f);
     const label = kinds.length > 0 ? ` (**Runs code: ${kinds.join(", ")}**)` : "";
     lines.push(`- ${where}${code(occ ? occ.url : findingUrl(f))}: ${f.reasonCode}${label}`);
   }
-  if (unknown.length > MAX_UNDECIDED) lines.push(`- …and ${unknown.length - MAX_UNDECIDED} more`);
+  if (items.length > MAX_UNDECIDED) lines.push(`- …and ${items.length - MAX_UNDECIDED} more`);
+  return lines;
+}
+
+function undecidedList(unknown: readonly CommentFinding[]): string[] {
+  if (unknown.length === 0) return [];
+  const notChecked = unknown.filter(isNeverRequested);
+  const undecided = unknown.filter((f) => !isNeverRequested(f));
+  const lines: string[] = [];
+  if (undecided.length > 0) {
+    lines.push(
+      "",
+      `**Could not decide (${undecided.length})**: the site blocked the check or did not answer. These are not counted as dead.`,
+      "",
+      ...unknownEntries(undecided),
+    );
+  }
+  if (notChecked.length > 0) {
+    lines.push(
+      "",
+      `**Not checked (${notChecked.length})**: reserved names, private addresses and ignored links.`,
+      "",
+      ...unknownEntries(notChecked),
+    );
+  }
   return lines;
 }
 

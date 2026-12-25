@@ -103995,21 +103995,42 @@ function rowsFor(f, searched) {
   const locations = occs.length > 0 ? occs.map((o) => ({ where: `${o.file}:${o.line}`, url: o.url })) : [{ where: "", url: findingUrl2(f) }];
   return locations.map((l) => `| ${verdict} | ${cell(l.where)} | ${cell(l.url)} | ${reason} | ${conf} | ${fix2} |`);
 }
-function undecidedList(unknown) {
-  if (unknown.length === 0) return [];
-  const lines = [
-    "",
-    `**Could not decide (${unknown.length})**: the site blocked the check or did not answer. These are not counted as dead.`,
-    ""
-  ];
-  for (const f of unknown.slice(0, MAX_UNDECIDED)) {
+function isNeverRequested(f) {
+  return f.reasonCode === "skipped" && f.evidence.httpStatus === void 0;
+}
+function unknownEntries(items) {
+  const lines = [];
+  for (const f of items.slice(0, MAX_UNDECIDED)) {
     const occ = sortedOccurrences(f)[0];
     const where = occ ? `${code4(`${occ.file}:${occ.line}`)} ` : "";
     const kinds = runsCodeOf(f);
     const label = kinds.length > 0 ? ` (**Runs code: ${kinds.join(", ")}**)` : "";
     lines.push(`- ${where}${code4(occ ? occ.url : findingUrl2(f))}: ${f.reasonCode}${label}`);
   }
-  if (unknown.length > MAX_UNDECIDED) lines.push(`- …and ${unknown.length - MAX_UNDECIDED} more`);
+  if (items.length > MAX_UNDECIDED) lines.push(`- …and ${items.length - MAX_UNDECIDED} more`);
+  return lines;
+}
+function undecidedList(unknown) {
+  if (unknown.length === 0) return [];
+  const notChecked = unknown.filter(isNeverRequested);
+  const undecided = unknown.filter((f) => !isNeverRequested(f));
+  const lines = [];
+  if (undecided.length > 0) {
+    lines.push(
+      "",
+      `**Could not decide (${undecided.length})**: the site blocked the check or did not answer. These are not counted as dead.`,
+      "",
+      ...unknownEntries(undecided)
+    );
+  }
+  if (notChecked.length > 0) {
+    lines.push(
+      "",
+      `**Not checked (${notChecked.length})**: reserved names, private addresses and ignored links.`,
+      "",
+      ...unknownEntries(notChecked)
+    );
+  }
   return lines;
 }
 function lockChangeList(urls) {
