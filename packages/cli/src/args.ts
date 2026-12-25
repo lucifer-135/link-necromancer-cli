@@ -127,13 +127,52 @@ function flag(p: Parsed, key: string): boolean {
   return p.values[key] === true;
 }
 
+const COMMAND_NAMES = ["scan", "fix", "check", "baseline", "lock", "help"] as const;
+
+function editDistance(a: string, b: string): number {
+  const rows = Array.from({ length: a.length + 1 }, (_, i) => i);
+  for (let j = 1; j <= b.length; j++) {
+    let previous = rows[0] ?? 0;
+    rows[0] = j;
+    for (let i = 1; i <= a.length; i++) {
+      const current = rows[i] ?? 0;
+      rows[i] = Math.min(
+        current + 1,
+        (rows[i - 1] ?? 0) + 1,
+        previous + (a[i - 1] === b[j - 1] ? 0 : 1),
+      );
+      previous = current;
+    }
+  }
+  return rows[a.length] ?? 0;
+}
+
+function suggestCommand(input: string): string | undefined {
+  const typed = input.replace(/^-+/, "");
+  let best: string | undefined;
+  let bestDistance = 3;
+  for (const name of COMMAND_NAMES) {
+    const distance = editDistance(typed, name);
+    if (distance < bestDistance) {
+      best = name;
+      bestDistance = distance;
+    }
+  }
+  return bestDistance <= 2 ? best : undefined;
+}
+
 export function parseCommand(argv: readonly string[]): Command {
   const [first, ...rest] = argv;
   if (first === undefined || first === "help" || first === "--help" || first === "-h") {
     return { name: "help" };
   }
   if (!isCommandName(first)) {
-    throw new UsageError(`Unknown command ${JSON.stringify(first)}. Run "necro help" for usage.`);
+    const suggestion = suggestCommand(first);
+    throw new UsageError(
+      `Unknown command ${JSON.stringify(first)}.` +
+        (suggestion ? ` Did you mean "necro ${suggestion}"?` : "") +
+        ` Run "necro help" for usage.`,
+    );
   }
 
   if (first === "lock") return parseLock(rest);

@@ -301,3 +301,22 @@ describe("parseCommand: help and errors", () => {
     expect(err.name).toBe("UsageError");
   });
 });
+
+describe("parseCommand: command suggestions", () => {
+  it.each([
+    ["scna", "scan"],
+    ["chek", "check"],
+    ["basline", "baseline"],
+    ["lok", "lock"],
+    ["hlep", "help"],
+    ["--scan", "scan"],
+  ])("suggests %s -> %s", (typed, suggested) => {
+    const err = usageError([typed]);
+    expect(err.message).toContain(`Did you mean "necro ${suggested}"?`);
+    expect(err.message).toContain('Run "necro help" for usage.');
+  });
+
+  it("does not suggest a command for an unrelated word", () => {
+    expect(usageError(["xyz"]).message).not.toContain("Did you mean");
+  });
+});
