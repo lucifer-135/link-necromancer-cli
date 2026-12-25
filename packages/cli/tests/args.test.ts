@@ -132,10 +132,11 @@ describe("parseCommand: fix", () => {
 });
 
 describe("parseCommand: check", () => {
-  it("takes one URL", () => {
+  it("takes one URL and defaults to pretty format", () => {
     expect(parseCommand(["check", "https://example.org/a"])).toEqual({
       name: "check",
       url: "https://example.org/a",
+      format: "pretty",
     });
   });
 
@@ -144,8 +145,20 @@ describe("parseCommand: check", () => {
     expect(cmd).toEqual({
       name: "check",
       url: "https://example.org/a",
+      format: "pretty",
       linkedAt: new Date(Date.UTC(2020, 1, 29)),
     });
+  });
+
+  it.each(["pretty", "json"] as const)("accepts --format %s", (format) => {
+    expect(parseCommand(["check", "https://example.org/a", "--format", format])).toMatchObject({ format });
+  });
+
+  it.each(["sarif", "markdown", "html"])("rejects --format %s and names allowed formats", (format) => {
+    const err = usageError(["check", "https://example.org/a", "--format", format]);
+    expect(err.message).toContain("--format");
+    expect(err.message).toContain("pretty");
+    expect(err.message).toContain("json");
   });
 
   it("parses --linked-at with time and offset", () => {
@@ -170,10 +183,9 @@ describe("parseCommand: check", () => {
     usageError(["check", "https://a.example/", "https://b.example/"]);
   });
 
-  it("rejects --no-baseline, --no-seance and --format", () => {
+  it("rejects --no-baseline and --no-seance", () => {
     usageError(["check", "https://example.org/a", "--no-baseline"]);
     usageError(["check", "https://example.org/a", "--no-seance"]);
-    usageError(["check", "https://example.org/a", "--format", "json"]);
   });
 
   it("passes a non-http URL through so the command can report it as skipped", () => {

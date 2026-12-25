@@ -75,6 +75,7 @@ Checks one URL and prints its full evidence. When the verdict is vampire, ghost,
 | Flag | Meaning |
 | --- | --- |
 | `--linked-at <ISO 8601 date>` | The date the link was added, such as `2021-06-01` or `2021-06-01T12:00:00Z`. The séance and the re-registration check use it. |
+| `--format pretty\|json` | Report format. Default `pretty`. `json` prints a JSON array containing the finding and its fix candidates. |
 
 ### `necro baseline [paths...]`
 

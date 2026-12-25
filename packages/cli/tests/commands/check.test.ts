@@ -28,10 +28,15 @@ afterEach(async () => {
   await removeDir(root);
 });
 
-async function runCheck(url: string, linkedAt?: Date, ports = fakePorts({ pages })) {
+async function runCheck(
+  url: string,
+  linkedAt?: Date,
+  ports = fakePorts({ pages }),
+  format: "pretty" | "json" = "pretty",
+) {
   const h = harness(root, ports);
   const ctx = await createContext(h.deps);
-  const code = await checkCommand({ name: "check", url, ...(linkedAt ? { linkedAt } : {}) }, ctx);
+  const code = await checkCommand({ name: "check", url, format, ...(linkedAt ? { linkedAt } : {}) }, ctx);
   return { code, out: h.stdout.text(), err: h.stderr.text() };
 }
 
@@ -74,5 +79,26 @@ describe("check", () => {
     const { code, out } = await runCheck(GONE);
     expect(out).toContain("ghost/http-404");
     expect(code).toBe(1);
+  });
+
+  it("prints JSON report with verdict and fix candidates when format is json", async () => {
+    const { code, out } = await runCheck(HTTP, undefined, fakePorts({ pages }), "json");
+    expect(code).toBe(0);
+    const parsed = JSON.parse(out) as Array<{
+      verdict: string;
+      reasonCode: string;
+      fixes: Array<{ url: string }>;
+    }>;
+    expect(parsed).toHaveLength(1);
+    expect(parsed[0]!.verdict).toBe("wanderer");
+    expect(parsed[0]!.reasonCode).toBe("https-upgrade");
+    expect(parsed[0]!.fixes.map((f) => f.url)).toContain(ALIVE);
+
+    await writeFiles(root, { "necromancer.config.json": JSON.stringify({ failOn: "ghost" }) });
+    const failing = await runCheck(GONE, undefined, fakePorts({ pages }), "json");
+    expect(failing.code).toBe(1);
+    const failedFindings = JSON.parse(failing.out) as Array<{ verdict: string; reasonCode: string }>;
+    expect(failedFindings[0]!.verdict).toBe("ghost");
+    expect(failedFindings[0]!.reasonCode).toBe("http-404");
   });
 });

@@ -11,6 +11,7 @@ import type { NecroConfig } from "@link-necromancer/core";
 export type FailOn = Exclude<NonNullable<NecroConfig["failOn"]>, "wanderer" | "alive" | "unknown">;
 
 export type ScanFormat = "pretty" | "json" | "sarif" | "markdown";
+export type CheckFormat = "pretty" | "json";
 
 export type Command =
   | {
@@ -24,7 +25,7 @@ export type Command =
       baseline: boolean;
     }
   | { name: "fix"; paths: string[]; dryRun: boolean; minConfidence?: number; seance: boolean; baseline: boolean }
-  | { name: "check"; url: string; linkedAt?: Date }
+  | { name: "check"; url: string; format: CheckFormat; linkedAt?: Date }
   | { name: "baseline"; paths: string[]; seance: boolean }
   | { name: "lock"; paths: string[]; check: boolean; update: boolean; updateUrl?: string; archive: boolean }
   | { name: "help" };
@@ -37,6 +38,7 @@ export class UsageError extends Error {
 }
 
 const FORMATS: readonly ScanFormat[] = ["pretty", "json", "sarif", "markdown"];
+const CHECK_FORMATS: readonly CheckFormat[] = ["pretty", "json"];
 const FAIL_ON: readonly FailOn[] = ["vampire", "ghost", "zombie", "none"];
 
 const USAGE = `Usage:
@@ -44,7 +46,7 @@ const USAGE = `Usage:
              [--changed-since <git-ref>] [--fail-on vampire|ghost|zombie|none]
              [--no-seance] [--no-baseline]
   necro fix [paths...] [--dry-run] [--min-confidence <0..1>] [--no-seance] [--no-baseline]
-  necro check <url> [--linked-at <ISO 8601 date>]
+  necro check <url> [--linked-at <ISO 8601 date>] [--format pretty|json]
   necro baseline [paths...] [--no-seance]
   necro lock [paths...] [--check | --update [<url>]] [--no-archive]
   necro help
@@ -77,7 +79,7 @@ const COMMAND_OPTIONS = {
     "no-seance": { type: "boolean" },
     "no-baseline": { type: "boolean" },
   },
-  check: { ...HELP, "linked-at": { type: "string" } },
+  check: { ...HELP, "linked-at": { type: "string" }, format: { type: "string" } },
   baseline: { ...HELP, "no-seance": { type: "boolean" } },
   lock: {
     ...HELP,
@@ -202,7 +204,11 @@ function parseCheck(p: Parsed): Command {
   if (!URI_SCHEME.test(url)) {
     throw new UsageError(`necro check needs a URL with a scheme (did you mean https://${url}?)`);
   }
-  const cmd: Extract<Command, { name: "check" }> = { name: "check", url };
+  const cmd: Extract<Command, { name: "check" }> = {
+    name: "check",
+    url,
+    format: oneOf(str(p, "format") ?? "pretty", CHECK_FORMATS, "--format"),
+  };
   const linkedAt = str(p, "linked-at");
   if (linkedAt !== undefined) cmd.linkedAt = parseIsoDate(linkedAt);
   return cmd;
