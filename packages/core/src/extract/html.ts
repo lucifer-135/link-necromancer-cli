@@ -1,5 +1,5 @@
 /**
- * HTML extractor: `href`/`src` on <a>, <img>, <link>, <script>, <source>.
+ * HTML extractor for links, embedded resources and media.
  * A `<script src>` is marked `execution: 'script-src'`: the page runs it.
  * A `<link rel="preconnect">` or `rel="dns-prefetch"` names a server, not a
  * page, and is not extracted (R2.12).
@@ -11,7 +11,6 @@
 
 import { parse, parseFragment } from "parse5";
 import type { DefaultTreeAdapterTypes } from "parse5";
-import type { OccurrenceKind } from "../types.js";
 import type { RawHit } from "./source.js";
 import { collapseWhitespace } from "./source.js";
 import { isConnectionHintRel } from "./bare-url.js";
@@ -19,13 +18,19 @@ import { isConnectionHintRel } from "./bare-url.js";
 type Node = DefaultTreeAdapterTypes.Node;
 type Element = DefaultTreeAdapterTypes.Element;
 
-const URL_ATTRS: Record<string, { attr: string; kind: OccurrenceKind }> = {
-  a: { attr: "href", kind: "html-href" },
-  link: { attr: "href", kind: "html-href" },
-  img: { attr: "src", kind: "html-src" },
-  script: { attr: "src", kind: "html-src" },
-  source: { attr: "src", kind: "html-src" },
-};
+const URL_ATTRS = new Map<string, string[]>([
+  ["a", ["href"]],
+  ["area", ["href"]],
+  ["link", ["href"]],
+  ["img", ["src"]],
+  ["script", ["src"]],
+  ["source", ["src"]],
+  ["iframe", ["src"]],
+  ["video", ["src", "poster"]],
+  ["audio", ["src"]],
+  ["embed", ["src"]],
+  ["object", ["data"]],
+]);
 
 function isElement(node: Node): node is Element {
   return "tagName" in node;
@@ -78,14 +83,15 @@ export function extractHtml(html: string, offset = 0, asFragment = false): RawHi
 
   const visit = (node: Node): void => {
     if (isElement(node)) {
-      const spec = URL_ATTRS[node.tagName];
+      const attrs = URL_ATTRS.get(node.tagName);
       const loc = node.sourceCodeLocation;
-      const attr = spec && node.attrs.find((a) => a.name === spec.attr);
-      const attrLoc = spec && loc?.attrs?.[spec.attr];
       // <link rel="preconnect"> and rel="dns-prefetch" name a server, not a page (R2.12).
       const rel = node.tagName === "link" ? node.attrs.find((a) => a.name === "rel") : undefined;
       const hint = rel !== undefined && isConnectionHintRel(rel.value);
-      if (spec && attr && loc && attrLoc && !hint) {
+      for (const attr of node.attrs) {
+        if (!attrs?.includes(attr.name) || hint || !loc || attr.prefix) continue;
+        const attrLoc = loc.attrs?.[attr.name];
+        if (!attrLoc) continue;
         const attrSrc = html.slice(attrLoc.startOffset, attrLoc.endOffset);
         const span = valueSpan(attrSrc);
         if (span && span.end > span.start) {
@@ -97,7 +103,7 @@ export function extractHtml(html: string, offset = 0, asFragment = false): RawHi
           const altAttr = node.attrs.find((a) => a.name === "alt");
           const linkText = isAnchor
             ? collapseWhitespace(textContent(node))
-            : node.tagName === "img"
+            : node.tagName === "img" || node.tagName === "area"
               ? (altAttr?.value ?? "")
               : "";
           hits.push({
@@ -107,8 +113,8 @@ export function extractHtml(html: string, offset = 0, asFragment = false): RawHi
             urlEnd: offset + urlEnd,
             nodeStart: offset + loc.startOffset,
             nodeEnd: offset + nodeEnd,
-            openTagEnd: isAnchor ? offset + startTag.endOffset - 1 : undefined,
-            kind: spec.kind,
+            openTagEnd: isAnchor || node.tagName === "area" ? offset + startTag.endOffset - 1 : undefined,
+            kind: attr.name === "href" ? "html-href" : "html-src",
             linkText,
             ...(node.tagName === "script" ? { execution: "script-src" as const } : {}),
           });

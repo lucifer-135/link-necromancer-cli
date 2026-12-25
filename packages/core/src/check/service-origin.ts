@@ -36,7 +36,7 @@ function isDocumentFile(file: string): boolean {
 
 /**
  * True when the occurrence is a link in a document: a Markdown link, image or
- * autolink, an HTML `<a>` element (the only kind with `openTagEnd`), or a
+ * autolink, an HTML `<a>` or `<area>` link (both have `openTagEnd`), or a
  * bare URL in a document file. Code commands, `<link>`, `<script>`, `<img>`,
  * package.json fields and workflow `uses:` are code or configuration.
  */

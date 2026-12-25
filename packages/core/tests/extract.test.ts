@@ -11,6 +11,7 @@ import { makeMockBlameProvider } from "../src/ports/mocks/blame.js";
 import type { BlameProvider } from "../src/ports/blame.js";
 import type { Occurrence } from "../src/types.js";
 import type { NecroConfig } from "../src/config.js";
+import { isDocumentOccurrence } from "../src/check/service-origin.js";
 import { normalizeUrl } from "../src/normalize/index.js";
 import { hasTemplateText } from "../src/extract/template.js";
 import * as fc from "fast-check";
@@ -272,6 +273,40 @@ describe("markdown extraction", () => {
 });
 
 describe("html extraction", () => {
+  it.each([
+    ["iframe", "src"],
+    ["video", "src"],
+    ["video", "poster"],
+    ["audio", "src"],
+    ["embed", "src"],
+    ["object", "data"],
+    ["area", "href"],
+  ])("extracts the URL bytes for <%s %s>", async (tag, attr) => {
+    const url = "https://example.org/café?x=1&amp;y=2";
+    const buf = Buffer.from(`<p>你好</p><${tag} ${attr} = '${url}'></${tag}>`);
+    const occs = await extractUrls(buf, "page.html", noBlame, cfg);
+    expect(occs).toHaveLength(1);
+    assertRanges(buf, occs);
+    expect(occs[0].rawUrl).toBe(url);
+    expect(occs[0].url).toBe("https://example.org/café?x=1&y=2");
+    expect(occs[0].kind).toBe(tag === "area" ? "html-href" : "html-src");
+    expect(isDocumentOccurrence(occs[0])).toBe(tag === "area");
+    expect(occs[0].execution).toBeUndefined();
+  });
+
+  it("keeps both video URLs in source order and skips srcset lists", async () => {
+    const buf = Buffer.from(
+      '<video poster="https://example.org/cover.jpg" src=https://example.org/movie.mp4></video>' +
+        '<img srcset="https://example.org/small.jpg 1x, https://example.org/large.jpg 2x">',
+    );
+    const occs = await extractUrls(buf, "page.htm", noBlame, cfg);
+    assertRanges(buf, occs);
+    expect(occs.map((o) => o.rawUrl)).toEqual([
+      "https://example.org/cover.jpg",
+      "https://example.org/movie.mp4",
+    ]);
+  });
+
   const html = [
     "<!DOCTYPE html>",
     "<html><head>",

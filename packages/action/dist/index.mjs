@@ -53945,13 +53945,19 @@ function parseFragment(fragmentContext, html2, options) {
 }
 
 // ../core/src/extract/html.ts
-var URL_ATTRS = {
-  a: { attr: "href", kind: "html-href" },
-  link: { attr: "href", kind: "html-href" },
-  img: { attr: "src", kind: "html-src" },
-  script: { attr: "src", kind: "html-src" },
-  source: { attr: "src", kind: "html-src" }
-};
+var URL_ATTRS = /* @__PURE__ */ new Map([
+  ["a", ["href"]],
+  ["area", ["href"]],
+  ["link", ["href"]],
+  ["img", ["src"]],
+  ["script", ["src"]],
+  ["source", ["src"]],
+  ["iframe", ["src"]],
+  ["video", ["src", "poster"]],
+  ["audio", ["src"]],
+  ["embed", ["src"]],
+  ["object", ["data"]]
+]);
 function isElement(node2) {
   return "tagName" in node2;
 }
@@ -53989,13 +53995,14 @@ function extractHtml(html2, offset2 = 0, asFragment2 = false) {
   const hits = [];
   const visit3 = (node2) => {
     if (isElement(node2)) {
-      const spec = URL_ATTRS[node2.tagName];
+      const attrs = URL_ATTRS.get(node2.tagName);
       const loc = node2.sourceCodeLocation;
-      const attr = spec && node2.attrs.find((a) => a.name === spec.attr);
-      const attrLoc = spec && loc?.attrs?.[spec.attr];
       const rel = node2.tagName === "link" ? node2.attrs.find((a) => a.name === "rel") : void 0;
       const hint = rel !== void 0 && isConnectionHintRel(rel.value);
-      if (spec && attr && loc && attrLoc && !hint) {
+      for (const attr of node2.attrs) {
+        if (!attrs?.includes(attr.name) || hint || !loc || attr.prefix) continue;
+        const attrLoc = loc.attrs?.[attr.name];
+        if (!attrLoc) continue;
         const attrSrc = html2.slice(attrLoc.startOffset, attrLoc.endOffset);
         const span = valueSpan(attrSrc);
         if (span && span.end > span.start) {
@@ -54005,7 +54012,7 @@ function extractHtml(html2, offset2 = 0, asFragment2 = false) {
           const startTag = loc.startTag ?? loc;
           const nodeEnd = isAnchor ? loc.endTag?.endOffset ?? loc.endOffset : loc.endOffset;
           const altAttr = node2.attrs.find((a) => a.name === "alt");
-          const linkText = isAnchor ? collapseWhitespace(textContent(node2)) : node2.tagName === "img" ? altAttr?.value ?? "" : "";
+          const linkText = isAnchor ? collapseWhitespace(textContent(node2)) : node2.tagName === "img" || node2.tagName === "area" ? altAttr?.value ?? "" : "";
           hits.push({
             rawUrl: html2.slice(urlStart, urlEnd),
             url: attr.value.trim(),
@@ -54013,8 +54020,8 @@ function extractHtml(html2, offset2 = 0, asFragment2 = false) {
             urlEnd: offset2 + urlEnd,
             nodeStart: offset2 + loc.startOffset,
             nodeEnd: offset2 + nodeEnd,
-            openTagEnd: isAnchor ? offset2 + startTag.endOffset - 1 : void 0,
-            kind: spec.kind,
+            openTagEnd: isAnchor || node2.tagName === "area" ? offset2 + startTag.endOffset - 1 : void 0,
+            kind: attr.name === "href" ? "html-href" : "html-src",
             linkText,
             ...node2.tagName === "script" ? { execution: "script-src" } : {}
           });

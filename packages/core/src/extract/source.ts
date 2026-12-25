@@ -19,7 +19,7 @@ export interface RawHit {
   urlEnd: number;
   nodeStart: number;
   nodeEnd: number;
-  /** Character index of the `>` that closes an `<a>` opening tag. */
+  /** Character index of the `>` that closes an `<a>` or `<area>` opening tag. */
   openTagEnd?: number;
   kind: OccurrenceKind;
   linkText: string;
