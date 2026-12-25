@@ -18,7 +18,7 @@ import type { NecroConfig } from "../config.js";
 import { ignoreMatcher } from "../config.js";
 import type { Finding, Occurrence } from "../types.js";
 import { extractFragment, normalizeUrl } from "../normalize/index.js";
-import { extractBareUrls } from "./bare-url.js";
+import { extractAsciiDoc, extractBareUrls } from "./bare-url.js";
 import { extractHtml } from "./html.js";
 import { extractMarkdown } from "./markdown.js";
 import { extractPackageJson } from "./package-json.js";
@@ -37,7 +37,7 @@ export interface ExtractionResult {
   skipped: Finding[];
 }
 
-type FileType = "markdown" | "mdx" | "html" | "package-json" | "workflow" | "text";
+type FileType = "markdown" | "mdx" | "html" | "package-json" | "workflow" | "asciidoc" | "text";
 
 /** GitHub Actions workflow files: `.github/workflows/*.yml` or `*.yaml`. */
 const WORKFLOW_RE = /(?:^|\/)\.github\/workflows\/[^/]+\.ya?ml$/i;
@@ -55,6 +55,7 @@ function fileTypeOf(file: string): FileType {
   const ext = path.posix.extname(base);
   if (ext === ".md" || ext === ".markdown") return "markdown";
   if (ext === ".mdx") return "mdx";
+  if (ext === ".adoc") return "asciidoc";
   if (ext === ".html" || ext === ".htm") return "html";
   return "text";
 }
@@ -90,6 +91,8 @@ function parseWithHandler(type: FileType, src: SourceText): RawHit[] {
       return extractPackageJson(body, off);
     case "workflow":
       return [...extractBareUrls(src.text), ...workflowHits(src.text)].sort((a, b) => a.urlStart - b.urlStart);
+    case "asciidoc":
+      return extractAsciiDoc(src.text);
     case "text":
       return extractBareUrls(src.text);
   }
