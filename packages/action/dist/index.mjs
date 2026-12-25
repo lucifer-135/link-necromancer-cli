@@ -42956,7 +42956,7 @@ function entry(f) {
 function bestFix(fixes) {
   let best;
   for (const c of fixes) {
-    if (!best || c.confidence > best.confidence || (c.confidence === best.confidence && c.autoApply && !best.autoApply)) {
+    if (!best || c.confidence > best.confidence || c.confidence === best.confidence && c.autoApply && !best.autoApply) {
       best = c;
     }
   }
