@@ -4,6 +4,10 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- The web app says that the archive was slow or unavailable when the Wayback Machine does not answer for a page that is still online. Before, it said that there was no archived copy near the date of the link.
+
 ## [1.0.7] - 2026-12-26
 
 ### Fixed

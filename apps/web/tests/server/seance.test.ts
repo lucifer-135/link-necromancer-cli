@@ -370,6 +370,29 @@ describe("GET /api/seance: with real core functions", () => {
     expect(body.archive).toEqual({ status: "ok", newest: { timestamp: "20190304101010", status: 200 } });
   });
 
+  it.each([
+    ["the list of captures", { cdxQuery: true }],
+    ["every capture", { cdxQuery: false }],
+  ])("says that the archive was unavailable when it does not answer for %s", async (_name, fails) => {
+    const refused = async (): Promise<never> => {
+      throw Object.assign(new Error("connect ECONNREFUSED"), { code: "ECONNREFUSED" });
+    };
+    const http: HttpClient = {
+      fetch: async () => ({ status: 200, headers: { "content-type": "text/html" }, bodyText: async () => LIVE, bodyBuffer: async () => Buffer.from(LIVE) }),
+    };
+    const wayback: WaybackClient = {
+      cdxQuery: fails.cdxQuery ? refused : async () => [{ timestamp: "20190304101010", status: 200, url: URL_ }],
+      fetchCapture: refused,
+    };
+    const { body } = await recall({
+      config: CONFIG,
+      limiter: createRateLimiter(10_000, 600_000),
+      makePorts: () => fakePorts({ http, wayback }),
+      now: () => NOW,
+    });
+    expect(body).toEqual({ key: KEY, want: "both", seance: { ran: false }, archive: { status: "unavailable" }, reason: "archive-unavailable" });
+  });
+
   it("makes no live request for want=then", async () => {
     const live: string[] = [];
     const http: HttpClient = {

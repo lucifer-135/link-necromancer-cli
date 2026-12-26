@@ -264,6 +264,8 @@ export function createSeanceHandler(deps: SeanceDeps): (req: Request) => Promise
           markFailed({ ran: false }),
         );
         response.seance = seance.ran ? seance : { ran: false };
+        // Core runSeance does not throw when the archive fails; it gives the reason.
+        if (!seance.ran && seance.reason === "archive-unavailable") failed = true;
       } else {
         response.then = await untilAbort<ThenRecall>(
           () => recallThen(archiveUrl, linkedAt, ports.wayback, signal),
