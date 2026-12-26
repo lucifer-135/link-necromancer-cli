@@ -64,6 +64,9 @@ describe("pipe-to-shell", () => {
     ["curl -sS https://example.org/installer | php -- --install-dir=bin", "https://example.org/installer"],
     ["curl https://get.example.dev/a | tee log.txt | sh", "https://get.example.dev/a"],
     ["CURL https://get.example.dev/a | SH", "https://get.example.dev/a"],
+    ["curl -sS https://example.org/installer | php8.3", "https://example.org/installer"],
+    ["curl -sS https://get.example.dev/setup.py | python3.12 -", "https://get.example.dev/setup.py"],
+    ["curl -sS https://get.example.dev/setup.py | /usr/bin/python3.12", "https://get.example.dev/setup.py"],
   ])("matches %s", (text, rawUrl) => {
     expectOne(text, { rawUrl, execution: P });
   });
@@ -135,6 +138,8 @@ describe("pipe-to-shell", () => {
     "curl https://example.org/data | php -r 'echo 1;'",
     "curl https://example.org/data | php --run 'echo 1;'",
     "curl https://example.org/data | php filter.php",
+    "curl https://api.example.dev/data | python3.12 filter.py",
+    "curl https://example.org/data | php8.3 -r 'echo 1;'",
     "curl https://api.example.dev/data | bash ./filter.sh",
     "curl https://api.example.dev/data | sh -c 'cat > out.txt'",
   ])("does not match %s", (text) => {
@@ -182,6 +187,8 @@ describe("package-install", () => {
       { rawUrl: "git+https://github.com/octo/repo.git@v1.2#egg=repo", url: "https://github.com/octo/repo.git", execution: K },
     ],
     ["pip3 install https://cdn.example.dev/p-1.0.tar.gz", { rawUrl: "https://cdn.example.dev/p-1.0.tar.gz", execution: K }],
+    ["pip3.12 install https://cdn.example.dev/p-1.0.tar.gz", { rawUrl: "https://cdn.example.dev/p-1.0.tar.gz", execution: K }],
+    ["python3.12 -m pip install https://example.org/p.whl", { rawUrl: "https://example.org/p.whl", execution: K }],
     ["pipx install https://cdn.example.dev/p.whl", { rawUrl: "https://cdn.example.dev/p.whl", execution: K }],
     ["uv pip install https://cdn.example.dev/p.whl", { rawUrl: "https://cdn.example.dev/p.whl", execution: K }],
     ["python -m pip install https://example.org/p.whl", { rawUrl: "https://example.org/p.whl", execution: K }],

@@ -416,11 +416,16 @@ function isWord(item: Item | undefined): item is Word {
   return item !== undefined && item.t === "w";
 }
 
+/** A program installed with its version in the name, such as `python3.12`, `php8.3` or `pip3.12`. */
+const VERSIONED_PROGRAM = /^(node|perl|php|pip|python|ruby)\d+(?:\.\d+)+$/;
+
 function commandName(value: string): string {
   let name = value.toLowerCase();
   const slash = Math.max(name.lastIndexOf("/"), name.lastIndexOf("\\"));
   if (slash !== -1) name = name.slice(slash + 1);
   if (name.endsWith(".exe")) name = name.slice(0, -4);
+  const versioned = VERSIONED_PROGRAM.exec(name);
+  if (versioned !== null) name = versioned[1]!;
   return name;
 }
 
