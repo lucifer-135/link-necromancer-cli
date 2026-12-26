@@ -74,6 +74,9 @@ describe("StateNotice", () => {
     expect(html).toContain("Repository not found or not public");
     expect(html).toContain("4 decided links are kept below.");
     expect(html).toContain("Edit the URL");
+    const one = render({ kind: "error", code: "repo-not-found", message: "Repository not found or not public", kept: 1, actions: ["edit-url"] });
+    expect(one).toContain("1 decided link is kept below.");
+    expect(one).not.toContain("decided links are kept");
     const demo = render({ kind: "error", code: "github-unavailable", message: "GitHub did not answer", kept: 0, actions: ["retry", "show-saved"] });
     expect(demo).toContain("Try again");
     expect(demo).toContain("Show saved result");

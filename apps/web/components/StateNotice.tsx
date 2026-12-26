@@ -248,7 +248,7 @@ export function StateNotice({ notice, ...h }: { notice: Notice } & NoticeHandler
     case "error":
       return (
         <Frame title={notice.message} actions={<Actions actions={notice.actions} h={h} />}>
-          {notice.kept > 0 ? <p className="text-sm text-muted">{n(notice.kept)} decided links are kept below.</p> : null}
+          {notice.kept > 0 ? <p className="text-sm text-muted">{n(notice.kept)} decided {notice.kept === 1 ? "link is" : "links are"} kept below.</p> : null}
         </Frame>
       );
     case "rate-limited":
