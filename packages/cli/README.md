@@ -49,7 +49,7 @@ Checks the links in the selected files and prints a report. It does not search f
 | Flag | Meaning |
 | --- | --- |
 | `--format pretty\|json\|sarif\|markdown` | Report format. Default `pretty`. `sarif` is SARIF 2.1.0. |
-| `--output <file>` | Write the report to this file, relative to the current folder, instead of stdout. The file is replaced in one step, so readers never see a partial report. |
+| `--output <file>` | Write the report to this file, relative to the current folder, instead of stdout. The file is replaced in one step, so readers never see a partial report. A line on stderr names the file once it is written. |
 | `--changed-since <git-ref>` | Check only the lines that changed between this ref and the working tree, including staged and unstaged changes. Needs a git work tree. The ref must not start with `-`. |
 | `--fail-on vampire\|ghost\|zombie\|none` | Lowest verdict that makes the command exit `1`. Overrides `failOn` in the config. |
 | `--no-seance` | Skip the Wayback comparison. |
