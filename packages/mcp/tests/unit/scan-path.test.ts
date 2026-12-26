@@ -191,6 +191,13 @@ describe("scan_path", () => {
     expect(single.skippedFiles).toEqual({ "unsupported-type": 1 });
   });
 
+  it.each(["GUIDE.ASCIIDOC", "README.MD"])("scans %s when it is named", async (name) => {
+    write(name, "https://acme.dev/gone[the guide]");
+    const out = await scanPath({ path: name }, testContext(fakeNet({ routes }), { roots: [root] }), NEVER);
+    expect(out.filesScanned).toBe(1);
+    expect(out.skippedFiles).toEqual({});
+  });
+
   it("applies the workspace config and caps seance.maxLinks at 25", async () => {
     write("necromancer.config.json", JSON.stringify({ ignoreUrls: ["https://acme.dev/gone"], seance: { maxLinks: 99 } }));
     write("README.md", "https://acme.dev/gone");

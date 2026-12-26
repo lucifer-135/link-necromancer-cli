@@ -133,7 +133,8 @@ export async function scanPath(rawArgs: unknown, ctx: ToolContext, signal: Abort
     };
 
     let files: string[];
-    if (target.kind === "file" && !matchesAny(target.rel, MCP_INCLUDE)) {
+    // In lower case, as selectFiles compares paths, so GUIDE.ADOC is read like guide.adoc.
+    if (target.kind === "file" && !matchesAny(target.rel.toLowerCase(), MCP_INCLUDE)) {
       skip("unsupported-type");
       files = [];
     } else {
