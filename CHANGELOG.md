@@ -4,10 +4,12 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 ## [Unreleased]
 
+## [1.0.7] - 2026-12-26
+
 ### Fixed
 
-- When the Wayback Machine refuses or drops a connection, the request is made again, at most twice. Before, one failed connection skipped the comparison with the archived copy, so a page that someone else had taken over could be reported as a redirect to the home page.
-- When the Wayback Machine still does not answer, every report says that the page was not compared with an archived copy. The JSON report has it as `seanceNotRun` in the evidence.
+- When the Wayback Machine refuses or drops a connection, the request is made again, at most twice. Before, one failed connection skipped the comparison with the archived copy, so a page that someone else had taken over could be reported as a redirect to the home page. (#142)
+- When the Wayback Machine still does not answer, every report says that the page was not compared with an archived copy. The JSON report has it as `seanceNotRun` in the evidence. (#142)
 
 ## [1.0.6] - 2026-12-26
 
