@@ -119,6 +119,16 @@ describe("scan", () => {
     expect(out).not.toContain(GONE);
   });
 
+  it("prints the hidden count once: in the pretty report, or on stderr when the report goes to a file", async () => {
+    await writeFiles(root, { [BASELINE_PATH]: serializeBaseline([fingerprint("docs/a.md", GONE, "http-404")]) });
+    const inTerminal = await runScan({});
+    expect(inTerminal.out).toContain("1 occurrence hidden by the baseline");
+    expect(inTerminal.err).not.toContain("hidden by the baseline");
+    const toFile = await runScan({ output: "report.txt" });
+    expect(toFile.err).toContain("1 occurrence hidden by the baseline");
+    expect(await readFile(join(root, "report.txt"), "utf8")).toContain("1 occurrence hidden by the baseline");
+  });
+
   it("exit code follows shouldFail on the visible findings", async () => {
     expect((await runScan({})).code).toBe(0);
     expect((await runScan({ failOn: "ghost" })).code).toBe(1);

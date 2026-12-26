@@ -67,8 +67,10 @@ export async function scanCommand(cmd: ScanCommand, ctx: CommandContext): Promis
     text = formatReport(p.visible, cmd.format, p.config);
   }
 
+  // The pretty report in the terminal ends with this note already; repeat it on stderr only where it is not shown.
+  const reportHasNote = cmd.format === "pretty" && cmd.output === undefined;
   const note = hiddenNote(p.hiddenOccurrences);
-  if (note !== undefined) ctx.warn(note);
+  if (note !== undefined && !reportHasNote) ctx.warn(note);
   await writeReport(text, {
     stdout,
     ...(cmd.output !== undefined ? { file: path.resolve(ctx.root, cmd.output) } : {}),
