@@ -63,6 +63,10 @@ describe("resurrectionTitle", () => {
     expect(resurrectionTitle(2)).toBe("Resurrection: 2 links restored");
     expect(resurrectionTitle(0)).toBe("Resurrection: 0 links restored");
   });
+
+  it("says link, not links, for one link", () => {
+    expect(resurrectionTitle(1)).toBe("Resurrection: 1 link restored");
+  });
 });
 
 describe("renderResurrectionBody", () => {
