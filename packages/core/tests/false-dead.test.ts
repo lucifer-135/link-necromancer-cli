@@ -254,6 +254,7 @@ describe("5. a bare origin that answers 404 in code or configuration", () => {
     "build/sign.ps1": "signtool sign /tr http://timestamp.digicert.com /td sha256 app.exe\n",
     "README.md": "Timestamps come from <http://timestamp.digicert.com/>.\n",
     "docs/notes.rst": "Gone: https://gone.acme.dev/\n",
+    "docs/notes.adoc": "Gone: https://missing.alt/\n",
     "config/app.yml": "endpoint: https://api.acme.dev/\n",
   };
 
@@ -277,10 +278,11 @@ describe("5. a bare origin that answers 404 in code or configuration", () => {
   });
 
   it("is still a ghost when the origin is linked from a document", async () => {
-    const findings = await scanFiles(["build/sign.ps1", "README.md", "docs/notes.rst"]);
+    const findings = await scanFiles(["build/sign.ps1", "README.md", "docs/notes.rst", "docs/notes.adoc"]);
     const by = Object.fromEntries(findings.map((f) => [f.canonicalUrl, verdictOf(f)]));
     expect(by["http://timestamp.digicert.com/"]).toBe("ghost/http-404");
     expect(by["https://gone.acme.dev/"]).toBe("ghost/http-404");
+    expect(by["https://missing.alt/"]).toBe("ghost/http-404");
   });
 
   it("checkUrl without occurrences keeps the ghost", async () => {

@@ -96314,7 +96314,7 @@ async function checkReRegistration(hostname, linkedAt, ports) {
 }
 
 // ../core/src/check/service-origin.ts
-var DOCUMENT_EXTENSIONS = /* @__PURE__ */ new Set([".md", ".markdown", ".mdx", ".rst", ".txt", ".text"]);
+var DOCUMENT_EXTENSIONS = /* @__PURE__ */ new Set([".md", ".markdown", ".mdx", ".rst", ".adoc", ".txt", ".text"]);
 var DOCUMENT_NAMES = /* @__PURE__ */ new Set([
   "authors",
   "changelog",
