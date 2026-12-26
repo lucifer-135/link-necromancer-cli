@@ -4,6 +4,32 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 ## [Unreleased]
 
+## [1.0.10] - 2026-12-27
+
+### Added
+
+- The address after `dnf install`, `yum install` and `rpm` with `-i`, `-U` or `-F` is checked, and is found as code that is installed. (#199)
+- A download that is run inside `powershell -c "…"` or `pwsh -c "…"`, as in `irm … | iex`, is found as a command that runs code. (#200)
+- A download that is run with `ruby -e`, `node -e`, `php -r` or `perl -e`, as in `ruby -e "$(curl …)"`, is found as a command that runs code. (#201)
+- During `necro scan`, a line on stderr shows how many links are checked so far. It appears only when stderr is a terminal. (#205)
+- `.asciidoc` files are read like `.adoc` files. The command line tool reads them when you name the file or add the pattern to `include`; the MCP server and the web app read them by default. (#179)
+- The web app reads GitHub Actions workflow files and checks the repository behind each `uses:` line. (#209)
+- The web app shows a page with a link to the home page for an address that does not exist. (#204)
+
+### Changed
+
+- `necro <command> --help` prints the usage and the flags of that command only. `necro --help` still prints everything. (#187)
+- The guide of the command line tool says how long cached results are kept, and how to delete them. (#225)
+
+### Fixed
+
+- `necro check` refuses an http or https address that is not valid, names it, and exits with code 2. (#193)
+- When you give an address to `necro scan`, the error points to `necro check`. (#194)
+- The MCP server reads a file that you name when its extension is in upper case, such as `GUIDE.ADOC`. (#179)
+- The title and the commit message of a Resurrection pull request say "1 link restored". Before, they said "1 links restored". (#192)
+- The web app says "1 link" when a scan of one link ends. (#226)
+- The web app stops its checks when the visitor leaves the page. Before, the checks sometimes went on. (#245)
+
 ## [1.0.9] - 2026-12-26
 
 ### Added
