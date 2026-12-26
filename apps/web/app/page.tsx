@@ -1,5 +1,5 @@
 /**
- * Landing page (Requirement 1). The first screen is the approved picture:
+ * Landing page. The first screen is the approved picture:
  * the pitch as the headline and the line after it, the repository form and
  * one row of the six verdict icons, in front of the wall with the figure at
  * its right. Then the one object: the featured link's page

@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * "Export" menu, the scan page's one strongest button (Requirement 9): JSON, SARIF, Markdown and patch, built in
+ * "Export" menu, the scan page's one strongest button: JSON, SARIF, Markdown and patch, built in
  * the browser by `lib/scan/export.ts` from the decided findings. The menu
  * states how many targets are missing because they were not checked.
  */

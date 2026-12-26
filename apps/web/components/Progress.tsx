@@ -2,7 +2,7 @@
 
 /**
  * The thin progress bar in the header (share of targets decided, no motion)
- * and the page's one polite live region (Requirement 17.5). Progress is
+ * and the page's one polite live region. Progress is
  * announced at most every 5 s; completion, cancellation, errors and keyboard
  * selection changes are announced at once.
  */

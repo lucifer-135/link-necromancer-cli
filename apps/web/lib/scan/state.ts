@@ -1,5 +1,5 @@
 /**
- * Browser scan state and its reducer. Merge rules (design, State):
+ * Browser scan state and its reducer. Merge rules:
  * - a live finding replaces a saved one for the same key; a saved one never
  *   replaces a live one; a repeated identical event is a no-op;
  * - fix events may arrive in any order relative to their finding;

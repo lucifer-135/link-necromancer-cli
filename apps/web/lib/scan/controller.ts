@@ -1,5 +1,5 @@
 /**
- * Runs one scan in the browser (design, Controller): the plan, then two
+ * Runs one scan in the browser: the plan, then two
  * lanes side by side until both are empty.
  *
  * - Checks: up to 4 batches deciding at once, each at most 20 targets. A
@@ -35,7 +35,7 @@ import { ApiError, type ScanApi } from "./api-client";
 import { acceptWhileChecking, nextRecall, pickRecalls, recallMode } from "./recall-queue";
 import type { ScanEvent, ScanState } from "./state";
 
-/** Hooks the demo scan uses to fall back on the saved result (Requirement 13). */
+/** Hooks the demo scan uses to fall back on the saved result. */
 export interface DemoHooks {
   /** Show the saved result (plan slow, failed or rate limited). */
   showSaved(): void;
@@ -59,7 +59,7 @@ export interface ScanContext {
   wait?: (ms: number, signal: AbortSignal) => Promise<void>;
 }
 
-/** Waits before the second and third attempt of a failed batch (Requirement 3.7). */
+/** Waits before the second and third attempt of a failed batch. */
 export const RETRY_WAITS_MS = [2000, 4000] as const;
 /** Check batches deciding at once. */
 export const CHECK_CONCURRENCY = 4;
@@ -604,7 +604,7 @@ export async function resumeScan(ctx: ScanContext): Promise<void> {
   await guarded(ctx, () => new Run(ctx, plan).checkAndRecall());
 }
 
-/** One recall for a row the user selected after the scan finished (Requirement 7.3), or "Try again". */
+/** One recall for a row the user selected after the scan finished, or "Try again". */
 export async function recallNow(ctx: ScanContext, key: string): Promise<void> {
   const plan = ctx.getState().plan;
   if (!plan || ctx.signal.aborted) return;

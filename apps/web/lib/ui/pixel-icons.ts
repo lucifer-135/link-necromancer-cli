@@ -1,5 +1,5 @@
 /**
- * Pixel icons (design, Icons): the approved drawings in `pixel-icons.json`,
+ * Pixel icons: the approved drawings in `pixel-icons.json`,
  * letter maps on a 24 × 24 grid, shaded with light from the upper left and
  * turned once into one SVG path per colour.
  *

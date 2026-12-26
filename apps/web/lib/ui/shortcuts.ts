@@ -1,5 +1,5 @@
 /**
- * Pure keyboard-shortcut logic for the scan page (design, Keyboard).
+ * Pure keyboard-shortcut logic for the scan page.
  */
 
 export type Shortcut =

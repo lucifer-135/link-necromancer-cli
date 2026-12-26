@@ -270,7 +270,7 @@ describe("POST /api/plan: happy path", () => {
     expect(body.limits.treeTruncated).toBe(true);
   });
 
-  it("accepts the other URL forms of Requirement 1.4", async () => {
+  it("accepts an http, www.github.com and /tree/<branch>/<path> repository URL", async () => {
     const h = harness();
     const { status } = await plan(h, planRequest({ repoUrl: "http://www.github.com/octocat/haunted-docs/tree/main/docs" }));
     expect(status).toBe(200);
