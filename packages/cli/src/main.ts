@@ -70,7 +70,7 @@ export async function run(argv: readonly string[], deps: CliDeps): Promise<ExitC
       return 0;
     }
     if (cmd.name === "help") {
-      await write(deps.stdout, `${usage()}\n`);
+      await write(deps.stdout, `${usage(cmd.command)}\n`);
       return 0;
     }
     const ctx = await createContext(deps);

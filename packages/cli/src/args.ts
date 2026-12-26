@@ -28,7 +28,7 @@ export type Command =
   | { name: "check"; url: string; format: CheckFormat; linkedAt?: Date }
   | { name: "baseline"; paths: string[]; seance: boolean }
   | { name: "lock"; paths: string[]; check: boolean; update: boolean; updateUrl?: string; archive: boolean }
-  | { name: "help" }
+  | { name: "help"; command?: CommandName }
   | { name: "version" };
 
 export class UsageError extends Error {
@@ -59,8 +59,83 @@ const USAGE = `Usage:
 Paths default to the current directory. Put paths that start with "-" after "--".
 Exit codes: 0 pass, 1 failure threshold met, 2 error.`;
 
-export function usage(): string {
-  return USAGE;
+const PATHS_NOTE = `Paths default to the current directory. Put paths that start with "-" after "--".`;
+const EXIT_NOTE = "Exit codes: 0 pass, 1 failure threshold met, 2 error.";
+
+/** One command's usage and one line for each of its flags, from packages/cli/README.md. */
+const COMMAND_USAGE: Record<CommandName, string> = {
+  scan: `Usage:
+  necro scan [paths...] [--format pretty|json|sarif|markdown] [--output <file>]
+             [--changed-since <git-ref>] [--fail-on vampire|ghost|zombie|none]
+             [--no-seance] [--no-baseline]
+
+Checks the links in the selected files and prints a report.
+
+Options:
+  --format pretty|json|sarif|markdown  Report format. Default pretty.
+  --output <file>                      Write the report to this file instead of stdout.
+  --changed-since <git-ref>            Check only the lines that changed since this git ref.
+  --fail-on vampire|ghost|zombie|none  Lowest verdict that makes the command exit 1.
+  --no-seance                          Skip the Wayback comparison.
+  --no-baseline                        Show findings that the baseline would hide.
+  -h, --help                           Show this help.
+
+${PATHS_NOTE}
+${EXIT_NOTE}`,
+  fix: `Usage:
+  necro fix [paths...] [--dry-run] [--min-confidence <0..1>] [--no-seance] [--no-baseline]
+
+Searches for a fix for each dead or moved link and writes the confident ones.
+
+Options:
+  --dry-run                 Print the changes as a unified diff and write nothing.
+  --min-confidence <0..1>   Lowest confidence of a fix that is written.
+  --no-seance               Skip the Wayback comparison.
+  --no-baseline             Also fix findings that the baseline would hide.
+  -h, --help                Show this help.
+
+${PATHS_NOTE}
+${EXIT_NOTE}`,
+  check: `Usage:
+  necro check <url> [--linked-at <ISO 8601 date>] [--format pretty|json]
+
+Checks one URL and prints its full evidence, and fixes when the link is dead or moved.
+
+Options:
+  --linked-at <ISO 8601 date>  The date the link was added, such as 2021-06-01.
+  --format pretty|json         Report format. Default pretty.
+  -h, --help                   Show this help.
+
+${EXIT_NOTE}`,
+  baseline: `Usage:
+  necro baseline [paths...] [--no-seance]
+
+Scans without the baseline and writes .necromancer/baseline.json.
+
+Options:
+  --no-seance  Skip the Wayback comparison.
+  -h, --help   Show this help.
+
+${PATHS_NOTE}
+${EXIT_NOTE}`,
+  lock: `Usage:
+  necro lock [paths...] [--check | --update [<url>]] [--no-archive]
+
+Keeps links.lock, the committed record of each external link.
+
+Options:
+  --check           Compare links.lock with the selected files without any network request.
+  --update [<url>]  Observe the pages again and replace their entries, or only the entry of <url>.
+  --no-archive      Do not query the Wayback Machine.
+  -h, --help        Show this help.
+
+${PATHS_NOTE}
+${EXIT_NOTE}`,
+};
+
+/** The full usage, or the help of one command. */
+export function usage(command?: CommandName): string {
+  return command === undefined ? USAGE : COMMAND_USAGE[command];
 }
 
 type Options = NonNullable<ParseArgsConfig["options"]>;
@@ -94,7 +169,7 @@ const COMMAND_OPTIONS = {
   },
 } as const satisfies Record<string, Options>;
 
-type CommandName = keyof typeof COMMAND_OPTIONS;
+export type CommandName = keyof typeof COMMAND_OPTIONS;
 
 function isCommandName(s: string): s is CommandName {
   return Object.hasOwn(COMMAND_OPTIONS, s);
@@ -149,7 +224,7 @@ export function parseCommand(argv: readonly string[]): Command {
   if (first === "lock") return parseLock(rest);
 
   const p = parse(first, rest);
-  if (flag(p, "help")) return { name: "help" };
+  if (flag(p, "help")) return { name: "help", command: first };
 
   switch (first) {
     case "scan":
@@ -257,7 +332,7 @@ function parseLock(rest: string[]): Command {
   }
 
   const p = parse("lock", args);
-  if (flag(p, "help")) return { name: "help" };
+  if (flag(p, "help")) return { name: "help", command: "lock" };
   const check = flag(p, "check");
   const update = flag(p, "update");
   if (check && update) throw new UsageError("--check and --update cannot be used together");
