@@ -362,7 +362,7 @@ describe("byteSize", () => {
   });
 });
 
-describe("reduction order (R9.3)", () => {
+describe("reduction order", () => {
   it("leaves a payload that fits unchanged and not truncated", () => {
     const p = { link: bigLink(3), droppedUrls: 0 };
     const out = fitCheckLink(p);

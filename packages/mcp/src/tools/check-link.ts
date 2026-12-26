@@ -1,5 +1,5 @@
 /**
- * `check_link` (requirements R2.1-R2.5): one URL, its verdict and evidence.
+ * `check_link`: one URL, its verdict and evidence.
  *
  * `checkUrls` is used instead of `checkUrl` because only a CheckTarget
  * carries `linkedAt`, which enables the re-registration check and the séance.

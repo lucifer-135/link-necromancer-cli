@@ -1,5 +1,5 @@
 /**
- * Builds tool results (requirements R8.1, R10.4, R10.5).
+ * Builds tool results.
  *
  * Success: Notice block, JSON block, structuredContent.
  * Error: isError, Notice block, JSON block, structuredContent { error: { code, message } }.

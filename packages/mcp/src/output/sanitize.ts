@@ -1,6 +1,6 @@
 /**
  * Sanitizers for every string that reaches the client from a web page, a
- * repository file or a URL (requirements R8.3-R8.5, R8.7).
+ * repository file or a URL.
  *
  * All patterns run in linear time: character classes stop at the next
  * delimiter, and every `.{m,n}` is bounded, so no input can make a pattern
@@ -26,7 +26,7 @@ export const TAG_PATTERN = /<\/?[A-Za-z!?][^<>]*>/g;
 export const REDACTION_MARKER = "[removed: instruction-like text]";
 
 /**
- * Lines that look like instructions to an AI agent (design, Sanitizing).
+ * Lines that look like instructions to an AI agent.
  * A second layer of defence: it will miss paraphrases.
  */
 export const INSTRUCTION_PATTERNS: readonly RegExp[] = Object.freeze([
@@ -79,7 +79,7 @@ function looksLikeInstruction(line: string): boolean {
   return INSTRUCTION_PATTERNS.some((re) => re.test(line));
 }
 
-/** Steps 1-4 of the design: normalize, remove characters and markup, collapse spaces. */
+/** The first steps of sanitizing: normalize, remove characters and markup, collapse spaces. */
 function cleanLines(s: string): string[] {
   const text = s
     .replace(LINE_SEPARATORS, "\n")
@@ -141,7 +141,7 @@ export function sanitizeTextDetailed(s: string, cap: number): SanitizedText {
   return { text: out.join("\n"), redactions, truncated };
 }
 
-/** Sanitizes untrusted text (design, Sanitizing, steps 1-6). */
+/** Sanitizes untrusted text. */
 export function sanitizeText(s: string, cap: number): string {
   return sanitizeTextDetailed(s, cap).text;
 }

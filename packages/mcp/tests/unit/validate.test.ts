@@ -28,7 +28,7 @@ describe("schemas", () => {
     expect(TOOLS.map((t) => t.name)).toEqual([...TOOL_NAMES]);
   });
 
-  it("every input schema is a closed object with the design's fields", () => {
+  it("every input schema is a closed object with the expected fields", () => {
     expect(INPUT_SCHEMAS.check_link).toMatchObject({
       type: "object",
       additionalProperties: false,
@@ -158,7 +158,7 @@ describe("validateArgs: structure", () => {
   });
 });
 
-describe("validateArgs: url (R10.2)", () => {
+describe("validateArgs: url", () => {
   it.each([
     "https://example.com/",
     "http://example.com/path?q=1#frag",
@@ -202,7 +202,7 @@ describe("validateArgs: url (R10.2)", () => {
   });
 });
 
-describe("validateArgs: dates (R10.3)", () => {
+describe("validateArgs: dates", () => {
   it.each([
     "1990-01-01",
     "2020-02-29",
@@ -260,7 +260,7 @@ describe("validateArgs: dates (R10.3)", () => {
   });
 });
 
-describe("validateArgs: path (R6.5)", () => {
+describe("validateArgs: path", () => {
   it.each(["docs", "./docs/a.md", "README.md", ".", "a/b/c.mdx", "docs\\guide.md"])(
     "accepts %j",
     (path) => {
@@ -292,7 +292,7 @@ describe("validateArgs: path (R6.5)", () => {
   });
 });
 
-describe("validateArgs: changed_since (R7.2)", () => {
+describe("validateArgs: changed_since", () => {
   it.each([
     "main",
     "origin/main",

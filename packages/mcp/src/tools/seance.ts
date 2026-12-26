@@ -1,5 +1,5 @@
 /**
- * `seance` (requirements R4.1-R4.4, R8.2): the live page against its Wayback
+ * `seance`: the live page against its Wayback
  * capture nearest to a date. The only tool that returns page-derived text,
  * and only as a short, sanitized, labelled diff.
  */
