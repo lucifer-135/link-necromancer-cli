@@ -64,17 +64,50 @@ function isObject(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v);
 }
 
+function editDistance(key: string, candidate: string): number {
+  let row = Array.from({ length: candidate.length + 1 }, (_, j) => j);
+  for (let i = 0; i < key.length; i++) {
+    const next = [i + 1];
+    for (let j = 0; j < candidate.length; j++) {
+      const substitution = row[j] + (key[i] === candidate[j] ? 0 : 1);
+      next.push(Math.min(row[j + 1] + 1, next[j] + 1, substitution));
+    }
+    row = next;
+  }
+  return row[candidate.length];
+}
+
+/** Suggest only a unique nearest key, within two edits (one for short keys). */
+function suggestKey(key: string, known: readonly string[]): string | undefined {
+  if (key.length > 40) return undefined;
+  const limit = key.length <= 3 ? 1 : 2;
+  let best = limit + 1;
+  let suggestion: string | undefined;
+  for (const candidate of known) {
+    if (Math.abs(candidate.length - key.length) > limit) continue;
+    const distance = editDistance(key, candidate);
+    if (distance < best) {
+      best = distance;
+      suggestion = candidate;
+    } else if (distance === best) {
+      suggestion = undefined;
+    }
+  }
+  return suggestion;
+}
+
 /**
  * Copies `obj` keeping known keys (and prototype keys, as own properties, so
  * core can reject them). Unknown keys become warnings.
  */
-function stripUnknown(obj: Record<string, unknown>, at: string, warn: (key: string) => void): Record<string, unknown> {
+function stripUnknown(obj: Record<string, unknown>, at: string, warn: (key: string, suggestion?: string) => void): Record<string, unknown> {
   const known = Object.hasOwn(KNOWN_KEYS, at) ? KNOWN_KEYS[at] : [];
   const out: Record<string, unknown> = {};
   for (const key of Object.keys(obj)) {
-    const keyPath = at === "" ? key : `${at}.${key}`;
     if (!known.includes(key) && !PROTOTYPE_KEYS.has(key)) {
-      warn(keyPath);
+      const prefix = at === "" ? "" : `${at}.`;
+      const suggestion = suggestKey(key, known);
+      warn(prefix + key, suggestion && prefix + suggestion);
       continue;
     }
     const value = obj[key];
@@ -105,7 +138,10 @@ export function parseConfigText(text: string, source: string): { config: Surface
   if (!isObject(json)) invalid(source, "config must be a JSON object");
 
   const warnings: string[] = [];
-  const stripped = stripUnknown(json, "", (key) => warnings.push(`${source}: unknown key "${key}" ignored`));
+  const stripped = stripUnknown(json, "", (key, suggestion) => {
+    const hint = suggestion ? ` (did you mean "${suggestion}"?)` : "";
+    warnings.push(`${source}: unknown key "${key}" ignored${hint}`);
+  });
   if (stripped.failOn !== undefined && !FAIL_ON.includes(stripped.failOn as string)) {
     invalid(source, `failOn: must be one of ${FAIL_ON.join(", ")}`);
   }
