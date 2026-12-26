@@ -595,6 +595,14 @@ function matchSubstitution(name: string, args: Item[], out: Found[]): void {
     for (const a of args) {
       if (!isWord(a) && (a.kind === "(" || a.kind === "$(")) downloadsIn(a, out);
     }
+  } else if (name === "eval") {
+    // Not in EVALUATORS: `curl … | eval` does not run the download.
+    for (const a of args) {
+      if (!isWord(a) && a.kind === "$(") downloadsIn(a, out);
+    }
+  } else if (name === "source" || name === ".") {
+    const script = args[0];
+    if (script !== undefined && !isWord(script) && script.kind === "<(") downloadsIn(script, out);
   }
 }
 

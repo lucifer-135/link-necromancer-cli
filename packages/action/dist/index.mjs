@@ -44572,6 +44572,13 @@ function matchSubstitution(name2, args, out) {
     for (const a of args) {
       if (!isWord(a) && (a.kind === "(" || a.kind === "$(")) downloadsIn(a, out);
     }
+  } else if (name2 === "eval") {
+    for (const a of args) {
+      if (!isWord(a) && a.kind === "$(") downloadsIn(a, out);
+    }
+  } else if (name2 === "source" || name2 === ".") {
+    const script = args[0];
+    if (script !== void 0 && !isWord(script) && script.kind === "<(") downloadsIn(script, out);
   }
 }
 function matchGit(args, out) {

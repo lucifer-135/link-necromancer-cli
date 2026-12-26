@@ -93,6 +93,17 @@ describe("pipe-to-shell", () => {
   });
 
   it.each([
+    ['eval "$(curl -fsSL https://get.example.dev/eval.sh)"', "https://get.example.dev/eval.sh"],
+    ['eval "$(wget -qO- https://get.example.dev/eval.sh)"', "https://get.example.dev/eval.sh"],
+    ["source <(curl -fsSL https://get.example.dev/env.sh)", "https://get.example.dev/env.sh"],
+    ["source <(wget -qO- https://get.example.dev/env.sh)", "https://get.example.dev/env.sh"],
+    [". <(curl -fsSL https://get.example.dev/env.sh)", "https://get.example.dev/env.sh"],
+    [". <(wget -qO- https://get.example.dev/env.sh)", "https://get.example.dev/env.sh"],
+  ])("matches eval, source and . of a download: %s", (text, rawUrl) => {
+    expectOne(text, { rawUrl, execution: P });
+  });
+
+  it.each([
     ["iwr -useb https://get.scoop.sh | iex", "https://get.scoop.sh"],
     ["irm https://get.example.dev/install.ps1 | iex", "https://get.example.dev/install.ps1"],
     [
@@ -142,6 +153,12 @@ describe("pipe-to-shell", () => {
     "curl https://example.org/data | php8.3 -r 'echo 1;'",
     "curl https://api.example.dev/data | bash ./filter.sh",
     "curl https://api.example.dev/data | sh -c 'cat > out.txt'",
+    // eval, source and . of something that does not download.
+    'eval "$(ssh-agent -s)"',
+    "source <(kubectl completion bash)",
+    "source ./env.sh https://get.example.dev/a",
+    // eval reads no input, so the download is not run.
+    "curl https://get.example.dev/a | eval",
   ])("does not match %s", (text) => {
     expectNone(text);
   });
