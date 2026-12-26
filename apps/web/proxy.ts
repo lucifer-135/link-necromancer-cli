@@ -8,6 +8,7 @@
  */
 
 import { NextResponse, type NextRequest, type ProxyConfig } from "next/server";
+import { isInvalidScanPath } from "./lib/repo-url";
 
 /**
  * Scripts: self plus the nonce, never inline. Styles allow inline because
@@ -46,7 +47,11 @@ export function proxy(request: NextRequest): NextResponse {
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("content-security-policy", csp);
 
-  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  // Continue rendering the scan page so its explanation stays in the HTML.
+  const response = NextResponse.next({
+    status: isInvalidScanPath(request.nextUrl.pathname) ? 404 : 200,
+    request: { headers: requestHeaders },
+  });
   response.headers.set("content-security-policy", csp);
   response.headers.set("referrer-policy", "no-referrer");
   response.headers.set("x-content-type-options", "nosniff");
