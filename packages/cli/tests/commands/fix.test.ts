@@ -106,6 +106,21 @@ describe("fix", () => {
     expect(await snapshotTree(root)).toEqual(before);
   });
 
+  it.each([
+    { count: 1, dryRun: false, message: "1 link problem has no known replacement; run necro scan to see it." },
+    { count: 2, dryRun: false, message: "2 link problems have no known replacement; run necro scan to see them." },
+    { count: 1, dryRun: true, message: "1 link problem has no known replacement; run necro scan to see it." },
+  ])("reports $count missing replacements with dryRun=$dryRun", async ({ count, dryRun, message }) => {
+    const links = Array.from({ length: count }, (_, i) => `[gone](https://docs.alt/missing-${i})`);
+    await writeFiles(root, { "docs/a.md": links.join("\n") });
+    const h = harness(root, fakePorts({ pages: { "https://docs.alt/": html("Home", LOREM) } }));
+    const { code, out, err } = await runFix({ dryRun }, h);
+    expect(vi.mocked(core.resurrect).mock.calls).toHaveLength(count);
+    expect(code).toBe(0);
+    expect(out).toBe(dryRun ? "" : `No fix found. ${message}\n`);
+    expect(err).toBe(dryRun ? `necro: the patch is empty: ${message}\n` : "");
+  });
+
   it("applies the fix, changing only the URL bytes, and prints the patched files", async () => {
     const { code, out } = await runFix({});
     expect(code).toBe(0);
