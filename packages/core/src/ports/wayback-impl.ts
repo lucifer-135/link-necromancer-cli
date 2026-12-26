@@ -12,7 +12,12 @@
  * given a pass-through scheduler for the same reason.
  *
  * A 429 is retried through the slot's backoff up to `maxAttempts` times in
- * total; after that `RateLimitedError` is thrown to the caller.
+ * total; after that `RateLimitedError` is thrown to the caller. A failed
+ * connection is retried the same way, because web.archive.org also refuses
+ * connections when it is busy; after that the connection error is thrown.
+ * Once a request has failed on every attempt, later requests get one attempt
+ * each until the archive answers again, so an outage does not make a scan of
+ * many links wait for every retry.
  */
 
 import { DEFAULT_USER_AGENT } from "../check/http-check.js";
@@ -43,7 +48,7 @@ export interface WaybackClientImplOptions {
   dns: DnsResolver;
   /** Defaults to the process-wide WaybackSlot, looked up on every call. */
   slot?: SlotLike;
-  /** Total attempts on repeated 429 before RateLimitedError is thrown. Default 3. */
+  /** Total attempts on repeated 429s or failed connections before the error is thrown. Default 3. */
   maxAttempts?: number;
 }
 
@@ -138,6 +143,23 @@ function withoutLocation(headers: Record<string, string>): Record<string, string
   return out;
 }
 
+/** `code` of errors where the archive did not answer, as opposed to answering something unusable. */
+const CONNECTION_ERROR_CODES: ReadonlySet<string> = new Set([
+  "ECONNREFUSED",
+  "ECONNRESET",
+  "EPIPE",
+  "ETIMEDOUT",
+  "UND_ERR_BODY_TIMEOUT",
+  "UND_ERR_CONNECT_TIMEOUT",
+  "UND_ERR_HEADERS_TIMEOUT",
+  "UND_ERR_SOCKET",
+]);
+
+function isConnectionError(err: unknown): boolean {
+  const code = err instanceof Error && "code" in err ? err.code : undefined;
+  return typeof code === "string" && CONNECTION_ERROR_CODES.has(code);
+}
+
 const RATE_LIMITED = Symbol("rate-limited");
 type RateLimited = { [RATE_LIMITED]: true; retryAfter: number };
 
@@ -145,23 +167,36 @@ export function createWaybackClient(opts: WaybackClientImplOptions): WaybackClie
   const ports = { http: opts.http, dns: opts.dns };
   const maxAttempts = Math.max(1, opts.maxAttempts ?? DEFAULT_MAX_ATTEMPTS);
   const slot = (): SlotLike => opts.slot ?? getWaybackSlot();
+  /** True after a request failed to connect on its last attempt, until the archive answers. */
+  let unreachable = false;
 
   /**
    * One guarded request inside the slot. A 429 is thrown as RateLimitedError
    * so the slot backs off and retries, until the last attempt, whose 429 is
-   * returned and rethrown here, outside the slot.
+   * returned and rethrown here, outside the slot. A connection error that is
+   * to be retried is thrown as RateLimitedError for the same backoff.
    */
   async function politely<T>(attempt: () => Promise<{ response: HttpResponse; value: () => Promise<T> }>): Promise<T> {
     let attempts = 0;
     const result = await slot().run(async (): Promise<T | RateLimited> => {
       attempts++;
-      const { response, value } = await attempt();
-      if (response.status === 429) {
-        const retryAfter = retryAfterSeconds(response.headers);
-        if (attempts < maxAttempts) throw new RateLimitedError(retryAfter);
-        return { [RATE_LIMITED]: true, retryAfter };
+      try {
+        const { response, value } = await attempt();
+        if (response.status === 429) {
+          unreachable = false;
+          const retryAfter = retryAfterSeconds(response.headers);
+          if (attempts < maxAttempts) throw new RateLimitedError(retryAfter);
+          return { [RATE_LIMITED]: true, retryAfter };
+        }
+        const result = await value();
+        unreachable = false;
+        return result;
+      } catch (err) {
+        if (!isConnectionError(err)) throw err;
+        if (attempts < maxAttempts && !unreachable) throw new RateLimitedError(0);
+        unreachable = true;
+        throw err;
       }
-      return value();
     });
     if (typeof result === "object" && result !== null && RATE_LIMITED in result) {
       throw new RateLimitedError((result as RateLimited).retryAfter);

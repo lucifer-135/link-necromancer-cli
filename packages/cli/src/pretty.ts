@@ -14,6 +14,7 @@
 
 import { styleText } from "node:util";
 import {
+  ARCHIVE_UNAVAILABLE_SENTENCE,
   NO_HISTORY_SENTENCE as CORE_NO_HISTORY_SENTENCE,
   VERDICT_PRECEDENCE,
   type Evidence,
@@ -347,6 +348,7 @@ export function describeNow(f: PrettyFinding): string {
       );
       break;
   }
+  if (e.seanceNotRun === "archive-unavailable") parts.push(ARCHIVE_UNAVAILABLE_SENTENCE);
   if (e.archiveHistory === "never-captured") parts.push(NO_HISTORY_SENTENCE);
   if (f.verdict === "unknown") parts.push("It is not counted as dead.");
   return parts.join(" ");

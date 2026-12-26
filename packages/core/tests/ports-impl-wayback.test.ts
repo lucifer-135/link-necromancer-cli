@@ -321,6 +321,93 @@ describe("Wayback politeness", () => {
     await expect(p).rejects.toBeInstanceOf(RateLimitedError);
   });
 
+  function networkError(code: string): Error {
+    return Object.assign(new Error(`connect ${code}`), { code });
+  }
+
+  it.each(["ECONNREFUSED", "ECONNRESET", "ETIMEDOUT", "UND_ERR_SOCKET"])(
+    "backs off and asks again when the connection fails with %s",
+    async (code) => {
+      vi.useFakeTimers();
+      let n = 0;
+      const http = recordingHttp(() => {
+        if (++n <= 2) throw networkError(code);
+        return { status: 200, body: CDX_ROWS };
+      });
+      const client = createWaybackClient({ http, dns: dns(), slot: new WaybackSlot() });
+      const p = client.cdxQuery("u", {});
+      p.catch(() => undefined);
+      await vi.runAllTimersAsync();
+      expect(await p).toHaveLength(2);
+      const at = http.calls.map((c) => c.at);
+      expect(at).toHaveLength(3);
+      expect((at[1] ?? 0) - (at[0] ?? 0)).toBeGreaterThanOrEqual(2000);
+      expect((at[2] ?? 0) - (at[1] ?? 0)).toBeGreaterThanOrEqual(4000);
+    },
+  );
+
+  it("asks again when the connection breaks while the capture is read", async () => {
+    vi.useFakeTimers();
+    let n = 0;
+    const http: HttpClient = {
+      fetch: async () => ({
+        status: 200,
+        headers: { "content-type": "text/html" },
+        bodyText: async () => {
+          if (++n === 1) throw networkError("ECONNRESET");
+          return "<p>old</p>";
+        },
+        bodyBuffer: async () => Buffer.from(""),
+      }),
+    };
+    const client = createWaybackClient({ http, dns: dns(), slot: new WaybackSlot() });
+    const p = client.fetchCapture("20190101000000", "https://a.org/");
+    p.catch(() => undefined);
+    await vi.runAllTimersAsync();
+    expect((await p).body).toBe("<p>old</p>");
+  });
+
+  it("throws the connection error itself after the last attempt", async () => {
+    vi.useFakeTimers();
+    const http = recordingHttp(() => {
+      throw networkError("ECONNREFUSED");
+    });
+    const p = createWaybackClient({ http, dns: dns(), slot: new WaybackSlot() }).cdxQuery("u", {});
+    p.catch(() => undefined);
+    await vi.runAllTimersAsync();
+    await expect(p).rejects.toMatchObject({ code: "ECONNREFUSED" });
+    expect(http.calls).toHaveLength(3);
+  });
+
+  it("during an outage only the first request is retried, until the archive answers again", async () => {
+    vi.useFakeTimers();
+    let down = true;
+    const http = recordingHttp(() => {
+      if (down) throw networkError("ECONNREFUSED");
+      return { status: 200, body: "[]" };
+    });
+    const client = createWaybackClient({ http, dns: dns(), slot: new WaybackSlot() });
+    const ask = async (): Promise<number> => {
+      const before = http.calls.length;
+      const p = client.cdxQuery("u", {}).catch(() => undefined);
+      await vi.runAllTimersAsync();
+      await p;
+      return http.calls.length - before;
+    };
+    expect(await ask()).toBe(3);
+    expect(await ask()).toBe(1);
+    down = false;
+    expect(await ask()).toBe(1);
+    down = true;
+    expect(await ask()).toBe(3);
+  });
+
+  it("does not ask again after an answer it cannot use", async () => {
+    const http = recordingHttp(() => ({ status: 503 }));
+    await expect(createWaybackClient({ http, dns: dns(), slot: new WaybackSlot() }).cdxQuery("u", {})).rejects.toThrow(/503/);
+    expect(http.calls).toHaveLength(1);
+  });
+
   it("does not deadlock or double-gate: guardedFetch inside the slot uses no Wayback permit", async () => {
     vi.useFakeTimers();
     const http = recordingHttp(() => ({ status: 200, body: "[]" }));

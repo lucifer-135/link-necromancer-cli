@@ -7,7 +7,7 @@
  * Browser-safe: no Node built-ins.
  */
 
-import { NO_HISTORY_SENTENCE } from "../history.js";
+import { ARCHIVE_UNAVAILABLE_SENTENCE, NO_HISTORY_SENTENCE } from "../history.js";
 import type { Finding } from "../types.js";
 import { runsCodeOf } from "./order.js";
 import { hijackSentence } from "../seance/hijack.js";
@@ -60,6 +60,11 @@ export function driftSource(finding: Pick<Finding, "evidence">): string | undefi
   return undefined;
 }
 
+/** ARCHIVE_UNAVAILABLE_SENTENCE when the archive did not answer, so the page was not compared. */
+export function archiveUnavailableSentence(finding: Pick<Finding, "evidence">): string | undefined {
+  return finding.evidence.seanceNotRun === "archive-unavailable" ? ARCHIVE_UNAVAILABLE_SENTENCE : undefined;
+}
+
 /** NO_HISTORY_SENTENCE when the archive answered that it never captured the page. */
 export function historySentence(finding: Pick<Finding, "evidence">): string | undefined {
   return finding.evidence.archiveHistory === "never-captured" ? NO_HISTORY_SENTENCE : undefined;
@@ -68,7 +73,13 @@ export function historySentence(finding: Pick<Finding, "evidence">): string | un
 /** Every note for a finding, in a fixed order. */
 export function findingNotes(finding: Finding): string[] {
   const notes: string[] = [];
-  for (const note of [namespaceSentence(finding), hijackNote(finding), driftSource(finding), historySentence(finding)]) {
+  for (const note of [
+    namespaceSentence(finding),
+    hijackNote(finding),
+    driftSource(finding),
+    archiveUnavailableSentence(finding),
+    historySentence(finding),
+  ]) {
     if (note !== undefined) notes.push(note);
   }
   return notes;

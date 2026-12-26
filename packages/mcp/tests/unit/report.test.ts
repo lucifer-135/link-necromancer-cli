@@ -1,6 +1,6 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { NO_HISTORY_SENTENCE, icannRegistrableDomain, type FixCandidate } from "@link-necromancer/core";
+import { ARCHIVE_UNAVAILABLE_SENTENCE, NO_HISTORY_SENTENCE, icannRegistrableDomain, type FixCandidate } from "@link-necromancer/core";
 import {
   DropCounter,
   MAX_OCCURRENCES,
@@ -183,6 +183,11 @@ describe("toLinkReport", () => {
     const link = toLinkReport("https://acme.dev/page", f, drops);
     expect(link.evidence.seance).toBeUndefined();
     expect(drops.count).toBe(1);
+  });
+
+  it("says in the summary when the archive did not answer", () => {
+    const f = finding("redirect-to-root", { evidence: { httpStatus: 200, seanceNotRun: "archive-unavailable" } });
+    expect(toLinkReport("https://a.example/x", f, new DropCounter()).evidence.summary).toContain(ARCHIVE_UNAVAILABLE_SENTENCE);
   });
 
   it("sets archiveHistory and ends the summary with the no-history sentence for never-captured", () => {

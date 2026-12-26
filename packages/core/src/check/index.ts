@@ -511,6 +511,9 @@ export function resolvePhaseC(finding: Finding, result: SeanceResult, config: Ne
   } else {
     resolved = applySeance(dated, { ran: false }, config);
   }
+  if (result.reason === "archive-unavailable" && resolved.evidence.seance === undefined) {
+    resolved = { ...resolved, evidence: { ...resolved.evidence, seanceNotRun: result.reason } };
+  }
   return { ...resolved, occurrences: finding.occurrences };
 }
 

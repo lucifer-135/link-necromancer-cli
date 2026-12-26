@@ -10,6 +10,8 @@
 import {
   NO_HISTORY_SENTENCE,
   VERDICT_PRECEDENCE,
+  archiveUnavailableSentence,
+  historySentence,
   runsCodeOf,
   type Finding,
   type FixCandidate,
@@ -94,8 +96,7 @@ function plural(n: number, one: string, many: string): string {
 function rowsFor(f: CommentFinding, searched: ReadonlySet<Finding>): string[] {
   const kinds = runsCodeOf(f);
   const verdict = kinds.length > 0 ? `${f.verdict} · **Runs code: ${kinds.join(", ")}**` : f.verdict;
-  const reason =
-    f.evidence.archiveHistory === "never-captured" ? `${cell(f.reasonCode)} ${NO_HISTORY_SENTENCE}` : cell(f.reasonCode);
+  const reason = [cell(f.reasonCode), archiveUnavailableSentence(f), historySentence(f)].filter((part) => part !== undefined).join(" ");
   const conf = f.unverified ? `${confidence(f.confidence)} (unverified)` : confidence(f.confidence);
   const fix = fixCell(f, searched);
   const occs = sortedOccurrences(f);

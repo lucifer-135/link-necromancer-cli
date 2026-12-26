@@ -6,7 +6,7 @@
  * file. A value that is not valid (NaN, out of range, an invalid date, an
  * unknown category) is left out and the sentence without it is used.
  */
-import { NO_HISTORY_SENTENCE, type ReasonCode } from "@link-necromancer/core/pure";
+import { ARCHIVE_UNAVAILABLE_SENTENCE, NO_HISTORY_SENTENCE, type ReasonCode } from "@link-necromancer/core/pure";
 import type { HijackCategory } from "./types.js";
 
 export type { HijackCategory };
@@ -116,13 +116,16 @@ export function summarize(code: ReasonCode, input: SummaryInput): string {
  * The summary for a finding. When the Wayback Machine answered that it never
  * captured the page, the sentence `No record that this page ever existed.`
  * is appended (unbreakable-links R10.2, R10.5). A page without a capture may
- * still have been real, so no summary calls a link invented or fake.
+ * still have been real, so no summary calls a link invented or fake. When the
+ * archive did not answer, the summary says that the page was not compared.
  */
 export function summarizeFinding(
   code: ReasonCode,
   input: SummaryInput,
   archiveHistory?: "captured" | "never-captured",
+  seanceNotRun?: "archive-unavailable",
 ): string {
-  const base = summarize(code, input);
+  const summary = summarize(code, input);
+  const base = seanceNotRun === "archive-unavailable" ? `${summary} ${ARCHIVE_UNAVAILABLE_SENTENCE}` : summary;
   return archiveHistory === "never-captured" ? `${base} ${NO_HISTORY_SENTENCE}` : base;
 }

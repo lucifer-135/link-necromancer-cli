@@ -110,7 +110,7 @@ function hijackOf(e: Evidence): EvidenceSummary["hijack"] {
 }
 
 function summaryOf(f: Finding): string {
-  return summarizeFinding(f.reasonCode, summaryInput(f.evidence), f.evidence.archiveHistory);
+  return summarizeFinding(f.reasonCode, summaryInput(f.evidence), f.evidence.archiveHistory, f.evidence.seanceNotRun);
 }
 
 /** The R2.3 evidence fields, sanitized and capped. */

@@ -74,7 +74,7 @@ export { compileWildcard, matchesWildcard, type WildcardMatcher } from "./wildca
 
 export { applySeance } from "./seance/apply.js";
 export { allocateSeanceBudget, type SeanceBudgetItem, type SeanceAllocation } from "./seance/budget.js";
-export { NO_HISTORY_SENTENCE } from "./history.js";
+export { ARCHIVE_UNAVAILABLE_SENTENCE, NO_HISTORY_SENTENCE } from "./history.js";
 
 export type { Fingerprint, LockSnapshot, LockEntry, LockFile, LockObservation, LockProblem } from "./lock/types.js";
 export { LockError } from "./lock/error.js";
@@ -104,7 +104,7 @@ export { isScannableFile } from "./scannable.js";
 export { isReservedName } from "./check/reserved.js";
 
 export { byRunsCodeThenPrecedence, sortFindings, runsCodeOf, runsCode } from "./report/order.js";
-export { runsCodeLabel, namespaceSentence, driftSource, historySentence, findingNotes } from "./report/summary.js";
+export { runsCodeLabel, namespaceSentence, driftSource, archiveUnavailableSentence, historySentence, findingNotes } from "./report/summary.js";
 export { isDead, type ArchiveHistory } from "./check/history-check.js";
 
 export type { ExecutionKind, CodeRunContext, CodeRunMatch } from "./exec/types.js";

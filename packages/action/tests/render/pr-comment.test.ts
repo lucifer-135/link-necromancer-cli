@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import type { Occurrence, ReasonCode, Verdict } from "@link-necromancer/core/pure";
+import { ARCHIVE_UNAVAILABLE_SENTENCE, type Occurrence, type ReasonCode, type Verdict } from "@link-necromancer/core/pure";
 import {
   NO_HISTORY_SENTENCE,
   SUMMARY_MARKER,
@@ -171,6 +171,11 @@ describe("renderPrComment", () => {
   it("adds the history sentence for never-captured findings", () => {
     const f = finding("ghost", "dns-nxdomain", "https://never.example/", { evidence: { archiveHistory: "never-captured" } });
     expect(renderPrComment([f], none)).toContain(NO_HISTORY_SENTENCE);
+  });
+
+  it("says when the archive did not answer", () => {
+    const f = finding("zombie", "redirect-to-root", "https://moved.example/a", { evidence: { seanceNotRun: "archive-unavailable" } });
+    expect(renderPrComment([f], none)).toContain(ARCHIVE_UNAVAILABLE_SENTENCE);
   });
 
   it("links the workflow run", () => {

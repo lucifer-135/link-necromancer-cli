@@ -42242,6 +42242,7 @@ function allocateSeanceBudget(eligible, config) {
 
 // ../core/src/history.ts
 var NO_HISTORY_SENTENCE = "No record that this page ever existed.";
+var ARCHIVE_UNAVAILABLE_SENTENCE = "Not compared with an archived copy: the Wayback Machine did not answer.";
 
 // ../core/src/lock/error.ts
 var LockError = class extends Error {
@@ -42843,12 +42844,21 @@ function driftSource(finding) {
     return `drift ${reference.drift.toFixed(2)} against links.lock (recorded ${reference.recordedAt})`;
   return void 0;
 }
+function archiveUnavailableSentence(finding) {
+  return finding.evidence.seanceNotRun === "archive-unavailable" ? ARCHIVE_UNAVAILABLE_SENTENCE : void 0;
+}
 function historySentence(finding) {
   return finding.evidence.archiveHistory === "never-captured" ? NO_HISTORY_SENTENCE : void 0;
 }
 function findingNotes(finding) {
   const notes = [];
-  for (const note of [namespaceSentence(finding), hijackNote(finding), driftSource(finding), historySentence(finding)]) {
+  for (const note of [
+    namespaceSentence(finding),
+    hijackNote(finding),
+    driftSource(finding),
+    archiveUnavailableSentence(finding),
+    historySentence(finding)
+  ]) {
     if (note !== void 0) notes.push(note);
   }
   return notes;
@@ -96805,6 +96815,9 @@ function resolvePhaseC(finding, result, config, linkedAt) {
   } else {
     resolved = applySeance(dated, { ran: false }, config);
   }
+  if (result.reason === "archive-unavailable" && resolved.evidence.seance === void 0) {
+    resolved = { ...resolved, evidence: { ...resolved.evidence, seanceNotRun: result.reason } };
+  }
   return { ...resolved, occurrences: finding.occurrences };
 }
 function lockReferenceEvidence(entry2, page) {
@@ -99044,22 +99057,47 @@ function withoutLocation(headers) {
   for (const [k, v] of Object.entries(headers)) if (k.toLowerCase() !== "location") out[k] = v;
   return out;
 }
+var CONNECTION_ERROR_CODES = /* @__PURE__ */ new Set([
+  "ECONNREFUSED",
+  "ECONNRESET",
+  "EPIPE",
+  "ETIMEDOUT",
+  "UND_ERR_BODY_TIMEOUT",
+  "UND_ERR_CONNECT_TIMEOUT",
+  "UND_ERR_HEADERS_TIMEOUT",
+  "UND_ERR_SOCKET"
+]);
+function isConnectionError(err) {
+  const code5 = err instanceof Error && "code" in err ? err.code : void 0;
+  return typeof code5 === "string" && CONNECTION_ERROR_CODES.has(code5);
+}
 var RATE_LIMITED = /* @__PURE__ */ Symbol("rate-limited");
 function createWaybackClient(opts) {
   const ports = { http: opts.http, dns: opts.dns };
   const maxAttempts = Math.max(1, opts.maxAttempts ?? DEFAULT_MAX_ATTEMPTS);
   const slot = () => opts.slot ?? getWaybackSlot();
+  let unreachable = false;
   async function politely(attempt) {
     let attempts = 0;
     const result = await slot().run(async () => {
       attempts++;
-      const { response, value } = await attempt();
-      if (response.status === 429) {
-        const retryAfter = retryAfterSeconds(response.headers);
-        if (attempts < maxAttempts) throw new RateLimitedError(retryAfter);
-        return { [RATE_LIMITED]: true, retryAfter };
+      try {
+        const { response, value } = await attempt();
+        if (response.status === 429) {
+          unreachable = false;
+          const retryAfter = retryAfterSeconds(response.headers);
+          if (attempts < maxAttempts) throw new RateLimitedError(retryAfter);
+          return { [RATE_LIMITED]: true, retryAfter };
+        }
+        const result2 = await value();
+        unreachable = false;
+        return result2;
+      } catch (err) {
+        if (!isConnectionError(err)) throw err;
+        if (attempts < maxAttempts && !unreachable) throw new RateLimitedError(0);
+        unreachable = true;
+        throw err;
       }
-      return value();
     });
     if (typeof result === "object" && result !== null && RATE_LIMITED in result) {
       throw new RateLimitedError(result.retryAfter);
@@ -104166,7 +104204,7 @@ function plural(n, one2, many) {
 function rowsFor(f, searched) {
   const kinds = runsCodeOf(f);
   const verdict = kinds.length > 0 ? `${f.verdict} · **Runs code: ${kinds.join(", ")}**` : f.verdict;
-  const reason = f.evidence.archiveHistory === "never-captured" ? `${cell(f.reasonCode)} ${NO_HISTORY_SENTENCE}` : cell(f.reasonCode);
+  const reason = [cell(f.reasonCode), archiveUnavailableSentence(f), historySentence(f)].filter((part) => part !== void 0).join(" ");
   const conf = f.unverified ? `${confidence(f.confidence)} (unverified)` : confidence(f.confidence);
   const fix2 = fixCell(f, searched);
   const occs = sortedOccurrences(f);

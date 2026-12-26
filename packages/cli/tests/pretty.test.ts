@@ -1,6 +1,6 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import type { FixCandidate, Occurrence, ReasonCode, Verdict } from "@link-necromancer/core";
+import { ARCHIVE_UNAVAILABLE_SENTENCE, type FixCandidate, type Occurrence, type ReasonCode, type Verdict } from "@link-necromancer/core";
 import {
   NO_HISTORY_SENTENCE,
   formatCheck,
@@ -337,6 +337,12 @@ describe("formatPretty", () => {
   it("adds the history sentence for never-captured findings", () => {
     const f = finding("ghost", "dns-nxdomain", "https://never.example/", { evidence: { archiveHistory: "never-captured" } });
     expect(formatPretty([f], plain)).toContain(NO_HISTORY_SENTENCE);
+  });
+
+  it("says in both reports when the archive did not answer", () => {
+    const f = finding("zombie", "redirect-to-root", "https://moved.example/a", { evidence: { seanceNotRun: "archive-unavailable" } });
+    expect(formatPretty([f], plain).replace(/\s+/g, " ")).toContain(ARCHIVE_UNAVAILABLE_SENTENCE);
+    expect(formatCheck(f, [], { color: false })).toContain(ARCHIVE_UNAVAILABLE_SENTENCE);
   });
 
   it("explains namespace-available without claiming it was verified", () => {

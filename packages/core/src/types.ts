@@ -113,6 +113,11 @@ export interface Evidence {
   rdapRegistrationDate?: Date;
   ssrfRejected?: boolean;
   seance?: SeanceEvidence;
+  /**
+   * Set when the page was due to be compared with its archived copy and the
+   * archive did not answer. The verdict then rests on the other checks only.
+   */
+  seanceNotRun?: "archive-unavailable";
   /** True when NS matched a known parking provider. */
   parkingNs?: boolean;
   /** True when body contained a parking signature. */
