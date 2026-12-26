@@ -204,7 +204,8 @@ function tokenize(s: string, inline: boolean): Token[] {
       continue;
     }
     if (c === 10) {
-      tokens.push(SEP);
+      // A shell reads on after a line that ends with a pipe, so the command goes on.
+      if (tokens[tokens.length - 1] !== PIPE) tokens.push(SEP);
       atLineStart = true;
       i++;
       continue;
