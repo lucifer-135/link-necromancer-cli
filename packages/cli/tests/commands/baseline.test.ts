@@ -78,4 +78,17 @@ describe("baseline", () => {
     expect(out).toContain("b.md");
     expect(out).not.toContain('"a.md"');
   });
+
+  it("says once on stderr when include matches no file", async () => {
+    const NO_FILE = "necro: no file to scan.";
+    await writeFiles(root, { "necromancer.config.json": JSON.stringify({ include: ["handbook/**/*.md"] }) });
+    const { code, err } = await baseline();
+    expect(code).toBe(0);
+    expect(err.split(NO_FILE)).toHaveLength(2);
+  });
+
+  it("stays quiet about it when a file is read", async () => {
+    await writeFiles(root, { "a.md": "# No link here\n" });
+    expect((await baseline()).err).not.toContain("no file to scan");
+  });
 });
