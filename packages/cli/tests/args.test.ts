@@ -196,6 +196,18 @@ describe("parseCommand: check", () => {
   it("rejects an address without a scheme and suggests https://", () => {
     expect(usageError(["check", "nodejs.org"]).message).toContain("https://nodejs.org");
   });
+
+  it("treats a dotted host with a port as an address without a scheme", () => {
+    for (const url of ["nodejs.org:443", "nodejs.org:443/api/"]) {
+      expect(usageError(["check", url]).message).toContain(`https://${url}`);
+    }
+  });
+
+  it("keeps schemes and a URL that really has a port", () => {
+    expect(parseCommand(["check", "https://nodejs.org:443"])).toMatchObject({ url: "https://nodejs.org:443" });
+    expect(parseCommand(["check", "tel:5551234"])).toMatchObject({ url: "tel:5551234" });
+    expect(parseCommand(["check", "ftp://example.org:21/x"])).toMatchObject({ url: "ftp://example.org:21/x" });
+  });
 });
 
 describe("parseCommand: baseline", () => {
