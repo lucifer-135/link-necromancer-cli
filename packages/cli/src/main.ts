@@ -9,7 +9,7 @@
 
 import { LockError, NecroError, type Cache, type Ports } from "@link-necromancer/core";
 import { RepoError, type Git } from "@link-necromancer/core/node";
-import { UsageError, parseCommand, usage } from "./args.js";
+import { UsageError, parseCommand, usage, VERSION } from "./args.js";
 import { baselineCommand } from "./commands/baseline.js";
 import { checkCommand } from "./commands/check.js";
 import { fixCommand } from "./commands/fix.js";
@@ -65,6 +65,10 @@ function describe(err: unknown): string {
 export async function run(argv: readonly string[], deps: CliDeps): Promise<ExitCode> {
   try {
     const cmd = parseCommand(argv);
+    if (cmd.name === "version") {
+      await write(deps.stdout, `${VERSION}\n`);
+      return 0;
+    }
     if (cmd.name === "help") {
       await write(deps.stdout, `${usage()}\n`);
       return 0;

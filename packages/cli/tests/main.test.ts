@@ -10,6 +10,7 @@ import {
 } from "@link-necromancer/core";
 import { DEFAULT_EXCLUDE, DEFAULT_INCLUDE } from "@link-necromancer/core/node";
 import * as prepareModule from "../src/commands/prepare.js";
+import { VERSION } from "../src/args.js";
 import { run } from "../src/main.js";
 import { harness, noNetworkPorts, removeDir, tempDir, writeFiles } from "./helpers.js";
 
@@ -156,6 +157,13 @@ describe("run", () => {
     const debug = harness(root, noNetworkPorts(), { env: { NECRO_DEBUG: "1" } });
     expect(await run(["scan"], debug.deps)).toBe(2);
     expect(debug.stderr.text()).toMatch(/\n\s+at /);
+  });
+
+  it("--version exits 0 and prints the version number alone", async () => {
+    const h = harness(root, noNetworkPorts());
+    expect(await run(["--version"], h.deps)).toBe(0);
+    expect(h.stdout.text()).toBe(`${VERSION}\n`);
+    expect(h.stderr.text()).toBe("");
   });
 
   it("bin.ts sets process.exitCode and never calls process.exit", async () => {

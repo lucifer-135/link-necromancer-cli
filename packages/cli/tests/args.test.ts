@@ -301,3 +301,16 @@ describe("parseCommand: help and errors", () => {
     expect(err.name).toBe("UsageError");
   });
 });
+
+describe("parseCommand: version", () => {
+  it.each([["--version"], ["-V"], ["version"]])(
+    "parses %s as the version command",
+    (flag) => {
+      expect(parseCommand([flag])).toEqual({ name: "version" });
+    },
+  );
+
+  it("lists --version in usage", () => {
+    expect(usage()).toContain("necro --version");
+  });
+});

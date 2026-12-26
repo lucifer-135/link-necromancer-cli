@@ -20,6 +20,10 @@ const CLI = "packages/cli/package.json";
 
 /** Every place that must carry the release version, read from its source text. */
 const places = [
+  [
+    "packages/cli/src/args.ts VERSION",
+    () => constantVersion("packages/cli/src/args.ts", "VERSION"),
+  ],
   ["packages/core/package.json", () => jsonVersion("packages/core/package.json")],
   ["packages/action/package.json", () => jsonVersion("packages/action/package.json")],
   ["packages/mcp/package.json", () => jsonVersion("packages/mcp/package.json")],

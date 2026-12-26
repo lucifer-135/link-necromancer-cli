@@ -27,7 +27,8 @@ export type Command =
   | { name: "check"; url: string; linkedAt?: Date }
   | { name: "baseline"; paths: string[]; seance: boolean }
   | { name: "lock"; paths: string[]; check: boolean; update: boolean; updateUrl?: string; archive: boolean }
-  | { name: "help" };
+  | { name: "help" }
+  | { name: "version" };
 
 export class UsageError extends Error {
   constructor(message: string) {
@@ -35,6 +36,9 @@ export class UsageError extends Error {
     this.name = "UsageError";
   }
 }
+
+/** CLI version; kept in step with package.json by scripts/version.test.mjs. */
+export const VERSION = "1.0.4";
 
 const FORMATS: readonly ScanFormat[] = ["pretty", "json", "sarif", "markdown"];
 const FAIL_ON: readonly FailOn[] = ["vampire", "ghost", "zombie", "none"];
@@ -48,6 +52,7 @@ const USAGE = `Usage:
   necro baseline [paths...] [--no-seance]
   necro lock [paths...] [--check | --update [<url>]] [--no-archive]
   necro help
+  necro --version
 
 Paths default to the current directory. Put paths that start with "-" after "--".
 Exit codes: 0 pass, 1 failure threshold met, 2 error.`;
@@ -129,6 +134,9 @@ function flag(p: Parsed, key: string): boolean {
 
 export function parseCommand(argv: readonly string[]): Command {
   const [first, ...rest] = argv;
+  if (first === "--version" || first === "-V" || first === "version") {
+    return { name: "version" };
+  }
   if (first === undefined || first === "help" || first === "--help" || first === "-h") {
     return { name: "help" };
   }
