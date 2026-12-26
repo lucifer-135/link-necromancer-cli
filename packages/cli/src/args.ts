@@ -204,6 +204,8 @@ function parseFix(p: Parsed): Command {
 const URI_SCHEME = /^[a-z][a-z0-9+.-]*:/i;
 /** `host.tld:port` where the dotted host makes URI_SCHEME look like a scheme (`nodejs.org:443`). */
 const DOTTED_HOST_PORT = /^[^:\s]*\.[^:\s]*:\d{1,5}(?:$|[/?#])/;
+/** An http or https scheme, whose address must parse as a URL. */
+const HTTP_SCHEME = /^https?:/i;
 
 function parseCheck(p: Parsed): Command {
   if (p.positionals.length === 0 || p.positionals[0] === "") {
@@ -213,6 +215,9 @@ function parseCheck(p: Parsed): Command {
   const url = p.positionals[0]!;
   if (!URI_SCHEME.test(url) || DOTTED_HOST_PORT.test(url)) {
     throw new UsageError(`necro check needs a URL with a scheme (did you mean https://${url}?)`);
+  }
+  if (HTTP_SCHEME.test(url) && !URL.canParse(url)) {
+    throw new UsageError(`necro check needs a valid http(s) URL; got ${JSON.stringify(url)}`);
   }
   const cmd: Extract<Command, { name: "check" }> = {
     name: "check",

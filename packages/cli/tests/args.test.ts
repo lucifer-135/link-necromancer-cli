@@ -197,6 +197,20 @@ describe("parseCommand: check", () => {
     expect(usageError(["check", "nodejs.org"]).message).toContain("https://nodejs.org");
   });
 
+  it("rejects an http(s) address that is not valid and names it", () => {
+    for (const url of ["https://nodejs .org/en", "https://", "HTTP://"]) {
+      const message = usageError(["check", url]).message;
+      expect(message).toContain(JSON.stringify(url));
+      expect(message).toContain("needs a valid http(s) URL");
+    }
+  });
+
+  it("still accepts other schemes and a valid address", () => {
+    for (const url of ["mailto:me@example.org", "tel:+15550100", "https://example.org/a b"]) {
+      expect(parseCommand(["check", url])).toMatchObject({ name: "check", url });
+    }
+  });
+
   it("treats a dotted host with a port as an address without a scheme", () => {
     for (const url of ["nodejs.org:443", "nodejs.org:443/api/"]) {
       expect(usageError(["check", url]).message).toContain(`https://${url}`);
