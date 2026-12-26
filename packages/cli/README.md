@@ -120,7 +120,7 @@ A finding meets the failure threshold when its verdict is at or above `failOn` (
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `$schema` | none | Ignored. |
-| `include` | `["**/*.{md,markdown,mdx,html,htm}", "**/package.json", ".github/workflows/*.{yml,yaml}"]` | Globs relative to the current folder. If the original path does not match, the scanner also tries the lower-case path, so the default globs include `GUIDE.MD`. |
+| `include` | `["**/*.{md,markdown,mdx,html,htm}", "**/package.json", ".github/workflows/*.{yml,yaml}"]` | Globs relative to the current folder. If the original path does not match, the scanner also tries the lower-case path, so the default globs include `GUIDE.MD`. A list you set replaces the default list. See [Checking other file types](#checking-other-file-types). |
 | `exclude` | `["**/node_modules/**", "**/.git/**", ".necromancer/**"]` | Globs that leave files out. |
 | `ignoreUrls` | `[]` | Patterns matched against the whole canonical URL. `*` matches any run of characters and everything else is literal. A matching URL is reported as `unknown` with reason `skipped`. At most 200 patterns of at most 500 characters. |
 | `seance.enabled` | `true` | Run the séance: compare a page that answers 200 and has a known link date with its Wayback snapshot from that date. |
@@ -145,6 +145,29 @@ Example:
   "failOn": "ghost"
 }
 ```
+
+### Checking other file types
+
+The default `include` list has Markdown, HTML, `package.json` and workflow files. It does not have `.txt`, `.rst` or `.adoc` files, even though `necro` can read them.
+
+`include` replaces the default list instead of adding to it. A list that adds a type must repeat the default patterns, or those files stop being checked. For example, `"include": ["**/*.rst"]` checks the `.rst` files and no Markdown file.
+
+This config adds the three types to the default list:
+
+```json
+{
+  "include": [
+    "**/*.{md,markdown,mdx,html,htm}",
+    "**/package.json",
+    ".github/workflows/*.{yml,yaml}",
+    "**/*.{txt,rst,adoc}"
+  ]
+}
+```
+
+In AsciiDoc files, `necro` reads links such as `link:https://example.org/[text]` as well as plain addresses. In `.txt` and `.rst` files, and in any other type that `include` names, it finds plain addresses only.
+
+A `.txt`, `.rst` or `.adoc` file named on the command line, such as `necro scan notes.rst`, is read without a change to `include`. A file of another type, such as `notes.rs`, is skipped with the message `its type is not scanned` unless `include` matches it.
 
 ## The baseline workflow
 
