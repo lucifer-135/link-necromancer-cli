@@ -75,7 +75,19 @@ These codes are never counted as dead.
 | `http-5xx` | The server returned a 5xx error. | Re-run the check later; only act if the error persists. |
 | `timeout` | The request timed out. | Re-run the check; investigate only if it keeps timing out. |
 | `tls-error` | The TLS handshake or certificate validation failed. | Check the site's certificate; readers will hit the same problem, so fix or remove the link if it persists. |
-| `skipped` | The link was not checked, or the site answered with a bot challenge page, so the link was requested but could not be verified. | Verify the link manually if it matters. |
+| `skipped` | The link was not checked, or it was requested but the answer could not be judged. See [Why a link is skipped](#why-a-link-is-skipped). | Verify the link manually if it matters. |
+
+## Why a link is skipped
+
+A `skipped` link is one the tool did not judge. Like every `unknown` result, it is never counted as dead and never fails a run by itself. These are the cases:
+
+- **Not an http or https link.** Links such as `mailto:me@example.com` or `ftp://example.com/file` are found but not requested. Check them by hand if they matter.
+- **A reserved name.** Names kept for examples and testing, such as `example.com`, `site.test`, `host.invalid`, `app.localhost` and `localhost`, are never requested. Nothing needs to be done: such a link is meant as a placeholder.
+- **A private or internal address.** An IP address in a private, loopback, link-local, shared (CGNAT), multicast or cloud metadata range, such as `http://192.168.1.10/` or `http://127.0.0.1:8080/`, is not requested, and neither is a redirect that leads to one. Check it from a machine that can reach that network.
+- **A match for `ignoreUrls`.** A link that matches a pattern in the `ignoreUrls` config list is not requested. Remove or narrow the pattern if you want the link checked.
+- **A status without a reason code of its own.** The site answered with a status other than 200, 403, 404, 410, 429, 999 or 5xx, such as 401 (sign-in required) or 400. Open the link in a browser; a page behind a sign-in usually works for readers who have an account.
+- **A page that says nothing about the link.** The site answered with a bot challenge page, a redirect ended on a sign-in or consent page, or a GitHub page that only signed-in users can see (such as a repository's stargazers) answered 404. Open the link in a browser to see what readers get.
+- **A connection that failed for another reason.** The request failed in a way that has no code of its own, such as a site that closed the connection early. Re-run the check later; look into it only if it keeps happening.
 
 ## Reading a result
 
