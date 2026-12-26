@@ -10,7 +10,7 @@ import type { Command } from "../args.js";
 import { CliError } from "../errors.js";
 import type { ExitCode } from "../main.js";
 import { writeReport } from "../output.js";
-import { formatPretty, shouldColor } from "../pretty.js";
+import { formatPretty, sanitizeTerminal, shouldColor } from "../pretty.js";
 import { prepare, type CommandContext } from "./prepare.js";
 
 type ScanCommand = Extract<Command, { name: "scan" }>;
@@ -75,5 +75,6 @@ export async function scanCommand(cmd: ScanCommand, ctx: CommandContext): Promis
     stdout,
     ...(cmd.output !== undefined ? { file: path.resolve(ctx.root, cmd.output) } : {}),
   });
+  if (cmd.output !== undefined) ctx.warn(`necro: report written to ${sanitizeTerminal(cmd.output)}`);
   return shouldFail(p.visible, p.config) ? 1 : 0;
 }

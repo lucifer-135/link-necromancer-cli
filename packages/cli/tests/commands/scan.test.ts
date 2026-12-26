@@ -69,17 +69,19 @@ describe("scan", () => {
   });
 
   it("json output carries file:line for each occurrence", async () => {
-    const { out } = await runScan({ format: "json" });
+    const { out, err } = await runScan({ format: "json" });
     expect(out).toContain("docs/a.md");
     expect(out).toContain(GONE);
+    expect(err).not.toContain("report written");
   });
 
   it("--output writes the report to a file without colour", async () => {
     const tty = sink(true);
     const h = harness(root, fakePorts({ pages }), { stdout: tty });
     h.stdout = tty;
-    const { out } = await runScan({ output: "report.txt" }, h);
+    const { out, err } = await runScan({ output: "report.txt" }, h);
     expect(out).toBe("");
+    expect(err).toContain("necro: report written to report.txt");
     const written = await readFile(join(root, "report.txt"), "utf8");
     expect(written).toContain("Link Necromancer:");
     expect(written).not.toContain("\u001b[");
