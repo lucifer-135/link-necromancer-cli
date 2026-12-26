@@ -363,6 +363,7 @@ function bestFix(fixes: readonly FixCandidate[]): FixCandidate | undefined {
 
 function fixSegs(f: PrettyFinding, c: FixCandidate | undefined, searched = true): Seg[] {
   if (!c) {
+    if (f.reasonCode === "skipped" && f.evidence.httpStatus === undefined) return [{ text: "none; this link was not checked" }];
     if (f.verdict === "unknown") return [{ text: "none; check again later or by hand" }];
     return [{ text: searched ? "no replacement found" : "not searched; run necro fix --dry-run to look for one" }];
   }
@@ -425,12 +426,24 @@ export function formatPretty(findings: readonly PrettyFinding[], o: PrettyOption
     if (list.length > 0) groups.push({ title: v.toUpperCase(), blurb: GROUP_TEXT[v], style: VERDICT_STYLE[v], findings: list });
   }
   const unknown = shown.filter((f) => f.verdict === "unknown");
-  if (unknown.length > 0) {
+  const notChecked = unknown.filter(
+    (f) => f.reasonCode === "skipped" && f.evidence.httpStatus === undefined,
+  );
+  const couldNotDecide = unknown.filter((f) => !notChecked.includes(f));
+  if (couldNotDecide.length > 0) {
     groups.push({
       title: "COULD NOT DECIDE",
       blurb: "the site blocked the check or did not answer; not counted as dead",
       style: VERDICT_STYLE.unknown,
-      findings: unknown,
+      findings: couldNotDecide,
+    });
+  }
+  if (notChecked.length > 0) {
+    groups.push({
+      title: "NOT CHECKED",
+      blurb: "these links were not requested; not counted as dead",
+      style: VERDICT_STYLE.unknown,
+      findings: notChecked,
     });
   }
 

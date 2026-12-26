@@ -529,3 +529,28 @@ describe("formatCheck", () => {
     expect(formatCheck(full, fixes, { color: true })).toContain(ESC);
   });
 });
+
+describe("formatPretty NOT CHECKED", () => {
+  it("lists never-requested skipped links separately from blocked ones", () => {
+    const text = formatPretty(
+      [
+        finding("unknown", "skipped", "https://skipped.example.org/"),
+        finding("unknown", "skipped", "https://challenge.example.org/", {
+          evidence: { httpStatus: 403 },
+        }),
+      ],
+      plain,
+    );
+    expect(lineOf(text, "NOT CHECKED")).toBeLessThan(
+      lineOf(text, "https://skipped.example.org/"),
+    );
+    expect(lineOf(text, "COULD NOT DECIDE")).toBeLessThan(
+      lineOf(text, "https://challenge.example.org/"),
+    );
+    expect(lineOf(text, "https://challenge.example.org/")).toBeLessThan(
+      lineOf(text, "NOT CHECKED"),
+    );
+    expect(text).toContain("none; this link was not checked");
+    
+  });
+});
