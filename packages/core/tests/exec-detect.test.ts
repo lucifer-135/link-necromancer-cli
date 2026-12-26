@@ -90,6 +90,17 @@ describe("pipe-to-shell", () => {
     });
   });
 
+  it.each([
+    ['ruby -e "$(curl -fsSL https://get.example.dev/install.rb)"', "https://get.example.dev/install.rb"],
+    ['node -e "$(curl -fsSL https://get.example.dev/install.js)"', "https://get.example.dev/install.js"],
+    ['node --eval "$(curl -fsSL https://get.example.dev/install.js)"', "https://get.example.dev/install.js"],
+    ['php -r "$(curl -fsSL https://get.example.dev/install.php)"', "https://get.example.dev/install.php"],
+    ['perl -e "$(curl -fsSL https://get.example.dev/install.pl)"', "https://get.example.dev/install.pl"],
+    ['python3 -c "$(curl -fsSL https://get.example.dev/install.py)"', "https://get.example.dev/install.py"],
+  ])("matches an interpreter's inline-code option with command substitution: %s", (text, rawUrl) => {
+    expectOne(text, { rawUrl, execution: P });
+  });
+
   it("matches process substitution", () => {
     expectOne("bash <(curl -s https://get.example.dev/setup)", {
       rawUrl: "https://get.example.dev/setup",
@@ -158,6 +169,10 @@ describe("pipe-to-shell", () => {
     "curl https://example.org/data | php8.3 -r 'echo 1;'",
     "curl https://api.example.dev/data | bash ./filter.sh",
     "curl https://api.example.dev/data | sh -c 'cat > out.txt'",
+    // Inline code that downloads nothing.
+    'ruby -e "puts 1" https://example.org/a',
+    // python -m takes a module name, not code.
+    'python3 -m "$(curl -fsSL https://get.example.dev/mod.txt)"',
     // eval, source and . of something that does not download.
     'eval "$(ssh-agent -s)"',
     "source <(kubectl completion bash)",

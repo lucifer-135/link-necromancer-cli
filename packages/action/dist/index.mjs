@@ -44561,12 +44561,27 @@ function isDashC(v) {
   }
   return true;
 }
+function isInlineCodeOption(name2, v) {
+  if (SH_FAMILY.has(name2)) return isDashC(v);
+  if (v.startsWith("--")) {
+    const eq = v.indexOf("=");
+    return LONG_CODE_OPTIONS.has(eq === -1 ? v : v.slice(0, eq));
+  }
+  if (v.length < 2 || v.length > 10 || v.charCodeAt(0) !== 45) return false;
+  const letters = codeOptionLetters(name2).replace("m", "");
+  for (let i2 = 1; i2 < v.length; i2++) {
+    const c = v.charCodeAt(i2);
+    if (!(c >= 97 && c <= 122 || c >= 65 && c <= 90)) return false;
+  }
+  for (let i2 = 1; i2 < v.length; i2++) if (letters.includes(v.charAt(i2))) return true;
+  return false;
+}
 function matchSubstitution(name2, args, out) {
   if (SHELLS.has(name2)) {
     let sawC = false;
     for (const a of args) {
       if (isWord(a)) {
-        if (isDashC(a.value)) sawC = true;
+        if (isInlineCodeOption(name2, a.value)) sawC = true;
       } else if (a.kind === "<(" || a.kind === "$(" && sawC) {
         downloadsIn(a, out);
       }
