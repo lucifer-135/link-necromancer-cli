@@ -195,6 +195,16 @@ export function withFlags(config: SurfaceConfig, flags: { seance?: boolean; fail
   };
 }
 
+/** Resolves the `--changed-since` ref; the error names the option and the ref, as a CI log may not show them. */
+async function resolveCommitNamed(git: Git, ref: string): Promise<string> {
+  try {
+    return await resolveCommit(git, ref);
+  } catch (err) {
+    if (err instanceof RepoError) throw new RepoError(`--changed-since ${JSON.stringify(ref)}: ${err.message}`, err.code);
+    throw err;
+  }
+}
+
 /** Each path argument must exist inside the root; the error names it. */
 async function checkPathArgs(root: string, paths: readonly string[]): Promise<void> {
   for (const p of paths) {
@@ -293,7 +303,7 @@ export async function prepare(opts: PrepareOptions, ctx: CommandContext): Promis
   let lineFilter: Set<string> | undefined;
   if (opts.changedSince !== undefined) {
     if (ctx.git === null) throw new RepoError("--changed-since needs a git work tree", "NOT_A_REPO");
-    const sha = await resolveCommit(ctx.git, opts.changedSince);
+    const sha = await resolveCommitNamed(ctx.git, opts.changedSince);
     lineFilter = await changedLines(ctx.git, sha, "worktree");
   }
   const baseline = opts.baseline ? await loadBaseline(ctx.root) : undefined;

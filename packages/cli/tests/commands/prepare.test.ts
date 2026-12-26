@@ -161,6 +161,27 @@ describe("prepare", () => {
     expect(keys).toEqual(["a.md:3", "b.md:1"]);
   });
 
+  it("--changed-since names the option and the ref when the ref does not resolve", async () => {
+    await initRepo(root);
+    await writeFiles(root, { "a.md": `[guide](${ALIVE})\n` });
+    git(root, "add", "a.md");
+    git(root, "commit", "-q", "-m", "first");
+
+    const ctx = await createContext(harness(root, noNetworkPorts(), { git: createGit(root) }).deps);
+    for (const ref of ["orgin/main", "0123456789abcdef0123456789abcdef01234567"]) {
+      const err = await prepare({ paths: [], changedSince: ref, seance: false, baseline: true }, ctx).catch(
+        (e: unknown) => e,
+      );
+      expect(err).toBeInstanceOf(RepoError);
+      expect((err as RepoError).message).toMatch(new RegExp(`^--changed-since "${ref}": `));
+    }
+    const err = await prepare({ paths: [], changedSince: "orgin/main", seance: false, baseline: true }, ctx).catch(
+      (e: unknown) => e,
+    );
+    expect((err as RepoError).code).toBe("BAD_REF");
+    expect((err as RepoError).message).toBe('--changed-since "orgin/main": ref does not resolve to a commit');
+  });
+
   it("--changed-since outside a work tree is a RepoError", async () => {
     const ctx = await createContext(harness(root, noNetworkPorts()).deps);
     const err = await prepare({ paths: [], changedSince: "HEAD", seance: false, baseline: true }, ctx).catch(
