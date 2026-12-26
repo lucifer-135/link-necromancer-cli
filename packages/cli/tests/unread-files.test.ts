@@ -32,6 +32,20 @@ describe("files whose links cannot be read", () => {
     expect(folder.err).not.toContain("notes.yaml");
   });
 
+  it("warns for a named file that exclude leaves out but not when scanning its folder", async () => {
+    await writeFiles(root, {
+      "notes.md": `[docs](${GONE})\n`,
+      "necromancer.config.json": '{ "exclude": ["notes.md"] }\n',
+    });
+    const named = await necro(["scan", "notes.md", "--no-seance"]);
+    expect(named.code).toBe(0);
+    expect(named.err).toContain('necro: skipped "notes.md": it matches a pattern in "exclude"');
+    expect(named.out).not.toContain(GONE);
+    const folder = await necro(["scan", "--no-seance"]);
+    expect(folder.code).toBe(0);
+    expect(folder.err).not.toContain("notes.md");
+  });
+
   it("scan reports a dead link in a file that is nested too deeply for the parser", async () => {
     await writeFiles(root, { "deep.md": DEEP });
     const { code, out } = await necro(["scan", "--no-seance", "--fail-on", "ghost"]);

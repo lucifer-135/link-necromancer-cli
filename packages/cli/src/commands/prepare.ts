@@ -108,6 +108,7 @@ const SKIP_TEXT: Record<SkipReason, string> = {
   "too-large": "it is too large",
   binary: "it looks binary",
   unreadable: "it could not be read",
+  excluded: 'it matches a pattern in "exclude"',
 };
 
 /**

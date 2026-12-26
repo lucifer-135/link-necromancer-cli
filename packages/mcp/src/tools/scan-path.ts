@@ -54,6 +54,8 @@ const SKIP_MAP: Readonly<Record<CoreSkipReason, SkipReason>> = {
   "too-large": "too-large",
   binary: "binary",
   unreadable: "unreadable",
+  // scan_path passes an empty `exclude` list, so this is never reached.
+  excluded: "unsupported-type",
 };
 
 const VERDICT_KEYS: readonly Verdict[] = ["vampire", "ghost", "zombie", "wanderer", "alive", "unknown"];

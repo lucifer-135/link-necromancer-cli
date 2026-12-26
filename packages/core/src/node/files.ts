@@ -36,7 +36,8 @@ export type SkipReason =
   | "unsupported-type"
   | "too-large"
   | "binary"
-  | "unreadable";
+  | "unreadable"
+  | "excluded";
 
 const WIN_DEVICE = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$/i;
 const CASE_INSENSITIVE = process.platform === "win32" || process.platform === "darwin";
@@ -347,9 +348,10 @@ async function gitList(git: Git, realRoot: string, dir: string): Promise<string[
  * walk that never enters `.git`, `node_modules`, `.necromancer` or any
  * symbolic link. Listed files must match `include` and not `exclude`; those
  * that match no `include` pattern are left out without an `onSkip` report.
- * A file argument bypasses `include` but not `exclude`; when it matches no
- * `include` pattern and `isScannableFile` rejects it, it is left out and
- * reported as `unsupported-type`. Arguments default to `.` and throw
+ * A file argument bypasses `include` but not `exclude`: when it matches an
+ * `exclude` pattern it is left out and reported as `excluded`, and when it
+ * matches no `include` pattern and `isScannableFile` rejects it, it is left
+ * out and reported as `unsupported-type`. Arguments default to `.` and throw
  * INVALID_PATH, OUTSIDE_ROOT, SYMLINK or NOT_FOUND.
  */
 export async function selectFiles(
@@ -371,7 +373,13 @@ export async function selectFiles(
   };
 
   const consider = async (rel: string, explicit: boolean): Promise<void> => {
-    if (out.has(rel) || matchesAny(rel, sel.exclude)) return;
+    if (out.has(rel)) return;
+    if (matchesAny(rel, sel.exclude)) {
+      // A named file that `exclude` leaves out is reported, so the scan does
+      // not look clean without having read it. Listed files stay silent.
+      if (explicit) onSkip(rel, "excluded");
+      return;
+    }
     if (!matchesInclude(rel)) {
       // A listed file outside `include` is simply not a candidate. A named
       // file bypasses `include`, unless core has no extractor for its type.
