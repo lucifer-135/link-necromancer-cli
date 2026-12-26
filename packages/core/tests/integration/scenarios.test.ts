@@ -1,6 +1,6 @@
 /**
  * Offline integration tests over the recorded scenarios in
- * fixtures/core/scenarios/ (core-engine task 19). Each scenario's link goes
+ * fixtures/core/scenarios/. Each scenario's link goes
  * through `scan()` with fixture ports and must get the recorded verdict,
  * reason code, confidence and evidence, with no unrecorded request and no
  * live network access.

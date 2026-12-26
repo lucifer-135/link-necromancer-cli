@@ -1,5 +1,5 @@
 /**
- * Round trip between the extractor and the patcher (R11.12, R11.13):
+ * Round trip between the extractor and the patcher:
  * extract, patch, extract again, and find each new URL at the expected byte
  * position with every other byte unchanged.
  */

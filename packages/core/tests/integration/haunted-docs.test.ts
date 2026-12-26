@@ -1,6 +1,5 @@
 /**
- * Offline smoke test of the demo (core-engine task 20, unbreakable-links
- * task 16): `scan()` over every file in examples/haunted-docs with ports
+ * Offline smoke test of the demo: `scan()` over every file in examples/haunted-docs with ports
  * replaying the responses recorded in fixtures/haunted-docs/recorded.json.
  * Each planted link gets the verdict its line promises, code-running links
  * carry their `Runs code` kinds and come first in the report, and no request

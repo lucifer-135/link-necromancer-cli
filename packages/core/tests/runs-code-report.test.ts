@@ -1,6 +1,5 @@
 /**
- * Links that run code in reports and fixes (core changes C3, C10;
- * unbreakable-links task 8, properties 9 and 10).
+ * Links that run code in reports and fixes.
  */
 
 import { describe, expect, it } from "vitest";
