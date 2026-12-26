@@ -225,6 +225,13 @@ describe("package-install", () => {
     ["kubectl create -f https://example.org/install.yaml", { rawUrl: "https://example.org/install.yaml", execution: K }],
     ["kubectl apply -n tools --filename=https://example.org/install.yaml", { rawUrl: "https://example.org/install.yaml", execution: K }],
     ["kubectl apply --filename https://example.org/install.yaml", { rawUrl: "https://example.org/install.yaml", execution: K }],
+    ["sudo dnf install -y https://example.org/pkg.rpm", { rawUrl: "https://example.org/pkg.rpm", execution: K }],
+    ["dnf -y install https://example.org/pkg.rpm", { rawUrl: "https://example.org/pkg.rpm", execution: K }],
+    ["sudo yum install https://example.org/pkg.rpm", { rawUrl: "https://example.org/pkg.rpm", execution: K }],
+    ["sudo rpm -ivh https://example.org/pkg.rpm", { rawUrl: "https://example.org/pkg.rpm", execution: K }],
+    ["rpm -i https://example.org/pkg.rpm", { rawUrl: "https://example.org/pkg.rpm", execution: K }],
+    ["rpm -Uvh https://example.org/pkg.rpm", { rawUrl: "https://example.org/pkg.rpm", execution: K }],
+    ["rpm --upgrade https://example.org/pkg.rpm", { rawUrl: "https://example.org/pkg.rpm", execution: K }],
   ])("matches %s", (text, expected) => {
     expectOne(text, expected);
   });
@@ -247,6 +254,11 @@ describe("package-install", () => {
     "kubectl delete -f https://example.org/install.yaml",
     "kubectl apply -f install.yaml",
     "kubectl get pods https://example.org/install.yaml",
+    "dnf install nginx",
+    "yum remove https://example.org/pkg.rpm",
+    "dnf download https://example.org/pkg.rpm",
+    "rpm -q https://example.org/pkg.rpm",
+    "rpm -qip https://example.org/pkg.rpm",
   ])("does not match %s", (text) => {
     expectNone(text);
   });

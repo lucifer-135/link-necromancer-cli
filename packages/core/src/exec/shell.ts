@@ -707,6 +707,25 @@ function matchGo(args: Item[], out: Found[]): void {
   }
 }
 
+/** `rpm` options that install or update a package; short options may be bundled, as in `-ivh`. */
+const RPM_INSTALL_SHORT = /^-[iUF][A-Za-z]*$/;
+const RPM_INSTALL_LONG: ReadonlySet<string> = new Set(["--install", "--upgrade", "--freshen"]);
+
+/** `dnf install`, `yum install` and `rpm -i` install the `.rpm` file at an address. */
+function matchRpmInstall(name: string, args: Item[], out: Found[]): void {
+  let from: number;
+  if (name === "rpm") {
+    const first = args[0];
+    if (!isWord(first) || !(RPM_INSTALL_SHORT.test(first.value) || RPM_INSTALL_LONG.has(first.value))) return;
+    from = 1;
+  } else {
+    const sub = firstOperand(args, 0);
+    if (sub === -1 || wordAt(args, sub) !== "install") return;
+    from = sub + 1;
+  }
+  urlArgs(args.slice(from), "package-install", out);
+}
+
 const SH_FAMILY: ReadonlySet<string> = new Set(["sh", "bash", "zsh", "dash", "ksh", "fish"]);
 
 /** Option letters that make an interpreter run code given on the command line. */
@@ -763,6 +782,7 @@ function matchStage(name: string, args: Item[], out: Found[]): void {
   } else if (name === "cargo") matchCargo(args, out);
   else if (name === "go") matchGo(args, out);
   else if (name === "kubectl") matchKubectl(args, out);
+  else if (name === "dnf" || name === "yum" || name === "rpm") matchRpmInstall(name, args, out);
 }
 
 function matchCommand(cmd: Command, out: Found[]): void {

@@ -44678,6 +44678,21 @@ function matchGo(args, out) {
     }
   }
 }
+var RPM_INSTALL_SHORT = /^-[iUF][A-Za-z]*$/;
+var RPM_INSTALL_LONG = /* @__PURE__ */ new Set(["--install", "--upgrade", "--freshen"]);
+function matchRpmInstall(name2, args, out) {
+  let from;
+  if (name2 === "rpm") {
+    const first = args[0];
+    if (!isWord(first) || !(RPM_INSTALL_SHORT.test(first.value) || RPM_INSTALL_LONG.has(first.value))) return;
+    from = 1;
+  } else {
+    const sub = firstOperand(args, 0);
+    if (sub === -1 || wordAt(args, sub) !== "install") return;
+    from = sub + 1;
+  }
+  urlArgs(args.slice(from), "package-install", out);
+}
 var SH_FAMILY = /* @__PURE__ */ new Set(["sh", "bash", "zsh", "dash", "ksh", "fish"]);
 function codeOptionLetters(name2) {
   if (SH_FAMILY.has(name2)) return "c";
@@ -44722,6 +44737,7 @@ function matchStage(name2, args, out) {
   } else if (name2 === "cargo") matchCargo(args, out);
   else if (name2 === "go") matchGo(args, out);
   else if (name2 === "kubectl") matchKubectl(args, out);
+  else if (name2 === "dnf" || name2 === "yum" || name2 === "rpm") matchRpmInstall(name2, args, out);
 }
 function matchCommand(cmd, out) {
   const parsed = cmd.map((st) => commandOf(st));
