@@ -633,6 +633,36 @@ describe("package.json extraction", () => {
     ]);
   });
 
+  it("checks dependencies installed from an address and marks them as code that runs", async () => {
+    const pkg = `{
+  "name": "demo",
+  "dependencies": {
+    "a": "https://example.org/no-such-package.tgz",
+    "b": "git+https://git.example.org/o/gone.git#v1.0.0",
+    "range": "^1.2.0",
+    "ws": "workspace:*",
+    "local": "file:../x",
+    "alias": "npm:other@1",
+    "short": "github:o/r"
+  },
+  "devDependencies": { "c": "http://example.org/c.tgz" },
+  "optionalDependencies": { "d": "git+http://git.example.org/o/d.git" },
+  "peerDependencies": { "e": "https://example.org/e.tgz" }
+}
+`;
+    const buf = Buffer.from(pkg, "utf8");
+    const res = await extractUrlsWithSkipped(buf, "package.json", noBlame, cfg);
+    assertRanges(buf, res.occurrences);
+    expect(res.occurrences.map((o) => [o.linkText, o.rawUrl, o.url, o.fragment, o.execution])).toEqual([
+      ["dependencies.a", "https://example.org/no-such-package.tgz", "https://example.org/no-such-package.tgz", undefined, "package-install"],
+      ["dependencies.b", "https://git.example.org/o/gone.git#v1.0.0", "https://git.example.org/o/gone.git", undefined, "package-install"],
+      ["devDependencies.c", "http://example.org/c.tgz", "http://example.org/c.tgz", undefined, "package-install"],
+      ["optionalDependencies.d", "http://git.example.org/o/d.git", "http://git.example.org/o/d.git", undefined, "package-install"],
+    ]);
+    for (const o of res.occurrences) expect(o.kind).toBe("pkg-field");
+    expect(bytesAt(buf, res.occurrences[1].nodeRange)).toBe('"git+https://git.example.org/o/gone.git#v1.0.0"');
+  });
+
   it("falls back to the bare-url regex when package.json is not valid JSON", async () => {
     const buf = Buffer.from('{ "homepage": "https://broken.example.org", ');
     const occs = await extractUrls(buf, "package.json", noBlame, cfg);

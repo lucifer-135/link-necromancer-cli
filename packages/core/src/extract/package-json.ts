@@ -6,6 +6,12 @@
  * A `git+https://` or `git+http://` value is reported without its `git+`
  * prefix, which stays outside the URL's byte range.
  *
+ * A dependency in `dependencies`, `devDependencies` or `optionalDependencies`
+ * whose value is an http(s) or `git+http(s)` address is reported too, with
+ * `execution: "package-install"`: `npm install` downloads it and can run its
+ * scripts. The part after `#` names a git branch, tag or commit, not a section
+ * of a page, so it is left out of the checked URL.
+ *
  * `JSON.parse` gives no positions, so a small JSON reader records the source
  * span of every string token. Throws `SyntaxError` on invalid JSON; the caller
  * then falls back to the bare-URL regex.
@@ -173,6 +179,27 @@ function personUrl(node: JsonNode | undefined, path: string, text: string): RawH
   }];
 }
 
+const DEPENDENCY_FIELDS = ["dependencies", "devDependencies", "optionalDependencies"] as const;
+
+/** A dependency installed from an address in place of a version range. */
+const URL_DEPENDENCY_RE = /^(?:git\+)?https?:\/\//i;
+
+function urlDependencies(root: JsonNode, text: string): RawHit[] {
+  const hits: RawHit[] = [];
+  for (const key of DEPENDENCY_FIELDS) {
+    const deps = field(root, key);
+    if (deps?.type !== "object") continue;
+    for (const e of deps.entries) {
+      if (e.value.type !== "string" || !URL_DEPENDENCY_RE.test(e.value.value.trim())) continue;
+      for (const h of hit(e.value, `${key}.${e.key}`, text)) {
+        const hash = h.url.indexOf("#");
+        hits.push({ ...h, url: hash === -1 ? h.url : h.url.slice(0, hash), execution: "package-install" });
+      }
+    }
+  }
+  return hits;
+}
+
 /** Extract package.json URL fields. Indices are `offset + local`. */
 export function extractPackageJson(text: string, offset = 0): RawHit[] {
   const root = new JsonReader(text).read();
@@ -198,6 +225,7 @@ export function extractPackageJson(text: string, offset = 0): RawHit[] {
   } else {
     hits.push(...stringOrUrl(funding, "funding", text));
   }
+  hits.push(...urlDependencies(root, text));
   return hits.map((h) => ({
     ...h,
     urlStart: h.urlStart + offset,

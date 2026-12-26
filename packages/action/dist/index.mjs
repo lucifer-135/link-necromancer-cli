@@ -74933,6 +74933,23 @@ function personUrl(node2, path7, text5) {
     linkText: path7
   }];
 }
+var DEPENDENCY_FIELDS = ["dependencies", "devDependencies", "optionalDependencies"];
+var URL_DEPENDENCY_RE = /^(?:git\+)?https?:\/\//i;
+function urlDependencies(root2, text5) {
+  const hits = [];
+  for (const key2 of DEPENDENCY_FIELDS) {
+    const deps = field(root2, key2);
+    if (deps?.type !== "object") continue;
+    for (const e of deps.entries) {
+      if (e.value.type !== "string" || !URL_DEPENDENCY_RE.test(e.value.value.trim())) continue;
+      for (const h of hit2(e.value, `${key2}.${e.key}`, text5)) {
+        const hash = h.url.indexOf("#");
+        hits.push({ ...h, url: hash === -1 ? h.url : h.url.slice(0, hash), execution: "package-install" });
+      }
+    }
+  }
+  return hits;
+}
 function extractPackageJson(text5, offset2 = 0) {
   const root2 = new JsonReader(text5).read();
   const hits = [
@@ -74957,6 +74974,7 @@ function extractPackageJson(text5, offset2 = 0) {
   } else {
     hits.push(...stringOrUrl(funding, "funding", text5));
   }
+  hits.push(...urlDependencies(root2, text5));
   return hits.map((h) => ({
     ...h,
     urlStart: h.urlStart + offset2,
