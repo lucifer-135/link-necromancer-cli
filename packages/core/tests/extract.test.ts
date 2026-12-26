@@ -311,6 +311,54 @@ describe("markdown extraction", () => {
   });
 });
 
+describe("html extraction: srcset", () => {
+  const S = "https://example.org/s.png";
+  const L = "https://example.org/l.png";
+  const table: [string, string, string[]][] = [
+    ["pixel densities", `<img srcset="${S} 1x, ${L} 2x">`, [S, L]],
+    ["widths on <source>", `<picture><source srcset='${S} 320w,${L} 640w'></picture>`, [S, L]],
+    ["no size", `<img srcset="${S}, ${L}">`, [S, L]],
+    ["an unquoted value", `<img srcset=${S}>`, [S]],
+    ["line breaks and stray commas", `<img srcset="\n  ${S} 1x,\n\t, ${L} 2x,\n">`, [S, L]],
+    ["a comma inside an address", `<img srcset="https://example.org/w_1,h_2/a.png 1x, ${L} 2x">`, ["https://example.org/w_1,h_2/a.png", L]],
+    ["a comma without a space, which HTML reads as one address", `<img srcset="${S},${L} 2x">`, [`${S},${L}`]],
+    ["a comma inside parentheses", `<img srcset="${S} f(1,2) 1x, ${L} 2x">`, [S, L]],
+    ["&amp; in an address", `<img srcset="${S}?a=1&amp;b=2 1x, ${L} 2x">`, [`${S}?a=1&amp;b=2`, L]],
+    ["data: addresses", `<img srcset="data:image/png;base64,AA== 1x, ${S} 2x, DATA:image/gif;base64,BB==, ${L} 3x">`, [S, L]],
+    ["a separator written as a character reference", `<img srcset="${S}&#32;1x&#44;&#32;${L}&#32;2x">`, []],
+    ["other elements", `<video srcset="${S} 1x"></video>`, []],
+    ["an empty list", '<img srcset=" , ">', []],
+  ];
+
+  it.each(table)("reads %s", async (_name, element, expected) => {
+    const buf = Buffer.from(`<p>你好</p>${element}`);
+    const occs = await extractUrls(buf, "page.html", noBlame, cfg);
+    assertRanges(buf, occs);
+    expect(occs.map((o) => o.rawUrl)).toEqual(expected);
+    expect(occs.map((o) => o.url)).toEqual(expected.map((u) => u.replace("&amp;", "&")));
+    expect(occs.every((o) => o.kind === "html-src")).toBe(true);
+  });
+
+  it("keeps src and the alt text of the same element", async () => {
+    const buf = Buffer.from(`<img alt="Logo" src="https://example.org/a.png" srcset="${S} 1x, ${L} 2x">`);
+    const occs = await extractUrls(buf, "page.htm", noBlame, cfg);
+    assertRanges(buf, occs);
+    expect(occs.map((o) => [o.rawUrl, o.linkText])).toEqual([
+      ["https://example.org/a.png", "Logo"],
+      [S, "Logo"],
+      [L, "Logo"],
+    ]);
+  });
+
+  it.each([
+    `<img src="https://example.org/a.png" srcset="${S} 1x, ${L} 2x">\n`,
+    `Text <img src="https://example.org/a.png" srcset="${S} 1x, ${L} 2x"> inline.\n`,
+  ])("finds each address once in Markdown: %s", async (text) => {
+    const { occs } = await md(text);
+    expect(occs.map((o) => o.rawUrl)).toEqual(["https://example.org/a.png", S, L]);
+  });
+});
+
 describe("html extraction", () => {
   it.each([
     ["iframe", "src"],
@@ -361,10 +409,9 @@ describe("html extraction", () => {
     ]);
   });
 
-  it("keeps both video URLs in source order and skips srcset lists", async () => {
+  it("keeps both video URLs in source order", async () => {
     const buf = Buffer.from(
-      '<video poster="https://example.org/cover.jpg" src=https://example.org/movie.mp4></video>' +
-        '<img srcset="https://example.org/small.jpg 1x, https://example.org/large.jpg 2x">',
+      '<video poster="https://example.org/cover.jpg" src=https://example.org/movie.mp4></video>',
     );
     const occs = await extractUrls(buf, "page.htm", noBlame, cfg);
     assertRanges(buf, occs);
