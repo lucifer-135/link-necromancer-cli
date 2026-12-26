@@ -179,6 +179,12 @@ describe("package-install", () => {
     ["pip3 install https://cdn.example.dev/p-1.0.tar.gz", { rawUrl: "https://cdn.example.dev/p-1.0.tar.gz", execution: K }],
     ["pipx install https://cdn.example.dev/p.whl", { rawUrl: "https://cdn.example.dev/p.whl", execution: K }],
     ["uv pip install https://cdn.example.dev/p.whl", { rawUrl: "https://cdn.example.dev/p.whl", execution: K }],
+    ["python -m pip install https://example.org/p.whl", { rawUrl: "https://example.org/p.whl", execution: K }],
+    [
+      "python3 -m pip install --user git+https://github.com/octocat/Hello-World.git",
+      { rawUrl: "git+https://github.com/octocat/Hello-World.git", url: "https://github.com/octocat/Hello-World.git", execution: K },
+    ],
+    ["py -m pip install https://example.org/p.whl", { rawUrl: "https://example.org/p.whl", execution: K }],
     ["cargo install --git https://github.com/octo/tool", { rawUrl: "https://github.com/octo/tool", execution: K }],
     ["cargo install --git=https://github.com/octo/tool", { rawUrl: "https://github.com/octo/tool", execution: K }],
     [
@@ -196,6 +202,9 @@ describe("package-install", () => {
     "yarn add github:-bad/repo",
     "yarn add github:octo/../x",
     "pip download https://cdn.example.dev/p.whl",
+    "python -m pip download https://example.org/p.whl",
+    "python -m http.server https://example.org/p.whl",
+    "python setup.py install https://example.org/p.whl",
     "uv install https://cdn.example.dev/p.whl",
     "cargo install https://github.com/octo/tool",
     "cargo build --git https://github.com/octo/tool",
