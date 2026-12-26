@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { DEFAULT_NECRO_CONFIG } from "@link-necromancer/core";
+import { DEFAULT_NECRO_CONFIG, formatReport, type Finding } from "@link-necromancer/core";
 import { DEFAULT_EXCLUDE, DEFAULT_INCLUDE } from "@link-necromancer/core/node";
 import { describe, expect, it } from "vitest";
 import { usage } from "../src/args.js";
@@ -33,6 +33,46 @@ describe("packages/cli/README.md", () => {
       }
     }
     for (const g of [...DEFAULT_INCLUDE, ...DEFAULT_EXCLUDE]) expect(readme).toContain(g);
+  });
+
+  it("documents every field of a JSON report entry", () => {
+    const url = "https://example.org/a";
+    const finding: Finding = {
+      canonicalUrl: url,
+      fragment: undefined,
+      occurrences: [
+        {
+          url,
+          rawUrl: url,
+          canonicalUrl: url,
+          fragment: undefined,
+          file: "docs/a.md",
+          line: 1,
+          col: 1,
+          byteRange: { start: 0, end: url.length },
+          nodeRange: { start: 0, end: url.length },
+          kind: "bare-url",
+          linkText: url,
+          linkedAt: undefined,
+        },
+      ],
+      verdict: "ghost",
+      reasonCode: "http-404",
+      confidence: 1,
+      unverified: false,
+      evidence: { httpStatus: 404 },
+      fixes: [],
+      candidates: [{ verdict: "ghost", reasonCode: "http-404", confidence: 1 }],
+      reRegistrationSignal: false,
+    };
+    const [entry] = JSON.parse(formatReport([finding], "json", {})) as Array<Record<string, unknown>>;
+    const keys = Object.keys(entry!);
+    expect(keys.length).toBeGreaterThan(10);
+    for (const k of keys) expect(readme, k).toContain(`\`${k}\``);
+    for (const k of Object.keys((entry!.occurrences as Array<Record<string, unknown>>)[0]!)) {
+      expect(readme, `occurrences.${k}`).toContain(`\`${k}\``);
+    }
+    for (const k of ["httpStatus", "redirectChain", "finalUrl"]) expect(readme).toContain(`\`${k}\``);
   });
 
   it("documents the exit codes, the baseline workflow and --changed-since", () => {

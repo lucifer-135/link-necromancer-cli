@@ -79,6 +79,67 @@ Checks one URL and prints its full evidence. When the verdict is vampire, ghost,
 | `--linked-at <ISO 8601 date>` | The date the link was added, such as `2021-06-01` or `2021-06-01T12:00:00Z`. The séance and the re-registration check use it. |
 | `--format pretty\|json` | Report format. Default `pretty`. `json` prints a JSON array containing the finding and its fix candidates. |
 
+### JSON report
+
+`necro scan --format json` and `necro check --format json` print a JSON array with one entry for each finding. The array is empty when no link was found. Links that run code come first, then the findings in verdict order. Dates are ISO 8601 text, such as `2021-06-01T00:00:00.000Z`.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `file` | string or `null` | Path of the first occurrence, relative to the current folder, with `/` on every system. |
+| `line` | number or `null` | Line of the first occurrence, from 1. |
+| `col` | number or `null` | Column of the first occurrence, from 1. |
+| `url` | string | The address as it is read from the first occurrence. |
+| `canonicalUrl` | string | The normalized address without its fragment, which every check uses. |
+| `fragment` | string or `null` | The part after `#`, without the `#`. |
+| `verdict` | string | `vampire`, `ghost`, `zombie`, `wanderer`, `alive` or `unknown`. |
+| `reasonCode` | string | Why the link got its verdict. |
+| `confidence` | number | How sure the verdict is, from 0 to 1. |
+| `unverified` | boolean | `true` when the verdict could not be confirmed, such as a re-registered domain without a séance. |
+| `reRegistrationSignal` | boolean | `true` when a check found signs that the domain changed owners. |
+| `evidence` | object | What the checks found. See below. |
+| `fixes` | array | Replacements that were found: each has `url`, `confidence`, `source` and `autoApply`. `necro check` searches for them; `necro scan` does not, so its array is often empty. |
+| `candidates` | array | Every verdict that a check proposed before the strongest one was chosen: each has `verdict`, `reasonCode` and `confidence`. |
+| `occurrences` | array | Every place the link appears: `file`, `line`, `col`, `url`, `rawUrl` (as written in the file), `canonicalUrl`, `fragment`, `byteRange`, `nodeRange`, `kind`, `linkText` and `linkedAt`, and `execution` for a link that runs code. |
+| `runsCode` | array | How the link runs code, such as `pipe-to-shell` or `workflow-uses`. Empty for an ordinary link. |
+| `driftSource` | string or `null` | Where the page drift was measured, such as `drift 0.72 against links.lock (recorded 2025-06-01)`. `null` when it was not measured. |
+
+`file`, `line` and `col` are `null` only for a finding without an occurrence. In an occurrence, `fragment` and `linkedAt` are `null` when there is none or the date is not known. See [Verdicts and reason codes](../../docs/verdicts.md) for every value of `verdict` and `reasonCode`.
+
+A field of `evidence` is missing when the check behind it did not run. The fields that scripts need most are `httpStatus`, the last HTTP status; `redirectChain`, a list of `{ url, status }` for each redirect; and `finalUrl`, the last address that answered after a redirect.
+
+One finding from `necro check --format json https://nodejs.org/en/docs/old-guide`, shortened to one fix:
+
+```json
+[
+  {
+    "file": null,
+    "line": null,
+    "col": null,
+    "url": "https://nodejs.org/en/docs/old-guide",
+    "canonicalUrl": "https://nodejs.org/en/docs/old-guide",
+    "fragment": null,
+    "verdict": "ghost",
+    "reasonCode": "http-404",
+    "confidence": 1,
+    "unverified": false,
+    "reRegistrationSignal": false,
+    "evidence": { "httpStatus": 404 },
+    "fixes": [
+      {
+        "url": "https://web.archive.org/web/20210601000000/https://nodejs.org/en/docs/old-guide",
+        "confidence": 0.9,
+        "source": "snapshot-pin",
+        "autoApply": true
+      }
+    ],
+    "candidates": [{ "verdict": "ghost", "reasonCode": "http-404", "confidence": 1 }],
+    "occurrences": [],
+    "runsCode": [],
+    "driftSource": null
+  }
+]
+```
+
 ### `necro baseline [paths...]`
 
 Scans without the baseline and writes `.necromancer/baseline.json`: one fingerprint for each occurrence of each vampire, ghost, zombie or wanderer finding. A fingerprint is made from the file path, the canonical URL and the reason code.
