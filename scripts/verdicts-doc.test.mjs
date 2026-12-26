@@ -25,6 +25,13 @@ describe("docs/verdicts.md", () => {
     expect(doc).toContain(`\`${verdict}\``);
   });
 
+  it.each(unionMembers(verdictsSource, "Verdict"))(
+    "has a heading for verdict %s, which SARIF rules link to",
+    (verdict) => {
+      expect(doc).toMatch(new RegExp(`^### ${verdict}$`, "m"));
+    },
+  );
+
   it.each(unionMembers(verdictsSource, "ReasonCode"))(
     "documents reason code %s",
     (code) => {

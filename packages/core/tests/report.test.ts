@@ -314,6 +314,22 @@ describe("formatSarif", () => {
     expect(texts.size).toBe(rules.length);
   });
 
+  it("links every rule to the section of its verdict in docs/verdicts.md", () => {
+    const all = (Object.entries(REASON_CODE_VERDICT) as Array<[ReasonCode, Verdict]>)
+      .filter(([, v]) => v !== "alive")
+      .map(([c, v]): [Verdict, ReasonCode] => [v, c]);
+    const out = JSON.parse(formatSarif(all.map(([v, c]) => finding(v, c)), CONFIG)) as {
+      runs: Array<{ tool: { driver: { rules: Array<{ id: string; helpUri?: string; properties: { verdict: Verdict } }> } } }>;
+    };
+    const rules = out.runs[0]!.tool.driver.rules;
+    expect(rules).toHaveLength(all.length);
+    for (const rule of rules) {
+      expect(rule.helpUri, rule.id).toBe(
+        `https://github.com/lucifer-135/link-necromancer-cli/blob/main/docs/verdicts.md#${rule.properties.verdict}`,
+      );
+    }
+  });
+
   it("leaves out findings without occurrences, so every result has a location", () => {
     const orphan = finding("ghost", "http-410", { occurrences: [] });
     const out = JSON.parse(formatSarif([orphan, multi], CONFIG)) as SarifLog;
