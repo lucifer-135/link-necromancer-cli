@@ -12,7 +12,7 @@
 
 import { useRouter } from "next/navigation";
 import { SCAN_START_EVENT } from "./lantern/LanternScene";
-import { useId, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent, type RefObject } from "react";
 import { HttpError } from "../lib/http/errors";
 import { formatRepoUrl, parseRepoName, parseRepoUrl } from "../lib/repo-url";
 import { QUIET_BUTTON, STANDALONE_LINK } from "./buttons";
@@ -28,13 +28,18 @@ export function repoUrlFor(name: string): string {
 }
 
 /** Parses the value and navigates when it is a repository URL. Makes no request. */
-export function submitRepoUrl(value: string, navigate: (path: string) => void): SubmitResult {
+export function submitRepoUrl(
+  value: string,
+  navigate: (path: string) => void,
+  focusField?: () => void,
+): SubmitResult {
   try {
     const { owner, repo } = parseRepoUrl(value);
     const path = `/scan/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
     navigate(path);
     return { ok: true, path };
   } catch (err) {
+    focusField?.();
     return { ok: false, message: err instanceof HttpError ? err.message : FALLBACK_MESSAGE };
   }
 }
@@ -50,12 +55,15 @@ export interface RepoFormViewProps {
   /** Path of the demo scan, offered as a link under the field. */
   demoHref?: string;
   onChange: (value: string) => void;
+  inputRef?: RefObject<HTMLInputElement | null>;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   onTry?: (name: string) => void;
 }
 
 /** Markup only, so it renders on the server and in tests without a router. */
-export function RepoFormView({ value, error, scansEnabled, message, tryRepo, demoHref, onChange, onSubmit, onTry }: RepoFormViewProps) {
+export function RepoFormView({ value, error, scansEnabled, message, tryRepo, demoHref, onChange,
+  inputRef,
+  onSubmit, onTry }: RepoFormViewProps) {
   const id = useId();
   const inputId = `${id}-url`;
   const errorId = `${id}-error`;
@@ -68,7 +76,7 @@ export function RepoFormView({ value, error, scansEnabled, message, tryRepo, dem
         GitHub repository URL
       </label>
       <div className="flex flex-col gap-2.5 sm:flex-row">
-        <input
+        <input ref={inputRef}
           id={inputId}
           name="repoUrl"
           type="url"
@@ -142,13 +150,14 @@ export function RepoForm({ scansEnabled, message, tryRepo, demoHref, defaultValu
     window.dispatchEvent(new Event(SCAN_START_EVENT));
     router.push(path);
   };
+  const inputRef = useRef<HTMLInputElement>(null);
   const [value, setValue] = useState(defaultValue);
   const [error, setError] = useState<string | undefined>();
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!scansEnabled) return;
-    const result = submitRepoUrl(value, startScan);
+    const result = submitRepoUrl(value, startScan, () => inputRef.current?.focus());
     setError(result.ok ? undefined : result.message);
   }
 
@@ -169,6 +178,7 @@ export function RepoForm({ scansEnabled, message, tryRepo, demoHref, defaultValu
       tryRepo={tryRepo}
       demoHref={demoHref}
       onTry={onTry}
+      inputRef={inputRef}
       onChange={(next) => {
         setValue(next);
         if (error) setError(undefined);

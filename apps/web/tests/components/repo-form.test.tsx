@@ -33,6 +33,23 @@ describe("submitRepoUrl", () => {
     expect(navigate).toHaveBeenCalledWith("/scan/octocat/my.repo_1");
   });
 
+  it("moves focus to the field when the address is rejected", () => {
+    const navigate = vi.fn();
+    const focusField = vi.fn();
+    const result = submitRepoUrl("not-a-url", navigate, focusField);
+    expect(result.ok).toBe(false);
+    expect(focusField).toHaveBeenCalledTimes(1);
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it("does not move focus when the address is accepted", () => {
+    const navigate = vi.fn();
+    const focusField = vi.fn();
+    submitRepoUrl("https://github.com/octocat/docs", navigate, focusField);
+    expect(focusField).not.toHaveBeenCalled();
+    expect(navigate).toHaveBeenCalledWith("/scan/octocat/docs");
+  });
+
   it.each(["", "octocat/docs", "https://gitlab.com/octocat/docs", "https://gist.github.com/octocat/1", "javascript:alert(1)"])(
     "keeps the user on the page for %j and sends no request",
     (input) => {
