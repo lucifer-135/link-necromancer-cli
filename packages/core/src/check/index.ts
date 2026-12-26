@@ -110,20 +110,6 @@ function isCachedPage(value: unknown): value is CachedPage {
   );
 }
 
-/**
- * The page check an earlier check stored in `cache` for `canonicalUrl`
- * (with the body of a final 200 HTML page), or undefined when there is none.
- * Lets `observePage` reuse what `checkUrls` fetched instead of fetching again.
- */
-export async function cachedPageCheck(cache: Cache, canonicalUrl: string): Promise<PageCheck | undefined> {
-  try {
-    const hit = await cache.get<unknown>(cacheKeys.http(canonicalUrl));
-    return isCachedPage(hit) ? hit.page : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 function header(headers: Record<string, string> | undefined, name: string): string | undefined {
   if (!headers) return undefined;
   for (const [k, v] of Object.entries(headers)) if (k.toLowerCase() === name) return v;
