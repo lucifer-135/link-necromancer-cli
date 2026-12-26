@@ -22,7 +22,7 @@ import type { Evidence, VerdictCandidate } from "../types.js";
 
 export { BROWSER_ACCEPT } from "./browser-accept.js";
 
-export const CORE_VERSION = "1.0.5";
+export const CORE_VERSION = "1.0.6";
 /**
  * No project URL is advertised until the public repository exists. Callers
  * that want a contact URL pass a full `userAgent` in HttpCheckOptions.

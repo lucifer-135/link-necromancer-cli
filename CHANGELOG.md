@@ -4,11 +4,27 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 ## [Unreleased]
 
+## [1.0.6] - 2026-12-26
+
+### Added
+
+- Each address in the `srcset` of an `<img>` or `<source>` element is checked. (#129)
+- In `package.json`, the address in the short form of a person, as in `"author": "Octo Cat (https://example.com)"`, is checked. (#111)
+- A download that is piped to `php` is found as a command that runs code. (#128)
+- An address that is installed with `python -m pip install`, also with `python3` or `py`, is found as a command that runs code. (#110)
+
+### Changed
+
+- `necro scan` says on stderr when there is no file to read, and names the file types that it reads by default. (#125)
+- `necro fix` prints `Nothing to fix.` when there is no link problem. When link problems have no known replacement, it says how many. Before, it printed `Patched 0 files.` and a line about 0 skipped fixes in both cases. `necro fix --dry-run` makes the same difference. (#112, #113, #122)
+
 ### Fixed
 
 - In Markdown, the address in an HTML tag without quotes, as in `<a href=https://example.org/a>text</a>`, ends at the `>`. Before, the first word of the text was read as part of the address, so a working link could be reported as dead.
 - In an AsciiDoc table, an address ends at the next cell. Before, the start of the next cell was read as part of the address, and a row with two addresses lost both.
-- `necro fix` prints `Nothing to fix.` when no file was patched and no fix was skipped. Before, it printed `Patched 0 files.` and a line about 0 skipped fixes. The message of `necro fix --dry-run` in the same case no longer ends with a space. (#95)
+- When a site answers with a status that does not decide the verdict, such as 401, the report names the status. Before, it said that the link was not checked. (#124)
+- `necro scan --output` refuses a folder before the scan starts. Before, the whole scan ran first and ended with an unexpected error. (#127)
+- `necro check --linked-at` refuses a date that is more than one day in the future. (#126)
 
 ## [1.0.5] - 2026-12-26
 

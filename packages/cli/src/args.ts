@@ -39,7 +39,7 @@ export class UsageError extends Error {
 }
 
 /** CLI version; kept in step with package.json by scripts/version.test.mjs. */
-export const VERSION = "1.0.5";
+export const VERSION = "1.0.6";
 
 const FORMATS: readonly ScanFormat[] = ["pretty", "json", "sarif", "markdown"];
 const CHECK_FORMATS: readonly CheckFormat[] = ["pretty", "json"];
