@@ -164,6 +164,24 @@ necro scan --changed-since origin/main --fail-on ghost
 
 The ref is resolved to a commit first. The comparison is with the working tree, so uncommitted changes count as changed. Every line of a changed file counts when git treats the file as binary.
 
+### Check new links before every push
+
+To run the changed-lines check automatically before each push, save this as `.git/hooks/pre-push`:
+
+```sh
+#!/bin/sh
+exec necro scan --changed-since origin/main
+```
+
+Then make it executable: `chmod +x .git/hooks/pre-push`. Without the executable bit, Git silently ignores the hook.
+
+Notes:
+
+- `origin/main` is the comparison branch. Change it to the branch you push against if that is different (for example `origin/master` or `upstream/main`).
+- The hook needs network access, because checking a link means requesting it. It only checks links on lines that changed since the comparison branch, so an offline or slow run stays small — but a push with no network will report those links as `unknown`.
+- To push without running the hook once, use `git push --no-verify`.
+- Hooks are not cloned. Everyone who clones the repository has to create `.git/hooks/pre-push` themselves; committing the file to the repository does not install it.
+
 ## Environment
 
 | Variable | Effect |
