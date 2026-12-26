@@ -68,6 +68,27 @@ export function formatRepoUrl(ref: RepoRef): string {
   return `https://github.com/${ref.owner}/${ref.repo}`;
 }
 
+/** Validate the decoded scan route parameters without normalizing their names. */
+export function parseScanRepo(params: RepoRef): RepoRef | undefined {
+  try {
+    const ref = parseRepoUrl(formatRepoUrl(params));
+    return ref.owner === params.owner && ref.repo === params.repo ? ref : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Only flag invalid names on the two-parameter scan route, not other paths. */
+export function isInvalidScanPath(pathname: string): boolean {
+  const match = /^\/scan\/([^/]+)\/([^/]+)$/.exec(pathname);
+  if (!match) return false;
+  try {
+    return !parseScanRepo({ owner: decodeURIComponent(match[1]), repo: decodeURIComponent(match[2]) });
+  } catch {
+    return true;
+  }
+}
+
 /**
  * `owner/repo` when the value follows GitHub's owner rules (core
  * `isOwnerName`: 1–39 letters, digits and single inner hyphens, not a site

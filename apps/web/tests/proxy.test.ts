@@ -58,7 +58,7 @@ describe("buildCsp", () => {
 });
 
 describe("proxy", () => {
-  const run = () => proxy(new NextRequest("https://necro.example/scan/octocat/haunted-docs"));
+  const run = (path = "/scan/octocat/haunted-docs") => proxy(new NextRequest(`https://necro.example${path}`));
 
   it("lives in proxy.ts, the Next 16 file name, and middleware.ts is gone", () => {
     expect(() => readFileSync(join(APP, "proxy.ts"))).not.toThrow();
@@ -78,6 +78,22 @@ describe("proxy", () => {
     expect(res.headers.get("referrer-policy")).toBe("no-referrer");
     expect(res.headers.get("x-content-type-options")).toBe("nosniff");
     expect(res.headers.get("permissions-policy")).toBe("camera=(), microphone=(), geolocation=()");
+  });
+
+  it.each(["/scan/-bad-/repo", "/scan/octocat/a%20b"])("returns 404 for %s without losing the security headers", (path) => {
+    vi.stubEnv("NODE_ENV", "production");
+    const res = run(path);
+    expect(res.status).toBe(404);
+    const csp = res.headers.get("content-security-policy");
+    expect(csp).toContain("script-src 'self' 'nonce-");
+    expect(res.headers.get("x-middleware-request-content-security-policy")).toBe(csp);
+    expect(res.headers.get("referrer-policy")).toBe("no-referrer");
+    expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(res.headers.get("permissions-policy")).toBe("camera=(), microphone=(), geolocation=()");
+  });
+
+  it.each(["/scan/octocat/Hello-World", "/", "/api/plan"])("keeps a 200 proxy response for %s", (path) => {
+    expect(run(path).status).toBe(200);
   });
 
   it("uses a fresh nonce per request and passes it to the page in the request headers", () => {
