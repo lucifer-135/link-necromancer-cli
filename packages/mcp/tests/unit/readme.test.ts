@@ -22,6 +22,9 @@ describe("packages/mcp/README.md", () => {
       "LIMIT_EXCEEDED",
       "TIMEOUT",
       "INTERNAL_ERROR",
+      "GIT_REF_INVALID",
+      "FILE_CHANGED_DURING_SCAN",
+      "GIT_SCAN_UNAVAILABLE",
     ]) {
       expect(readme).toContain(`\`${code}\``);
     }
