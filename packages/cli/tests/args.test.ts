@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { UsageError, parseCommand, usage } from "../src/args.js";
+import { UsageError, parseCommand, usage, type CommandName } from "../src/args.js";
 
 function usageError(argv: string[]): UsageError {
   try {
@@ -299,12 +299,42 @@ describe("parseCommand: lock", () => {
 });
 
 describe("parseCommand: help and errors", () => {
-  it.each([[[]], [["help"]], [["--help"]], [["-h"]], [["scan", "--help"]], [["lock", "-h"]]])(
-    "returns help for %j",
-    (argv) => {
-      expect(parseCommand(argv)).toEqual({ name: "help" });
-    },
-  );
+  it.each([[[]], [["help"]], [["--help"]], [["-h"]]])("returns help for %j", (argv) => {
+    expect(parseCommand(argv)).toStrictEqual({ name: "help" });
+  });
+
+  it.each([
+    [["scan", "--help"], "scan"],
+    [["fix", "-h"], "fix"],
+    [["check", "--help"], "check"],
+    [["baseline", "--help"], "baseline"],
+    [["lock", "-h"], "lock"],
+    [["lock", "--update", "https://example.org/a", "--help"], "lock"],
+  ])("returns the help of one command for %j", (argv, command) => {
+    expect(parseCommand(argv)).toEqual({ name: "help", command });
+  });
+
+  const COMMAND_FLAGS: Record<string, string[]> = {
+    scan: ["--format", "--output", "--changed-since", "--fail-on", "--no-seance", "--no-baseline"],
+    fix: ["--dry-run", "--min-confidence", "--no-seance", "--no-baseline"],
+    check: ["--linked-at", "--format"],
+    baseline: ["--no-seance"],
+    lock: ["--check", "--update", "--no-archive"],
+  };
+  const ALL_FLAGS = [...new Set(Object.values(COMMAND_FLAGS).flat())];
+
+  it.each(Object.keys(COMMAND_FLAGS))("the help of %s names its flags and no other command's", (name) => {
+    const text = usage(name as CommandName);
+    expect(text).toContain(`necro ${name}`);
+    expect(text).toContain("--help");
+    for (const f of COMMAND_FLAGS[name]!) expect(text, f).toMatch(new RegExp(`^  ${f}\\b`, "m"));
+    for (const f of ALL_FLAGS.filter((x) => !COMMAND_FLAGS[name]!.includes(x))) {
+      expect(text, f).not.toMatch(new RegExp(`${f}(?![-\\w])`));
+    }
+    for (const other of Object.keys(COMMAND_FLAGS).filter((x) => x !== name)) {
+      expect(text).not.toContain(`necro ${other}`);
+    }
+  });
 
   it("rejects an unknown command", () => {
     expect(usageError(["scna"]).message).toContain("scna");

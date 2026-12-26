@@ -40,7 +40,7 @@ Every request goes through an SSRF guard that refuses private and internal addre
 
 `--version` (or `-V`) prints the version number alone, for example `1.0.8`, and exits 0.
 
-Paths default to the current folder. Put a path that starts with `-` after `--`. `necro help`, `necro --help` and `necro -h` print the usage text; `-h` and `--help` also work after any command.
+Paths default to the current folder. Put a path that starts with `-` after `--`. `necro help`, `necro --help` and `necro -h` print the usage of every command. After a command, as in `necro fix --help`, `-h` and `--help` print the usage of that command and one line for each of its flags.
 
 ### `necro scan [paths...]`
 
