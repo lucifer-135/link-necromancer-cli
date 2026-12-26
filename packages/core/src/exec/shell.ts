@@ -581,12 +581,33 @@ function isDashC(v: string): boolean {
   return true;
 }
 
+/**
+ * True for an option that makes `name` run the next argument as code: `-c`
+ * for the shells and Python, `-e` for Ruby, Perl and Node.js, `-r` for PHP,
+ * and `--eval` or `--run`. Python's `-m` takes a module name, not code.
+ */
+function isInlineCodeOption(name: string, v: string): boolean {
+  if (SH_FAMILY.has(name)) return isDashC(v);
+  if (v.startsWith("--")) {
+    const eq = v.indexOf("=");
+    return LONG_CODE_OPTIONS.has(eq === -1 ? v : v.slice(0, eq));
+  }
+  if (v.length < 2 || v.length > 10 || v.charCodeAt(0) !== 45) return false;
+  const letters = codeOptionLetters(name).replace("m", "");
+  for (let i = 1; i < v.length; i++) {
+    const c = v.charCodeAt(i);
+    if (!((c >= 97 && c <= 122) || (c >= 65 && c <= 90))) return false;
+  }
+  for (let i = 1; i < v.length; i++) if (letters.includes(v.charAt(i))) return true;
+  return false;
+}
+
 function matchSubstitution(name: string, args: Item[], out: Found[]): void {
   if (SHELLS.has(name)) {
     let sawC = false;
     for (const a of args) {
       if (isWord(a)) {
-        if (isDashC(a.value)) sawC = true;
+        if (isInlineCodeOption(name, a.value)) sawC = true;
       } else if (a.kind === "<(" || (a.kind === "$(" && sawC)) {
         downloadsIn(a, out);
       }
