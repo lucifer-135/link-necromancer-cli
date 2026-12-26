@@ -55,6 +55,8 @@ Checks the links in the selected files and prints a report. It does not search f
 | `--no-seance` | Skip the Wayback comparison. |
 | `--no-baseline` | Show findings that `.necromancer/baseline.json` would hide. |
 
+While the links are checked, a line on stderr shows how many are done so far, such as `Checked 120 links`. It is drawn only when stderr is a terminal, and removed before the report is printed, so CI logs, redirected stderr and the report itself do not change.
+
 Pretty output groups findings by verdict with `vampire` first. For each occurrence it shows `file:line:col`, the URL, the verdict, the reason code, the confidence and an `[unverified]` marker when the verdict could not be confirmed. `unknown` findings are in a separate "could not decide" group, and `alive` findings are hidden. Colour is used when stdout is a terminal, or when `FORCE_COLOR` is set to `1`, `2`, `3` or `true`, and never when `NO_COLOR` is set or the report goes to a file with `--output`. Reports go to stdout and diagnostics to stderr. See [Verdicts and reason codes](../../docs/verdicts.md) for what each verdict and reason code means and what to do about it.
 
 ### `necro fix [paths...]`
