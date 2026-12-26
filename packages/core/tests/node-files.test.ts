@@ -292,6 +292,23 @@ describe("selectFiles in walk mode", () => {
     expect(await selectFiles(root, ["node_modules/pkg/README.md"], sel, null)).toEqual([]);
   });
 
+  it("reports a named file that exclude leaves out", async () => {
+    const skipped: Array<[string, SkipReason]> = [];
+    const onSkip = (p: string, r: SkipReason) => skipped.push([p, r]);
+    const selection = { ...sel, exclude: [...sel.exclude, "docs/a.md"] };
+    expect(await selectFiles(root, ["docs/a.md"], selection, null, { onSkip })).toEqual([]);
+    expect(skipped).toEqual([["docs/a.md", "excluded"]]);
+  });
+
+  it("does not report an excluded file found in a folder", async () => {
+    const skipped: Array<[string, SkipReason]> = [];
+    const onSkip = (p: string, r: SkipReason) => skipped.push([p, r]);
+    const selection = { ...sel, exclude: [...sel.exclude, "docs/a.md"] };
+    const files = await selectFiles(root, ["docs"], selection, null, { onSkip });
+    expect(files).not.toContain("docs/a.md");
+    expect(skipped.some(([, r]) => r === "excluded")).toBe(false);
+  });
+
   it("throws for missing, outside and symlinked arguments", async () => {
     await expectCode(selectFiles(root, ["missing.md"], sel, null), "NOT_FOUND");
     await expectCode(selectFiles(root, ["../outside"], sel, null), "OUTSIDE_ROOT");

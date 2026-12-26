@@ -98376,7 +98376,11 @@ async function selectFiles(root2, args, sel, git, opts = {}) {
     return lower !== rel && matchesAny(lower, sel.include);
   };
   const consider = async (rel, explicit) => {
-    if (out.has(rel) || matchesAny(rel, sel.exclude)) return;
+    if (out.has(rel)) return;
+    if (matchesAny(rel, sel.exclude)) {
+      if (explicit) onSkip(rel, "excluded");
+      return;
+    }
     if (!matchesInclude(rel)) {
       if (!explicit) return;
       if (!isScannableFile(rel)) {
