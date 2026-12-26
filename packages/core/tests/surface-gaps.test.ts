@@ -181,6 +181,8 @@ describe("isScannableFile", () => {
     "pkg/sub/package.json",
     ".github/workflows/ci.yml",
     "pkg/.github/workflows/release.yaml",
+    "action.yml",
+    "actions/setup/action.yaml",
     "docs\\guide.md",
   ])("%s is scannable", (p) => {
     expect(pure.isScannableFile(p)).toBe(true);
@@ -196,6 +198,8 @@ describe("isScannableFile", () => {
     "a/node_modules/b/package.json",
     ".github/ci.yml",
     "config.yml",
+    "transaction.yml",
+    "my-action.yml",
     "",
   ])("%s is not scannable", (p) => {
     expect(pure.isScannableFile(p)).toBe(false);

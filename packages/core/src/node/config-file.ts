@@ -26,6 +26,8 @@ export const DEFAULT_INCLUDE: readonly string[] = Object.freeze([
   "**/package.json",
   // Workflow files hold `uses:` lines, which run code (unbreakable-links R7.1).
   ".github/workflows/*.{yml,yaml}",
+  // Composite actions hold the same `uses:` lines.
+  "**/action.{yml,yaml}",
 ]);
 export const DEFAULT_EXCLUDE: readonly string[] = Object.freeze(["**/node_modules/**", "**/.git/**", ".necromancer/**"]);
 

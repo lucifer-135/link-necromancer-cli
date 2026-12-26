@@ -22,7 +22,7 @@ export type OccurrenceKind =
   | "html-src" // resource URLs, including <video poster> and <object data>
   | "pkg-field" // package.json homepage / repository.url / bugs.url / funding
   | "code-command" // URL in a shell command that runs or installs code (code block or inline code)
-  | "workflow-uses"; // GitHub Actions `uses:` in .github/workflows/*.{yml,yaml}
+  | "workflow-uses"; // GitHub Actions `uses:` in .github/workflows/*.{yml,yaml} and action.{yml,yaml}
 
 export interface Occurrence {
   /**

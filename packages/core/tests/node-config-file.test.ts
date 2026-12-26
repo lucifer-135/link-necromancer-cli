@@ -32,7 +32,12 @@ describe("parseConfigText defaults", () => {
   it("gives an empty object every default, including include and exclude", () => {
     const { config, warnings } = parseConfigText("{}", CONFIG_FILE_NAME);
     expect(warnings).toEqual([]);
-    expect(DEFAULT_INCLUDE).toEqual(["**/*.{md,markdown,mdx,html,htm}", "**/package.json", ".github/workflows/*.{yml,yaml}"]);
+    expect(DEFAULT_INCLUDE).toEqual([
+      "**/*.{md,markdown,mdx,html,htm}",
+      "**/package.json",
+      ".github/workflows/*.{yml,yaml}",
+      "**/action.{yml,yaml}",
+    ]);
     expect(DEFAULT_EXCLUDE).toEqual(["**/node_modules/**", "**/.git/**", ".necromancer/**"]);
     expect(config).toEqual({ ...DEFAULT_NECRO_CONFIG, include: [...DEFAULT_INCLUDE], exclude: [...DEFAULT_EXCLUDE] });
   });
@@ -41,6 +46,9 @@ describe("parseConfigText defaults", () => {
     expect(matchesAny(".github/workflows/ci.yml", DEFAULT_INCLUDE)).toBe(true);
     expect(matchesAny(".github/workflows/release.yaml", DEFAULT_INCLUDE)).toBe(true);
     expect(matchesAny("config/settings.yml", DEFAULT_INCLUDE)).toBe(false);
+    expect(matchesAny("action.yml", DEFAULT_INCLUDE)).toBe(true);
+    expect(matchesAny("actions/setup/action.yaml", DEFAULT_INCLUDE)).toBe(true);
+    expect(matchesAny("transaction.yml", DEFAULT_INCLUDE)).toBe(false);
     expect(matchesAny("docs/guide.markdown", DEFAULT_INCLUDE)).toBe(true);
   });
 

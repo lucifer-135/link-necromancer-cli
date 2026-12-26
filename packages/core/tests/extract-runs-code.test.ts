@@ -155,4 +155,23 @@ describe("workflow uses:", () => {
       0,
     );
   });
+
+  it("reads the uses: lines of a composite action, in action.yml and action.yaml", async () => {
+    const composite = [
+      "name: setup",
+      "runs:",
+      "  using: composite",
+      "  steps:",
+      "    - uses: octocat/this-repo-is-gone@v1",
+      "    - uses: ./local-action",
+      "",
+    ].join("\n");
+    for (const file of ["action.yml", "action.yaml", "actions/setup/action.yml"]) {
+      const { occs } = await extract(composite, file);
+      expect(occs.map(view), file).toEqual([
+        "workflow-uses workflow-uses octocat/this-repo-is-gone@v1 -> https://github.com/octocat/this-repo-is-gone",
+      ]);
+    }
+    expect((await extract(composite, "transaction.yml")).occs.filter((o) => o.execution)).toHaveLength(0);
+  });
 });

@@ -16,7 +16,7 @@ const SCANNABLE_EXTENSIONS: ReadonlySet<string> = new Set([
 ]);
 
 /** GitHub Actions workflow files, whose `uses:` lines run code (unbreakable-links R7.1). */
-const WORKFLOW = /(?:^|\/)\.github\/workflows\/[^/]+\.ya?ml$/i;
+const WORKFLOW = /(?:^|\/)(?:\.github\/workflows\/[^/]+|action)\.ya?ml$/i;
 
 /**
  * True when core extracts links from a file with this path: extension `.md`,
