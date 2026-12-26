@@ -98191,9 +98191,14 @@ async function selectFiles(root2, args, sel, git, opts = {}) {
   const maxBytes = opts.maxBytes ?? MAX_FILE_BYTES;
   const onSkip = opts.onSkip ?? (() => void 0);
   const out = /* @__PURE__ */ new Set();
+  const matchesInclude = (rel) => {
+    if (matchesAny(rel, sel.include)) return true;
+    const lower = rel.toLowerCase();
+    return lower !== rel && matchesAny(lower, sel.include);
+  };
   const consider = async (rel, explicit) => {
     if (out.has(rel) || matchesAny(rel, sel.exclude)) return;
-    if (!matchesAny(rel, sel.include)) {
+    if (!matchesInclude(rel)) {
       if (!explicit) return;
       if (!isScannableFile(rel)) {
         onSkip(rel, "unsupported-type");

@@ -120,7 +120,7 @@ A finding meets the failure threshold when its verdict is at or above `failOn` (
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `$schema` | none | Ignored. |
-| `include` | `["**/*.{md,markdown,mdx,html,htm}", "**/package.json", ".github/workflows/*.{yml,yaml}"]` | Globs, relative to the current folder, that select the files to scan. |
+| `include` | `["**/*.{md,markdown,mdx,html,htm}", "**/package.json", ".github/workflows/*.{yml,yaml}"]` | Globs relative to the current folder. If the original path does not match, the scanner also tries the lower-case path, so the default globs include `GUIDE.MD`. |
 | `exclude` | `["**/node_modules/**", "**/.git/**", ".necromancer/**"]` | Globs that leave files out. |
 | `ignoreUrls` | `[]` | Patterns matched against the whole canonical URL. `*` matches any run of characters and everything else is literal. A matching URL is reported as `unknown` with reason `skipped`. At most 200 patterns of at most 500 characters. |
 | `seance.enabled` | `true` | Run the séance: compare a page that answers 200 and has a known link date with its Wayback snapshot from that date. |

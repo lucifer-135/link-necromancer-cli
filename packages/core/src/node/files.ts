@@ -364,9 +364,15 @@ export async function selectFiles(
   const onSkip = opts.onSkip ?? ((): void => undefined);
   const out = new Set<string>();
 
+  const matchesInclude = (rel: string): boolean => {
+    if (matchesAny(rel, sel.include)) return true;
+    const lower = rel.toLowerCase();
+    return lower !== rel && matchesAny(lower, sel.include);
+  };
+
   const consider = async (rel: string, explicit: boolean): Promise<void> => {
     if (out.has(rel) || matchesAny(rel, sel.exclude)) return;
-    if (!matchesAny(rel, sel.include)) {
+    if (!matchesInclude(rel)) {
       // A listed file outside `include` is simply not a candidate. A named
       // file bypasses `include`, unless core has no extractor for its type.
       if (!explicit) return;
