@@ -55,7 +55,7 @@ Checks the links in the selected files and prints a report. It does not search f
 | `--no-seance` | Skip the Wayback comparison. |
 | `--no-baseline` | Show findings that `.necromancer/baseline.json` would hide. |
 
-Pretty output groups findings by verdict with `vampire` first. For each occurrence it shows `file:line:col`, the URL, the verdict, the reason code, the confidence and an `[unverified]` marker when the verdict could not be confirmed. `unknown` findings are in a separate "could not decide" group, and `alive` findings are hidden. Colour is used only when stdout is a terminal and `NO_COLOR` is not set. Reports go to stdout and diagnostics to stderr. See [Verdicts and reason codes](../../docs/verdicts.md) for what each verdict and reason code means and what to do about it.
+Pretty output groups findings by verdict with `vampire` first. For each occurrence it shows `file:line:col`, the URL, the verdict, the reason code, the confidence and an `[unverified]` marker when the verdict could not be confirmed. `unknown` findings are in a separate "could not decide" group, and `alive` findings are hidden. Colour is used when stdout is a terminal, or when `FORCE_COLOR` is set to `1`, `2`, `3` or `true`, and never when `NO_COLOR` is set or the report goes to a file with `--output`. Reports go to stdout and diagnostics to stderr. See [Verdicts and reason codes](../../docs/verdicts.md) for what each verdict and reason code means and what to do about it.
 
 ### `necro fix [paths...]`
 
@@ -169,7 +169,8 @@ The ref is resolved to a commit first. The comparison is with the working tree, 
 | Variable | Effect |
 | --- | --- |
 | `GITHUB_TOKEN` | Used for GitHub API lookups, such as finding where a renamed repository or a moved file went. Optional. |
-| `NO_COLOR` | Turns colour off. |
+| `NO_COLOR` | Turns colour off. Wins over `FORCE_COLOR`. |
+| `FORCE_COLOR` | Set to `1`, `2`, `3` or `true`, turns colour on when stdout is not a terminal, for example in a CI log. |
 | `NECRO_DEBUG=1` | Prints the stack trace of an error. |
 
 Results are cached between runs in the user cache folder: `%LOCALAPPDATA%\link-necromancer` on Windows, `~/Library/Caches/link-necromancer` on macOS, and `$XDG_CACHE_HOME/link-necromancer` or `~/.cache/link-necromancer` elsewhere. The cache is never placed inside the scanned repository. When no such folder can be used, the run keeps its cache in memory and says so once. Each run first deletes the cache files that are older than 7 days, the longest time that a result is used.
