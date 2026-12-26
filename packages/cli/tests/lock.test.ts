@@ -226,6 +226,19 @@ describe("necro lock", () => {
     });
   });
 
+  it("says once on stderr when include matches no file, with and without --check", async () => {
+    const NO_FILE = "necro: no file to scan.";
+    await writeFiles(root, { "necromancer.config.json": JSON.stringify({ include: ["handbook/**/*.md"] }) });
+    for (const args of [[], ["--check"]]) {
+      const { err } = await necro(args);
+      expect(err.split(NO_FILE)).toHaveLength(2);
+    }
+  });
+
+  it("stays quiet about it when files are read", async () => {
+    expect((await necro([])).err).not.toContain("no file to scan");
+  });
+
   it("--check --update exits 2", async () => {
     const { code, err } = await necro(["--check", "--update"], noNetworkPorts());
     expect(code).toBe(2);

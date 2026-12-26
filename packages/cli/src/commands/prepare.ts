@@ -210,10 +210,16 @@ async function checkPathArgs(root: string, paths: readonly string[]): Promise<vo
 /** Candidate files for `paths` (default `.`), reporting skipped files as warnings. */
 export async function selectCandidates(ctx: CommandContext, paths: readonly string[], config: SurfaceConfig): Promise<string[]> {
   await checkPathArgs(ctx.root, paths);
-  return selectFiles(ctx.root, paths, { include: config.include, exclude: config.exclude }, ctx.git, {
+  const files = await selectFiles(ctx.root, paths, { include: config.include, exclude: config.exclude }, ctx.git, {
     onSkip: (file, reason) => warnUnread(ctx, file, SKIP_TEXT[reason]),
   });
+  // Every command reads its files from here, so each says once why it found nothing to read.
+  if (files.length === 0) ctx.warn(NO_FILE_TO_SCAN);
+  return files;
 }
+
+const NO_FILE_TO_SCAN =
+  'necro: no file to scan. By default, necro reads Markdown, HTML, package.json and workflow files; see "include" in the config.';
 
 /** Warns that the links of `file` were not read. */
 function warnUnread(ctx: CommandContext, file: string, why: string): void {

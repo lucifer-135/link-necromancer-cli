@@ -201,4 +201,13 @@ describe("fix", () => {
       await chmod(readonly, 0o644);
     }
   });
+
+  it("says once on stderr when include matches no file, and changes neither stdout nor the exit code", async () => {
+    const NO_FILE = "necro: no file to scan.";
+    await writeFiles(root, { "necromancer.config.json": JSON.stringify({ include: ["handbook/**/*.md"] }) });
+    const { code, out, err } = await runFix({});
+    expect(code).toBe(0);
+    expect(out).toBe("Nothing to fix.\n");
+    expect(err.split(NO_FILE)).toHaveLength(2);
+  });
 });
