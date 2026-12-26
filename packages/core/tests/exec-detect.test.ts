@@ -60,6 +60,8 @@ describe("pipe-to-shell", () => {
     ["curl -L 'https://get.example.dev/q.sh' | /bin/bash", "https://get.example.dev/q.sh"],
     ["curl https://get.example.dev/setup.py | python3 -", "https://get.example.dev/setup.py"],
     ["curl https://get.example.dev/a.js | node", "https://get.example.dev/a.js"],
+    ["curl -sS https://example.org/installer | php", "https://example.org/installer"],
+    ["curl -sS https://example.org/installer | php -- --install-dir=bin", "https://example.org/installer"],
     ["curl https://get.example.dev/a | tee log.txt | sh", "https://get.example.dev/a"],
     ["CURL https://get.example.dev/a | SH", "https://get.example.dev/a"],
   ])("matches %s", (text, rawUrl) => {
@@ -130,6 +132,9 @@ describe("pipe-to-shell", () => {
     "curl https://api.example.dev/data | python3 -m json.tool",
     "curl https://api.example.dev/data | node -e 'process.stdin.pipe(process.stdout)'",
     "curl https://api.example.dev/data | perl -ne 'print'",
+    "curl https://example.org/data | php -r 'echo 1;'",
+    "curl https://example.org/data | php --run 'echo 1;'",
+    "curl https://example.org/data | php filter.php",
     "curl https://api.example.dev/data | bash ./filter.sh",
     "curl https://api.example.dev/data | sh -c 'cat > out.txt'",
   ])("does not match %s", (text) => {

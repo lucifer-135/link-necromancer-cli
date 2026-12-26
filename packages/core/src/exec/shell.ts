@@ -63,6 +63,7 @@ const SHELLS: ReadonlySet<string> = new Set([
   "node",
   "perl",
   "ruby",
+  "php",
 ]);
 const EVALUATORS: ReadonlySet<string> = new Set(["iex", "invoke-expression"]);
 const JS_PACKAGE_MANAGERS: ReadonlySet<string> = new Set(["npm", "pnpm", "yarn", "bun"]);
@@ -677,10 +678,11 @@ function codeOptionLetters(name: string): string {
   if (SH_FAMILY.has(name)) return "c";
   if (name === "python" || name === "python3") return "cm";
   if (name === "node") return "ep";
+  if (name === "php") return "r";
   return "eE"; // perl, ruby
 }
 
-const LONG_CODE_OPTIONS: ReadonlySet<string> = new Set(["--command", "--eval", "--print"]);
+const LONG_CODE_OPTIONS: ReadonlySet<string> = new Set(["--command", "--eval", "--print", "--run"]);
 
 /**
  * True when a piped-into stage runs its program from stdin: a shell or
