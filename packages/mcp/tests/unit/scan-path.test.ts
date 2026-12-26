@@ -179,15 +179,23 @@ describe("scan_path", () => {
     write("b.rst", "https://acme.dev/gone");
     write("c.adoc", "https://acme.dev/gone");
     write("d.json", "https://acme.dev/gone");
+    write("e.asciidoc", "https://acme.dev/gone");
     write("pkg/package.json", JSON.stringify({ homepage: "https://acme.dev/gone" }));
     const net = fakeNet({ routes });
     const out = await scanPath({ path: "." }, testContext(net, { roots: [root] }), NEVER);
-    expect(out.filesScanned).toBe(4);
+    expect(out.filesScanned).toBe(5);
     // unsupported-type is counted only for a file the caller named.
     expect(out.skippedFiles).toEqual({});
     const single = await scanPath({ path: "d.json" }, testContext(net, { roots: [root] }), NEVER);
     expect(single.filesScanned).toBe(0);
     expect(single.skippedFiles).toEqual({ "unsupported-type": 1 });
+  });
+
+  it.each(["GUIDE.ASCIIDOC", "README.MD"])("scans %s when it is named", async (name) => {
+    write(name, "https://acme.dev/gone[the guide]");
+    const out = await scanPath({ path: name }, testContext(fakeNet({ routes }), { roots: [root] }), NEVER);
+    expect(out.filesScanned).toBe(1);
+    expect(out.skippedFiles).toEqual({});
   });
 
   it("applies the workspace config and caps seance.maxLinks at 25", async () => {

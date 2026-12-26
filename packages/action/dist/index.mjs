@@ -43906,7 +43906,8 @@ var SCANNABLE_EXTENSIONS = /* @__PURE__ */ new Set([
   ".htm",
   ".txt",
   ".rst",
-  ".adoc"
+  ".adoc",
+  ".asciidoc"
 ]);
 var WORKFLOW = /(?:^|\/)\.github\/workflows\/[^/]+\.ya?ml$/i;
 function isScannableFile(path7) {
@@ -75104,7 +75105,7 @@ function fileTypeOf(file) {
   const ext = path2.posix.extname(base);
   if (ext === ".md" || ext === ".markdown") return "markdown";
   if (ext === ".mdx") return "mdx";
-  if (ext === ".adoc") return "asciidoc";
+  if (ext === ".adoc" || ext === ".asciidoc") return "asciidoc";
   if (ext === ".html" || ext === ".htm") return "html";
   return "text";
 }
@@ -96542,7 +96543,16 @@ async function checkReRegistration(hostname, linkedAt, ports) {
 }
 
 // ../core/src/check/service-origin.ts
-var DOCUMENT_EXTENSIONS = /* @__PURE__ */ new Set([".md", ".markdown", ".mdx", ".rst", ".adoc", ".txt", ".text"]);
+var DOCUMENT_EXTENSIONS = /* @__PURE__ */ new Set([
+  ".md",
+  ".markdown",
+  ".mdx",
+  ".rst",
+  ".adoc",
+  ".asciidoc",
+  ".txt",
+  ".text"
+]);
 var DOCUMENT_NAMES = /* @__PURE__ */ new Set([
   "authors",
   "changelog",

@@ -59,6 +59,7 @@ const TEXT_EXTENSIONS: Readonly<Record<string, number>> = {
   ".txt": 4,
   ".rst": 4,
   ".adoc": 4,
+  ".asciidoc": 4,
 };
 const README_GROUP = 0;
 const PACKAGE_JSON_GROUP = 3;

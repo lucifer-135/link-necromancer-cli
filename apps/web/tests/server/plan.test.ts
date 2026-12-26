@@ -312,7 +312,7 @@ describe("POST /api/plan: repository errors", () => {
 
 describe("POST /api/plan: file selection", () => {
   it("accepts the scannable extensions and package.json only", () => {
-    for (const p of ["a.md", "b/c.MDX", "x.markdown", "i.html", "i.HTM", "n.txt", "r.rst", "d.adoc", "sub/package.json"]) {
+    for (const p of ["a.md", "b/c.MDX", "x.markdown", "i.html", "i.HTM", "n.txt", "r.rst", "d.adoc", "e.asciidoc", "sub/package.json"]) {
       expect(isScannablePath(p)).toBe(true);
     }
     for (const p of ["necromancer.config.json", "a.json", "x.js", "Makefile", "node_modules/a/README.md", "a/node_modules/b.md", "package.json.bak"]) {

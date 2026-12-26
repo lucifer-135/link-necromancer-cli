@@ -42,7 +42,7 @@ export const MAX_SCAN_URLS = 500;
 /** The file types scan_path reads (R5.5). Fixed: the workspace config's globs do not apply. */
 export const MCP_INCLUDE: readonly string[] = Object.freeze([
   "**/package.json",
-  "**/*.{md,mdx,markdown,html,htm,txt,rst,adoc}",
+  "**/*.{md,mdx,markdown,html,htm,txt,rst,adoc,asciidoc}",
 ]);
 
 const SKIP_MAP: Readonly<Record<CoreSkipReason, SkipReason>> = {
@@ -135,7 +135,8 @@ export async function scanPath(rawArgs: unknown, ctx: ToolContext, signal: Abort
     };
 
     let files: string[];
-    if (target.kind === "file" && !matchesAny(target.rel, MCP_INCLUDE)) {
+    // In lower case, as selectFiles compares paths, so GUIDE.ADOC is read like guide.adoc.
+    if (target.kind === "file" && !matchesAny(target.rel.toLowerCase(), MCP_INCLUDE)) {
       skip("unsupported-type");
       files = [];
     } else {
