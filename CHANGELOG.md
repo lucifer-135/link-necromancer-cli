@@ -8,6 +8,7 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 - In Markdown, the address in an HTML tag without quotes, as in `<a href=https://example.org/a>text</a>`, ends at the `>`. Before, the first word of the text was read as part of the address, so a working link could be reported as dead.
 - In an AsciiDoc table, an address ends at the next cell. Before, the start of the next cell was read as part of the address, and a row with two addresses lost both.
+- `necro fix` prints `Nothing to fix.` when no file was patched and no fix was skipped. Before, it printed `Patched 0 files.` and a line about 0 skipped fixes. The message of `necro fix --dry-run` in the same case no longer ends with a space. (#95)
 
 ## [1.0.5] - 2026-12-26
 

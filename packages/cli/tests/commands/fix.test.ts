@@ -93,14 +93,17 @@ describe("fix", () => {
     expect(err).toBe("necro: nothing to fix: the patch is empty.\n");
     expect(await snapshotTree(root)).toEqual(before);
   });
+
   it("prints Nothing to fix when no fixes are available", async () => {
     await writeFiles(root, { "docs/a.md": `[about](${ALIVE})\n` });
+    const before = await snapshotTree(root);
 
     const { code, out, err } = await runFix({});
 
     expect(code).toBe(0);
     expect(out).toBe("Nothing to fix.\n");
     expect(err).toBe("");
+    expect(await snapshotTree(root)).toEqual(before);
   });
 
   it("applies the fix, changing only the URL bytes, and prints the patched files", async () => {
