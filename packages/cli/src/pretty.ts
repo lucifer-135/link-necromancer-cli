@@ -644,7 +644,7 @@ export function formatCheck(f: PrettyFinding, fixes: readonly FixCandidate[], o:
   } else {
     section("fixes");
     [...fixes]
-      .sort((a, b) => b.confidence - a.confidence)
+      .sort((a, b) => b.confidence - a.confidence || Number(b.autoApply) - Number(a.autoApply))
       .forEach((fix, i) => {
         const target = fix.source === "unlink" ? "remove the link, keep the text" : sanitizeTerminal(fix.url);
         const review = !fix.autoApply || kinds.length > 0 ? `, ${paint("needs review", WARN_STYLE, c)}` : "";
