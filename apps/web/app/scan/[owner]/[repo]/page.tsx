@@ -5,7 +5,7 @@
  * reaches Next's scripts.
  */
 
-import type { Metadata } from "next";
+import type { Metadata, ResolvingMetadata } from "next";
 import { LanternScene } from "../../../../components/lantern/LanternScene";
 import { Wall } from "../../../../components/lantern/Wall";
 import { ScanScreen } from "../../../../components/ScanScreen";
@@ -13,6 +13,7 @@ import savedScan from "../../../../demo/saved-scan.json";
 import { parseScanRepo } from "../../../../lib/repo-url";
 import { isDemoRepo } from "../../../../lib/scan/demo";
 import { loadServerConfig } from "../../../../lib/server-config";
+import { SITE_METADATA } from "../../../../lib/site-metadata";
 
 export const dynamic = "force-dynamic";
 
@@ -32,9 +33,19 @@ function searchString(params: SearchParams): string {
   return out.toString();
 }
 
-export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
+export async function generateMetadata(
+  { params }: { params: Promise<Params> },
+  parent: ResolvingMetadata,
+): Promise<Metadata> {
   const ref = parseScanRepo(await params);
-  return { title: ref ? `${ref.owner}/${ref.repo} · Link Necromancer` : "Link Necromancer" };
+  const title = ref ? `${ref.owner}/${ref.repo} · Link Necromancer` : "Link Necromancer";
+  // Next replaces each preview object, so retain the layout's file-based images.
+  const layout = await parent;
+  return {
+    title,
+    openGraph: { ...SITE_METADATA.openGraph, title, images: layout.openGraph?.images },
+    twitter: { ...SITE_METADATA.twitter, title, images: layout.twitter?.images },
+  };
 }
 
 export default async function ScanPage({ params, searchParams }: { params: Promise<Params>; searchParams: Promise<SearchParams> }) {
