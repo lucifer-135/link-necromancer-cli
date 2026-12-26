@@ -565,6 +565,19 @@ describe("blame and file paths", () => {
   });
 });
 
+describe("extractUrls reStructuredText", () => {
+  it.each([
+    ["`inline <https://inline.example.org/>`_", "https://inline.example.org/"],
+    [".. _target: https://target.example.org/", "https://target.example.org/"],
+    [".. image:: https://img.example.org/x.png", "https://img.example.org/x.png"],
+    [".. figure:: https://fig.example.org/x.png", "https://fig.example.org/x.png"],
+    ["`https://standalone.example.org/`_", "https://standalone.example.org/"],
+  ])("extracts %s as a bare-url", async (text, url) => {
+    const { occs } = await md(`${text}\n`, "doc.rst");
+    expect(occs.map((o) => [o.rawUrl, o.kind])).toEqual([[url, "bare-url"]]);
+  });
+});
+
 describe("a file that is nested too deeply for its parser", () => {
   const depth = 10_000;
   const link = "https://acme.dev/hidden";
