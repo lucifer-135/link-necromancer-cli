@@ -41498,7 +41498,7 @@ var NAMESPACE_AVAILABLE_CONFIDENCE = 0.6;
 
 // ../core/src/check/precedence.ts
 var REASON_PRIORITY = [
-  // vampire (R1.9)
+  // vampire
   "domain-available",
   "parked",
   "hostile-redirect",
@@ -103871,7 +103871,7 @@ var MAX_CONFIG_BYTES = 64 * 1024;
 var DEFAULT_INCLUDE = Object.freeze([
   "**/*.{md,markdown,mdx,html,htm}",
   "**/package.json",
-  // Workflow files hold `uses:` lines, which run code (unbreakable-links R7.1).
+  // Workflow files hold `uses:` lines, which run code.
   ".github/workflows/*.{yml,yaml}"
 ]);
 var DEFAULT_EXCLUDE = Object.freeze(["**/node_modules/**", "**/.git/**", ".necromancer/**"]);

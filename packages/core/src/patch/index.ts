@@ -5,14 +5,14 @@
  * browser-safe so the patch report can use it anywhere. This module adds the
  * Buffer-typed API and file access.
  *
- * Guards (R11.3–R11.6): only `autoApply` candidates at or above
+ * Guards: only `autoApply` candidates at or above
  * `fix.minConfidence` (default 0.9) are used, a candidate on the registrable
  * domain of any `vampire` finding is never written, and `bare-url`
  * occurrences are never touched. Neither is any occurrence whose link runs
  * code (`execution` set), nor any finding with such an occurrence or with
  * the unverified `namespace-available` reason.
  *
- * Files (cli-and-action C1): an occurrence path must be relative, with no
+ * Files: an occurrence path must be relative, with no
  * `..` segment and no drive letter, or its file is refused before any read.
  * The default file access (`nodeFileIo`, used with `rootDir`) also refuses a
  * path that goes through a symbolic link or junction, resolves outside the
@@ -99,7 +99,7 @@ export interface PatchIo {
   writeFile(file: string, data: Buffer): Promise<void>;
 }
 
-/** Options for `applyFixes` (cli-and-action C1). */
+/** Options for `applyFixes`. */
 export interface ApplyFixesOptions {
   /** Directory that `Occurrence.file` is relative to. Default `process.cwd()`. */
   rootDir?: string;

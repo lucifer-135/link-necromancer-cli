@@ -1,5 +1,5 @@
 /**
- * Offline check of `links.lock` against the Selection (R4.1–R4.3).
+ * Offline check of `links.lock` against the Selection.
  * Makes no network request and writes nothing.
  */
 

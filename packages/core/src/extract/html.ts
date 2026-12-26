@@ -3,7 +3,7 @@
  * `srcset` holds a list of addresses; each one is a hit of its own.
  * A `<script src>` is marked `execution: 'script-src'`: the page runs it.
  * A `<link rel="preconnect">` or `rel="dns-prefetch"` names a server, not a
- * page, and is not extracted (R2.12).
+ * page, and is not extracted.
  *
  * Positions come from parse5's `sourceCodeLocationInfo`, which reports the
  * span of each whole attribute (`href="..."`); the value span inside the
@@ -152,7 +152,7 @@ export function extractHtml(html: string, offset = 0, asFragment = false): RawHi
     if (isElement(node)) {
       const attrs = URL_ATTRS.get(node.tagName);
       const loc = node.sourceCodeLocation;
-      // <link rel="preconnect"> and rel="dns-prefetch" name a server, not a page (R2.12).
+      // <link rel="preconnect"> and rel="dns-prefetch" name a server, not a page.
       const rel = node.tagName === "link" ? node.attrs.find((a) => a.name === "rel") : undefined;
       const hint = rel !== undefined && isConnectionHintRel(rel.value);
       for (const attr of node.attrs) {

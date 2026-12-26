@@ -51,9 +51,9 @@ function isoOrNull(d: Date | null): string | null {
 }
 
 /**
- * Fill-only merge (R1.5, R1.6). A non-null field is never changed. A null
+ * Fill-only merge. A non-null field is never changed. A null
  * field is filled when the observation has a value; page-derived fields are
- * used only from `ok` observations (R1.4). Filling `fingerprint` also sets
+ * used only from `ok` observations. Filling `fingerprint` also sets
  * `recordedAt` to `today`. A snapshot of `'not-queried'` or `null` leaves the
  * entry's snapshot as it is.
  *
@@ -93,7 +93,7 @@ export function mergeLock(
 }
 
 /**
- * Re-observe and replace (R4.4–R4.6). An `ok` observation replaces the
+ * Re-observe and replace. An `ok` observation replaces the
  * page fields and sets `recordedAt` to `today`. The blame date is replaced
  * only when the observation has one, and a `'not-queried'` snapshot keeps
  * the previous snapshot. An observation that is not `ok` (including a page

@@ -6,8 +6,8 @@
  * rebuilt on every call from the séance evidence in force:
  *
  * - content-drift when the live page answered 200 and
- *   drift >= `seance.driftThreshold` (R8.6), confidence
- *   `0.5 + 0.5 * drift * closeness` (R8.7) from the earliest linkedAt.
+ *   drift >= `seance.driftThreshold`, confidence
+ *   `0.5 + 0.5 * drift * closeness` from the earliest linkedAt.
  * - page-hijacked (vampire, 0.9) when the live page answered 200, the
  *   séance compared an archived and a live text, drift >= 0.8, and the live
  *   page is spam its archived copy was not (see hijack.ts). The category
@@ -30,7 +30,7 @@
  * Pure and browser-safe: no Node built-ins, directly or through imports. The
  * then-and-now web app runs it in the browser to update the selected finding.
  *
- * `vampire/namespace-available` is always unverified (C1).
+ * `vampire/namespace-available` is always unverified.
  */
 
 import { resolveCandidates } from "../check/precedence.js";

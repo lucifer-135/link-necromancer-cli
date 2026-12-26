@@ -1,5 +1,5 @@
 /**
- * JSON report formatter (R13.1).
+ * JSON report formatter.
  *
  * Emits an array with one entry per Finding, code-running findings first,
  * then by verdict precedence and canonical URL. Each entry carries the location

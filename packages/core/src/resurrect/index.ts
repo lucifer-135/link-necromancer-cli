@@ -185,7 +185,7 @@ export async function resurrect(
   }
 
   const ranked = rankCandidates(found, ctx.vampireDomains);
-  // Links that run code and unverified owner warnings are only ever suggested (C10, R9.3).
+  // Links that run code and unverified owner warnings are only ever suggested.
   if (runsCode(finding) || finding.reasonCode === "namespace-available") {
     return ranked.map((c) => ({ ...c, autoApply: false }));
   }

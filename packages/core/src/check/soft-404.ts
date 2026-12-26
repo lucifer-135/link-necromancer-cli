@@ -1,5 +1,5 @@
 /**
- * Soft-404 check (design Step 7, R6.1).
+ * Soft-404 check.
  *
  * A page that answers 200 is a soft-404 when a request for a random path on
  * the same scheme and host also answers 200 with the same main text: the
