@@ -751,7 +751,29 @@ function runsStdin(name: string, args: Item[]): boolean {
   return true;
 }
 
+/** PowerShell's options for a command given as text; it ignores upper and lower case. */
+const POWERSHELL_COMMAND_OPTIONS: ReadonlySet<string> = new Set(["-c", "-command"]);
+
+/**
+ * `powershell -c "irm … | iex"` and `pwsh -c "…"`: the command text after
+ * `-c` or `-Command` is searched like a line of its own, and each match keeps
+ * its place inside that word.
+ */
+function matchPowerShell(args: Item[], out: Found[]): void {
+  for (let i = 0; i < args.length - 1; i++) {
+    const a = args[i];
+    if (!isWord(a) || !POWERSHELL_COMMAND_OPTIONS.has(a.value.toLowerCase())) continue;
+    const code = args[i + 1];
+    if (!isWord(code) || !code.clean) return;
+    for (const m of findCodeRuns(code.value, "inline-code")) {
+      out.push({ word: code, offset: m.start, length: m.end - m.start, url: m.url, execution: m.execution });
+    }
+    return;
+  }
+}
+
 function matchStage(name: string, args: Item[], out: Found[]): void {
+  if (name === "powershell" || name === "pwsh") matchPowerShell(args, out);
   matchSubstitution(name, args, out);
   if (name === "git") matchGit(args, out);
   else if (JS_PACKAGE_MANAGERS.has(name)) matchJsInstall(args, out);
