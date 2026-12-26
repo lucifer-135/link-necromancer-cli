@@ -10,7 +10,7 @@ import { LanternScene } from "../../../../components/lantern/LanternScene";
 import { Wall } from "../../../../components/lantern/Wall";
 import { ScanScreen } from "../../../../components/ScanScreen";
 import savedScan from "../../../../demo/saved-scan.json";
-import { formatRepoUrl, parseRepoUrl, type RepoRef } from "../../../../lib/repo-url";
+import { parseScanRepo } from "../../../../lib/repo-url";
 import { isDemoRepo } from "../../../../lib/scan/demo";
 import { loadServerConfig } from "../../../../lib/server-config";
 
@@ -23,15 +23,6 @@ type SearchParams = Record<string, string | string[] | undefined>;
 const SAVED_REPO = savedScan.plan.repo;
 const DEMO_PATH = `/scan/${encodeURIComponent(SAVED_REPO.owner)}/${encodeURIComponent(SAVED_REPO.repo)}`;
 
-function repoFrom(params: Params): RepoRef | undefined {
-  try {
-    const ref = parseRepoUrl(formatRepoUrl(params));
-    return ref.owner === params.owner && ref.repo === params.repo ? ref : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 function searchString(params: SearchParams): string {
   const out = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) {
@@ -42,13 +33,13 @@ function searchString(params: SearchParams): string {
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
-  const ref = repoFrom(await params);
+  const ref = parseScanRepo(await params);
   return { title: ref ? `${ref.owner}/${ref.repo} · Link Necromancer` : "Link Necromancer" };
 }
 
 export default async function ScanPage({ params, searchParams }: { params: Promise<Params>; searchParams: Promise<SearchParams> }) {
   const raw = await params;
-  const ref = repoFrom(raw);
+  const ref = parseScanRepo(raw);
   if (!ref) {
     const edit = `/?edit=${encodeURIComponent(`https://github.com/${raw.owner}/${raw.repo}`)}`;
     return (
