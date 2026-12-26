@@ -104419,7 +104419,7 @@ var RESURRECTION_MARKER = "<!-- link-necromancer:resurrection -->";
 var MAX_REVIEW = 50;
 var DEAD2 = /* @__PURE__ */ new Set(["vampire", "ghost", "zombie", "wanderer"]);
 function resurrectionTitle(n) {
-  return `Resurrection: ${n} links restored`;
+  return `Resurrection: ${n} ${n === 1 ? "link" : "links"} restored`;
 }
 function wasApplied(f, applied) {
   return f.occurrences.some(
