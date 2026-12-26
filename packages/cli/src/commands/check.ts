@@ -12,7 +12,7 @@ import {
   type CheckTarget,
   type FixCandidate,
 } from "@link-necromancer/core";
-import type { Command } from "../args.js";
+import { UsageError, type Command } from "../args.js";
 import type { ExitCode } from "../main.js";
 import { writeReport } from "../output.js";
 import { formatCheck, shouldColor } from "../pretty.js";
@@ -20,7 +20,13 @@ import { runtimeFor, type CommandContext } from "./prepare.js";
 
 type CheckCommand = Extract<Command, { name: "check" }>;
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
 export async function checkCommand(cmd: CheckCommand, ctx: CommandContext): Promise<ExitCode> {
+  // One day of tolerance for users whose local date is ahead of UTC.
+  if (cmd.linkedAt !== undefined && cmd.linkedAt.getTime() > ctx.now().getTime() + DAY_MS) {
+    throw new UsageError("--linked-at must not be more than one day in the future");
+  }
   const config = ctx.config;
   const { cache, scheduler, lockReference } = await runtimeFor(ctx);
   const target: CheckTarget = { url: cmd.url, ...(cmd.linkedAt !== undefined ? { linkedAt: cmd.linkedAt } : {}) };

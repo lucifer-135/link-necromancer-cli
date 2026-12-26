@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as core from "@link-necromancer/core";
+import { UsageError } from "../../src/args.js";
 import { checkCommand } from "../../src/commands/check.js";
 import { createContext } from "../../src/commands/prepare.js";
 import { LOREM, fakePorts, harness, html, noNetworkPorts, removeDir, tempDir, writeFiles } from "../helpers.js";
@@ -48,6 +49,34 @@ describe("check", () => {
     const [targets, options] = vi.mocked(core.checkUrls).mock.calls[0]!;
     expect(targets).toEqual([{ url: ALIVE, linkedAt: when }]);
     expect(options).toMatchObject({ timeoutMs: 5000, ignoreUrls: ["https://x.dev/*"] });
+  });
+
+  describe("--linked-at in the future", () => {
+    const now = new Date("2024-03-10T18:00:00Z");
+    async function checkAt(linkedAt: string) {
+      const ports = fakePorts({ pages });
+      const h = harness(root, ports, { now: () => now });
+      const ctx = await createContext(h.deps);
+      const run = checkCommand({ name: "check", url: ALIVE, format: "pretty", linkedAt: new Date(linkedAt) }, ctx);
+      return { run, ports };
+    }
+
+    it("is refused before any request", async () => {
+      const { run, ports } = await checkAt("2024-03-12T18:00:00Z");
+      await expect(run).rejects.toThrow(UsageError);
+      await expect(run).rejects.toThrow("--linked-at must not be more than one day in the future");
+      expect(ports.requests).toEqual([]);
+    });
+
+    it.each([
+      ["half a day ahead", "2024-03-11T06:00:00Z"],
+      ["tomorrow's date", "2024-03-11T00:00:00Z"],
+      ["today's date", "2024-03-10T00:00:00Z"],
+      ["the past", "2021-06-01T00:00:00Z"],
+    ])("accepts %s", async (_name, linkedAt) => {
+      const { run } = await checkAt(linkedAt);
+      await expect(run).resolves.toBe(0);
+    });
   });
 
   it("skips resurrect for alive findings", async () => {
