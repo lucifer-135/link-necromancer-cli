@@ -156,7 +156,10 @@ describe("pack:cli", () => {
 
   it("runs with npx from an empty folder outside the repository, offline", () => {
     emptyDir = fs.mkdtempSync(path.join(os.tmpdir(), "necro-npx-"));
-    expect(path.relative(ROOT, emptyDir).startsWith("..")).toBe(true);
+    // On Windows the temporary folder can be on another drive than the
+    // repository; path.relative then gives an absolute path, which is outside too.
+    const fromRoot = path.relative(ROOT, emptyDir);
+    expect(fromRoot.startsWith("..") || path.isAbsolute(fromRoot)).toBe(true);
     const copy = path.join(emptyDir, path.basename(tarball));
     fs.copyFileSync(tarball, copy);
     // `file:` marks the absolute path as a package spec; a bare path on Windows
