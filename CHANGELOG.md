@@ -206,6 +206,7 @@ First release. The file `link-necromancer-cli-1.0.0.tgz` and the Action's `v1` t
 - The web app and the MCP server, as source code.
 
 [Unreleased]: https://github.com/lucifer-135/link-necromancer-cli/commits/main
+[1.0.10]: https://github.com/lucifer-135/link-necromancer-cli/releases/tag/v1.0.10
 [1.0.9]: https://github.com/lucifer-135/link-necromancer-cli/releases/tag/v1.0.9
 [1.0.8]: https://github.com/lucifer-135/link-necromancer-cli/releases/tag/v1.0.8
 [1.0.7]: https://github.com/lucifer-135/link-necromancer-cli/releases/tag/v1.0.7
