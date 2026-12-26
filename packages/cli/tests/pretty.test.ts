@@ -133,6 +133,25 @@ describe("shouldColor", () => {
     expect(shouldColor({ isTTY: false }, {})).toBe(false);
     expect(shouldColor({}, {})).toBe(false);
   });
+
+  it("colours a stream that is not a TTY when FORCE_COLOR is 1, 2, 3 or true", () => {
+    for (const value of ["1", "2", "3", "true"]) {
+      expect(shouldColor({ isTTY: false }, { FORCE_COLOR: value })).toBe(true);
+      expect(shouldColor({}, { FORCE_COLOR: value })).toBe(true);
+    }
+  });
+
+  it("leaves the TTY check in charge when FORCE_COLOR is 0, false or empty", () => {
+    for (const value of ["0", "false", ""]) {
+      expect(shouldColor({ isTTY: false }, { FORCE_COLOR: value })).toBe(false);
+      expect(shouldColor({ isTTY: true }, { FORCE_COLOR: value })).toBe(true);
+    }
+  });
+
+  it("lets NO_COLOR win over FORCE_COLOR", () => {
+    expect(shouldColor({ isTTY: true }, { NO_COLOR: "1", FORCE_COLOR: "1" })).toBe(false);
+    expect(shouldColor({ isTTY: false }, { NO_COLOR: "", FORCE_COLOR: "true" })).toBe(false);
+  });
 });
 
 describe("formatPretty", () => {

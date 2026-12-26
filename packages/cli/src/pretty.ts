@@ -68,12 +68,20 @@ export function sanitizeTerminal(s: string, multiline = false): string {
   return out.replace(REMOVED_CHARS, "");
 }
 
-/** Colour only when the stream is a TTY and NO_COLOR is unset. */
+/** FORCE_COLOR values that turn colour on; `0`, `false` and an empty value leave the TTY check in charge. */
+const FORCE_COLOR_ON = new Set(["1", "2", "3", "true"]);
+
+/**
+ * Colour when the stream is a TTY, or when FORCE_COLOR asks for it (for a CI
+ * log); NO_COLOR always turns it off.
+ */
 export function shouldColor(
   stream: { isTTY?: boolean },
   env: Readonly<Record<string, string | undefined>>,
 ): boolean {
-  return stream.isTTY === true && env.NO_COLOR === undefined;
+  if (env.NO_COLOR !== undefined) return false;
+  if (env.FORCE_COLOR !== undefined && FORCE_COLOR_ON.has(env.FORCE_COLOR)) return true;
+  return stream.isTTY === true;
 }
 
 type Style = Parameters<typeof styleText>[0];
