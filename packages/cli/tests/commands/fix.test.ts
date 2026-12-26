@@ -90,7 +90,16 @@ describe("fix", () => {
     const { code, out, err } = await runFix({ dryRun: true });
     expect(code).toBe(0);
     expect(out).toBe("");
-    expect(err).toContain("necro: nothing to fix: the patch is empty.");
+    expect(err).toContain("necro: nothing to fix: the patch is empty.\n");
+    expect(await snapshotTree(root)).toEqual(before);
+  });
+
+  it("prints only 'Nothing to fix.' when no file was patched and no fix was skipped", async () => {
+    await writeFiles(root, { "docs/a.md": `[about](${ALIVE})\n` });
+    const before = await snapshotTree(root);
+    const { code, out } = await runFix({});
+    expect(code).toBe(0);
+    expect(out).toBe("Nothing to fix.\n");
     expect(await snapshotTree(root)).toEqual(before);
   });
 

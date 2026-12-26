@@ -85,15 +85,19 @@ export async function fixCommand(cmd: FixCommand, ctx: CommandContext): Promise<
     }
     const patch = contents.size === 0 ? "" : formatReport(findings, "patch", config, contents);
     if (patch !== "") await writeReport(patch, { stdout: ctx.deps.stdout });
-    else ctx.warn("necro: nothing to fix: the patch is empty.\n");
+    else ctx.warn("necro: nothing to fix: the patch is empty.");
     return 0;
   }
 
   const summary = await applyFixes(findings, config.fix, false, io);
   const n = summary.patchedFiles.length;
+  const s = summary.skippedFixes;
+  if (n === 0 && s === 0) {
+    await writeReport("Nothing to fix.\n", { stdout: ctx.deps.stdout });
+    return 0;
+  }
   const lines = [`Patched ${n} ${n === 1 ? "file" : "files"}${n > 0 ? ":" : "."}`];
   for (const file of summary.patchedFiles) lines.push(`  ${sanitizeTerminal(file)}`);
-  const s = summary.skippedFixes;
   lines.push(`${s} ${s === 1 ? "fix" : "fixes"} skipped (below fix.minConfidence, not auto-applicable, or not safe to write).`);
   await writeReport(`${lines.join("\n")}\n`, { stdout: ctx.deps.stdout });
   return 0;
