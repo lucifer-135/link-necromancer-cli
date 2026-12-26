@@ -74830,19 +74830,38 @@ function stringOrUrl(node2, path7, text5) {
   if (node2?.type === "string") return hit2(node2, path7, text5);
   return hit2(field(node2, "url"), `${path7}.url`, text5);
 }
+function personUrl(node2, path7, text5) {
+  if (node2?.type !== "string") return hit2(field(node2, "url"), `${path7}.url`, text5);
+  const token = text5.slice(node2.start + 1, node2.end - 1).trimEnd();
+  const start2 = token.lastIndexOf("(") + 1;
+  if (start2 === 0 || !token.endsWith(")")) return [];
+  const rawUrl = token.slice(start2, -1);
+  const url = JSON.parse(`"${rawUrl}"`);
+  if (!/^https?:\/\/[^\s)]+$/i.test(url)) return [];
+  return [{
+    rawUrl,
+    url,
+    urlStart: node2.start + 1 + start2,
+    urlEnd: node2.start + token.length,
+    nodeStart: node2.start,
+    nodeEnd: node2.end,
+    kind: "pkg-field",
+    linkText: path7
+  }];
+}
 function extractPackageJson(text5, offset2 = 0) {
   const root2 = new JsonReader(text5).read();
   const hits = [
     ...hit2(field(root2, "homepage"), "homepage", text5),
     ...stringOrUrl(field(root2, "repository"), "repository", text5),
     ...stringOrUrl(field(root2, "bugs"), "bugs", text5),
-    ...hit2(field(field(root2, "author"), "url"), "author.url", text5)
+    ...personUrl(field(root2, "author"), "author", text5)
   ];
   for (const key2 of ["contributors", "maintainers"]) {
     const people = field(root2, key2);
     if (people?.type === "array") {
       people.items.forEach((item, idx) => {
-        hits.push(...hit2(field(item, "url"), `${key2}[${idx}].url`, text5));
+        hits.push(...personUrl(item, `${key2}[${idx}]`, text5));
       });
     }
   }
