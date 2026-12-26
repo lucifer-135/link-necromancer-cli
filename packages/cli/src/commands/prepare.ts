@@ -206,9 +206,22 @@ async function resolveCommitNamed(git: Git, ref: string): Promise<string> {
   }
 }
 
-/** Each path argument must exist inside the root; the error names it. */
+const HTTP_ADDRESS = /^https?:\/\//i;
+
+/**
+ * Each path argument must exist inside the root; the error names it. An
+ * http(s) address is refused before it is looked up, with a pointer to
+ * `necro check`, as it would otherwise read as a file name (or, on Windows,
+ * as a bad drive letter).
+ */
 async function checkPathArgs(root: string, paths: readonly string[]): Promise<void> {
   for (const p of paths) {
+    if (HTTP_ADDRESS.test(p)) {
+      throw new RepoError(
+        `${JSON.stringify(p)} is an address, not a file. To check one address, run: necro check ${p}`,
+        "INVALID_PATH",
+      );
+    }
     try {
       await resolveInside(root, p);
     } catch (err) {
