@@ -4,9 +4,26 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 ## [Unreleased]
 
+## [1.0.8] - 2026-12-26
+
+### Added
+
+- `FORCE_COLOR` set to `1`, `2`, `3` or `true` turns colour on when stdout is not a terminal, for example in a CI log. `NO_COLOR` still turns it off. (#151)
+- Programs with the version in the name, such as `python3.12`, `php8.3` and `pip3.12`, are found as programs that run or install the address in a command. (#153)
+- A command that goes on after a line that ends with `|` is read as one command, so `curl … |` with `bash` on the next line is found as a command that runs code. (#154)
+
+### Changed
+
+- `necro scan --output` names the file on stderr after the report is written. (#149)
+- `necro fix`, `necro baseline` and `necro lock` say on stderr when there is no file to read, as `necro scan` does. (#152)
+- `necro fix` prints the line about skipped fixes only when at least one fix was skipped. (#147)
+- When the ref of `--changed-since` cannot be found, the error names the option and the ref. (#150)
+
 ### Fixed
 
-- The web app says that the archive was slow or unavailable when the Wayback Machine does not answer for a page that is still online. Before, it said that there was no archived copy near the date of the link.
+- `necro scan` prints the note about occurrences that the baseline hides once. Before, a report in the terminal had it twice. (#148)
+- The web app says that the archive was slow or unavailable when the Wayback Machine does not answer for a page that is still online. Before, it said that there was no archived copy near the date of the link. (#146)
+- In the web app, a scan address that does not name a GitHub repository answers with status 404. Before, it answered 200. (#145)
 
 ## [1.0.7] - 2026-12-26
 
