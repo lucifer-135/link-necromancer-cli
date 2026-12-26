@@ -198,4 +198,23 @@ The ref is resolved to a commit first. The comparison is with the working tree, 
 | `FORCE_COLOR` | Set to `1`, `2`, `3` or `true`, turns colour on when stdout is not a terminal, for example in a CI log. |
 | `NECRO_DEBUG=1` | Prints the stack trace of an error. |
 
+## Cached results
+
 Results are cached between runs in the user cache folder: `%LOCALAPPDATA%\link-necromancer` on Windows, `~/Library/Caches/link-necromancer` on macOS, and `$XDG_CACHE_HOME/link-necromancer` or `~/.cache/link-necromancer` elsewhere. The cache is never placed inside the scanned repository. When no such folder can be used, the run keeps its cache in memory and says so once. Each run first deletes the cache files that are older than 7 days, the longest time that a result is used.
+
+How long each kind of result is used:
+
+| Result | Used for |
+| --- | --- |
+| The answer of a page | 24 hours |
+| Wayback Machine lookups | 7 days |
+| Domain registration lookups (RDAP) | 7 days |
+| Name server lookups | 7 days |
+
+There is no option to skip the kept results. If you repaired a page, it is checked again after 24 hours, or at once when you delete the cache folder. Deleting the folder is safe: it holds only results that `necro` can fetch again.
+
+To delete the cache folder:
+
+- Windows (PowerShell): `Remove-Item -Recurse -Force "$env:LOCALAPPDATA\link-necromancer"`
+- macOS: `rm -r ~/Library/Caches/link-necromancer`
+- Linux: `rm -r ~/.cache/link-necromancer` (or `rm -r "$XDG_CACHE_HOME/link-necromancer"` when `XDG_CACHE_HOME` is set)
