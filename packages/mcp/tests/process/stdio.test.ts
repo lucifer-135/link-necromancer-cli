@@ -1,5 +1,5 @@
 /**
- * The built server as a child process (requirements R1.3, R1.6): stdout
+ * The built server as a child process: stdout
  * carries only JSON-RPC, and the process exits with code 0 within 2 seconds
  * of stdin closing. Needs `pnpm build` first; skipped when dist/ is missing.
  * Makes no network request.

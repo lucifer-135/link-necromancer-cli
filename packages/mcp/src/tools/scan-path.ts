@@ -1,5 +1,5 @@
 /**
- * `scan_path` (requirements R5, R6, R7): scan a file or directory of the
+ * `scan_path`: scan a file or directory of the
  * workspace.
  *
  * Flow: validate → busy flag → root → containment (core resolveTarget) →
@@ -39,7 +39,7 @@ import { validateArgs } from "./validate.js";
 export const MAX_SCAN_FILES = 1000;
 export const MAX_SCAN_URLS = 500;
 
-/** The file types scan_path reads (R5.5). Fixed: the workspace config's globs do not apply. */
+/** The file types scan_path reads. Fixed: the workspace config's globs do not apply. */
 export const MCP_INCLUDE: readonly string[] = Object.freeze([
   "**/package.json",
   "**/*.{md,mdx,markdown,html,htm,txt,rst,adoc}",

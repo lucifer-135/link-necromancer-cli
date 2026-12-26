@@ -1,7 +1,6 @@
 /**
- * Process-wide runtime shared by every tool call (requirements R5.8,
- * R11.3-R11.5): one core Scheduler, one bounded cache, per-call deadlines and
- * the `scan_path` busy flag.
+ * Process-wide runtime shared by every tool call: one core Scheduler, one
+ * bounded cache, per-call deadlines and the `scan_path` busy flag.
  */
 import { Scheduler, isCacheable, type Cache, type Runtime } from "@link-necromancer/core";
 import { ToolError } from "./errors.js";
@@ -9,7 +8,7 @@ import type { ToolName } from "./tools/schemas.js";
 
 export const MAX_CACHE_ENTRIES = 5000;
 
-/** Deadline per tool call (R11.4). */
+/** Deadline per tool call. */
 export const DEADLINES_MS: Readonly<Record<ToolName, number>> = Object.freeze({
   check_link: 60_000,
   seance: 60_000,

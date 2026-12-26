@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * stdio entry point (requirements R1.1, R1.3, R1.6, R1.7). stdout carries
+ * stdio entry point. stdout carries
  * JSON-RPC only; log lines go to stderr with secrets masked. When stdin
  * closes, in-flight work is aborted and the process exits with code 0.
  */

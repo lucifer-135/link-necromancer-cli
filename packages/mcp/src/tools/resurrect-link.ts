@@ -1,5 +1,5 @@
 /**
- * `resurrect_link` (requirements R3.1-R3.5): the best replacement for a
+ * `resurrect_link`: the best replacement for a
  * broken, hijacked or moved URL, and up to 5 alternatives, in core's order.
  */
 import { resolveConfig } from "@link-necromancer/core";

@@ -1,5 +1,5 @@
 /**
- * Input and output JSON Schemas for the four tools (requirements R1.2, R10.1).
+ * Input and output JSON Schemas for the four tools.
  *
  * The low-level SDK `Server` takes JSON Schema literals, so no schema library
  * is needed. `validate.ts` enforces the input schemas plus the semantic rules;
@@ -408,7 +408,7 @@ const errorSchema = {
 
 /**
  * Adds the error form `{ error: { code, message } }` that tool errors carry in
- * `structuredContent` (R10.4). Clients that check `structuredContent` against
+ * `structuredContent`. Clients that check `structuredContent` against
  * the output schema, as the SDK client does, then accept error results too.
  * A result is either the success form (without `error`) or `error` alone.
  */

@@ -75,7 +75,7 @@ describe("createSharedRuntime", () => {
 });
 
 describe("runWithDeadline", () => {
-  it("uses the design deadlines", () => {
+  it("uses the deadline of each tool", () => {
     expect(DEADLINES_MS).toEqual({
       check_link: 60_000,
       seance: 60_000,

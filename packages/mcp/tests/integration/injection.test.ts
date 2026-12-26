@@ -1,6 +1,5 @@
 /**
- * Prompt-injection fixtures end to end (requirements R8.1-R8.4, R8.6; design
- * Property 4): fixtures/mcp/injection/ holds a live page and an archived
+ * Prompt-injection fixtures end to end: fixtures/mcp/injection/ holds a live page and an archived
  * capture whose changed text holds
  * instructions, role markers, invisible characters, scripts, Markdown images
  * and a fake token. Only the séance diff may carry page text, and only

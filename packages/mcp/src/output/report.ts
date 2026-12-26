@@ -1,9 +1,8 @@
 /**
- * Maps core Findings and FixCandidates to tool reports (requirements R1.5,
- * R2.1, R2.3, R2.5, R3.2, R3.3, R3.5, R5.2, R5.3, R8.5-R8.7).
+ * Maps core Findings and FixCandidates to tool reports.
  *
  * Verdict, reason code, confidence and `unverified` are copied unchanged.
- * Only the evidence fields listed in R2.3 are kept, plus `hijack` (the spam
+ * Only the evidence fields that a report needs are kept, plus `hijack` (the spam
  * category and the matched terms, which core takes from its fixed lists),
  * and no page text, page
  * title, link text or file content is ever read: `liveText`, `archiveText`,
@@ -45,7 +44,7 @@ const DEAD: ReadonlySet<Verdict> = new Set(["vampire", "ghost", "zombie"]);
 const SNAPSHOT_PATH = /^\/web\/(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(?:[a-z_]*)\//i;
 const CDX_TIMESTAMP = /^\d{14}$/;
 
-/** Counts External_URLs dropped by `sanitizeUrl` (R8.5). */
+/** Counts External_URLs dropped by `sanitizeUrl`. */
 export class DropCounter {
   count = 0;
 
@@ -113,7 +112,7 @@ function summaryOf(f: Finding): string {
   return summarizeFinding(f.reasonCode, summaryInput(f.evidence), f.evidence.archiveHistory, f.evidence.seanceNotRun);
 }
 
-/** The R2.3 evidence fields, sanitized and capped. */
+/** The evidence fields that a report keeps, sanitized and capped. */
 export function toEvidenceSummary(f: Finding, drops: DropCounter): EvidenceSummary {
   const e = f.evidence;
   const out: EvidenceSummary = { summary: summaryOf(f) };
@@ -225,7 +224,7 @@ function hostOf(url: string): string | null {
 /**
  * For a vampire, drops every fix whose host has the same registrable domain
  * (eTLD+1, ICANN suffixes) as the input URL, unless it is a web.archive.org
- * snapshot (R3.5). Other verdicts are returned unchanged.
+ * snapshot. Other verdicts are returned unchanged.
  */
 export function guardVampireFixes(
   inputUrl: string,
@@ -250,9 +249,9 @@ function compareText(a: string, b: string): number {
 }
 
 /**
- * `scan_path` order: links that run code first (unbreakable-links R9.1),
+ * `scan_path` order: links that run code first,
  * then vampire, ghost, zombie, wanderer, alive, unknown, then confidence
- * descending, then canonical URL and fragment (R5.2).
+ * descending, then canonical URL and fragment.
  */
 export function compareScanFindings(a: Finding, b: Finding): number {
   const ra = runsCodeOf(a).length > 0;

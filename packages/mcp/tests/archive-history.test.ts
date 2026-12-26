@@ -1,6 +1,5 @@
 /**
- * Missing history and links that run code (unbreakable-links task 12;
- * R9.1, R10.2, R10.5).
+ * Missing history and links that run code.
  */
 import fs from "node:fs";
 import os from "node:os";

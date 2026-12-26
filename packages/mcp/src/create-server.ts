@@ -1,6 +1,5 @@
 /**
- * Builds the MCP server (requirements R1.1-R1.4, R6.7, R11.4-R11.6): the
- * fixed list of four read-only tools, the call handler with validation,
+ * Builds the MCP server: the fixed list of four read-only tools, the call handler with validation,
  * deadlines, cancellation and progress, and the workspace roots.
  *
  * The low-level SDK `Server` is used with JSON Schema literals, so no schema

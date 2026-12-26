@@ -1,5 +1,5 @@
 /**
- * Workspace root selection for `scan_path` (requirements R6.1, R6.7).
+ * Workspace root selection for `scan_path`.
  *
  * 1. NECRO_WORKSPACE_ROOT, when set, must be an absolute path to an existing
  *    directory.
