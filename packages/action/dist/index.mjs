@@ -44257,7 +44257,7 @@ function tokenize2(s, inline) {
       continue;
     }
     if (c === 10) {
-      tokens2.push(SEP);
+      if (tokens2[tokens2.length - 1] !== PIPE) tokens2.push(SEP);
       atLineStart = true;
       i2++;
       continue;
