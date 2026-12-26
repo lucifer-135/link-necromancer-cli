@@ -311,12 +311,37 @@ describe("POST /api/plan: repository errors", () => {
 });
 
 describe("POST /api/plan: file selection", () => {
-  it("accepts the scannable extensions and package.json only", () => {
-    for (const p of ["a.md", "b/c.MDX", "x.markdown", "i.html", "i.HTM", "n.txt", "r.rst", "d.adoc", "e.asciidoc", "sub/package.json"]) {
-      expect(isScannablePath(p)).toBe(true);
+  it("accepts the scannable extensions, package.json and workflow files only", () => {
+    for (const p of [
+      "a.md",
+      "b/c.MDX",
+      "x.markdown",
+      "i.html",
+      "i.HTM",
+      "n.txt",
+      "r.rst",
+      "d.adoc",
+      "e.asciidoc",
+      "sub/package.json",
+      ".github/workflows/ci.yml",
+      ".github/workflows/release.YAML",
+    ]) {
+      expect(isScannablePath(p), p).toBe(true);
     }
-    for (const p of ["necromancer.config.json", "a.json", "x.js", "Makefile", "node_modules/a/README.md", "a/node_modules/b.md", "package.json.bak"]) {
-      expect(isScannablePath(p)).toBe(false);
+    for (const p of [
+      "necromancer.config.json",
+      "a.json",
+      "x.js",
+      "Makefile",
+      "node_modules/a/README.md",
+      "a/node_modules/b.md",
+      "package.json.bak",
+      "config/ci.yml",
+      "config/ci.yaml",
+      ".github/workflows/nested/ci.yml",
+      "node_modules/pkg/.github/workflows/ci.yml",
+    ]) {
+      expect(isScannablePath(p), p).toBe(false);
     }
   });
 
@@ -334,13 +359,28 @@ describe("POST /api/plan: file selection", () => {
     expect(s.filesOverCap).toBe(0);
   });
 
-  it("orders README first, then Markdown, HTML, package.json and other text, each by path", () => {
-    const paths = ["z.txt", "b.html", "package.json", "docs/README.md", "a.md", "README.md", "a.rst", "c/package.json", "a.htm", "readme.txt"];
+  it("orders README first, then workflows, Markdown, HTML, package.json and other text, each by path", () => {
+    const paths = [
+      "z.txt",
+      "b.html",
+      "package.json",
+      "docs/README.md",
+      ".github/workflows/ci.yml",
+      ".github/workflows/release.yaml",
+      "a.md",
+      "README.md",
+      "a.rst",
+      "c/package.json",
+      "a.htm",
+      "readme.txt",
+    ];
     const s = selectFiles(paths.map((path) => ({ path, type: "blob", mode: "100644", size: 10 })));
     expect(s.files.map((f) => f.path)).toEqual([
       "README.md",
       "docs/README.md",
       "readme.txt",
+      ".github/workflows/ci.yml",
+      ".github/workflows/release.yaml",
       "a.md",
       "a.htm",
       "b.html",
@@ -349,6 +389,41 @@ describe("POST /api/plan: file selection", () => {
       "a.rst",
       "z.txt",
     ]);
+  });
+
+  it("extracts uses: actions from workflow files as runs-code links with blame dates, ignoring other YAML", async () => {
+    const files = new Map<string, Buffer>([
+      [
+        ".github/workflows/ci.yml",
+        Buffer.from("name: CI\non: push\njobs:\n  build:\n    steps:\n      - uses: octocat/this-repo-is-gone@v1\n"),
+      ],
+      [
+        ".github/workflows/deploy.yaml",
+        Buffer.from("jobs:\n  deploy:\n    steps:\n      - uses: octocat/another-action@v2\n"),
+      ],
+      [
+        "config/ci.yml",
+        Buffer.from("steps:\n  - uses: octocat/not-a-workflow@v1\n"),
+      ],
+    ]);
+    const h = harness({ files });
+    const { status, body } = await plan(h);
+    expect(status).toBe(200);
+    expect(h.reads).toEqual([".github/workflows/ci.yml", ".github/workflows/deploy.yaml"]);
+    expect(h.blamed).toEqual([[".github/workflows/ci.yml", ".github/workflows/deploy.yaml"]]);
+    expect(body.targets.map((t) => t.url)).toEqual([
+      "https://github.com/octocat/this-repo-is-gone",
+      "https://github.com/octocat/another-action",
+    ]);
+    const gone = body.occurrences.find((o) => o.url === "https://github.com/octocat/this-repo-is-gone");
+    expect(gone).toMatchObject({
+      file: ".github/workflows/ci.yml",
+      line: 6,
+      kind: "workflow-uses",
+      execution: "workflow-uses",
+      linkedAt: "2019-01-06T00:00:00.000Z",
+    });
+    expect(body.commits[".github/workflows/ci.yml:6"]).toBe(oidFor(".github/workflows/ci.yml", 6));
   });
 
   it("plans only the first 300 files and reports the number left out", () => {

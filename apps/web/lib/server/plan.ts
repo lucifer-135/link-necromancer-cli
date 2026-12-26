@@ -51,18 +51,21 @@ export interface PlanDeps {
 }
 
 const TEXT_EXTENSIONS: Readonly<Record<string, number>> = {
-  ".md": 1,
-  ".mdx": 1,
-  ".markdown": 1,
-  ".html": 2,
-  ".htm": 2,
-  ".txt": 4,
-  ".rst": 4,
-  ".adoc": 4,
-  ".asciidoc": 4,
+  ".md": 2,
+  ".mdx": 2,
+  ".markdown": 2,
+  ".html": 3,
+  ".htm": 3,
+  ".txt": 5,
+  ".rst": 5,
+  ".adoc": 5,
+  ".asciidoc": 5,
 };
 const README_GROUP = 0;
-const PACKAGE_JSON_GROUP = 3;
+const WORKFLOW_GROUP = 1;
+const PACKAGE_JSON_GROUP = 4;
+/** GitHub Actions workflow files, matching packages/core/src/scannable.ts. */
+const WORKFLOW_PATH = /(?:^|\/)\.github\/workflows\/[^/]+\.ya?ml$/i;
 const SYMLINK_MODE = "120000";
 
 function basename(path: string): string {
@@ -74,9 +77,10 @@ function extension(name: string): string {
   return dot <= 0 ? "" : name.slice(dot).toLowerCase();
 }
 
-/** Group in the scan order (0 README, 1 Markdown, 2 HTML, 3 package.json, 4 other text), or undefined. */
+/** Group in the scan order (0 README, 1 workflows, 2 Markdown, 3 HTML, 4 package.json, 5 other text), or undefined. */
 function groupOf(path: string): number | undefined {
   if (path.split("/").includes("node_modules")) return undefined;
+  if (WORKFLOW_PATH.test(path)) return WORKFLOW_GROUP;
   const name = basename(path);
   if (name === "package.json") return PACKAGE_JSON_GROUP;
   const group = TEXT_EXTENSIONS[extension(name)];
@@ -187,6 +191,12 @@ function hostKeyOf(url: string): string {
 }
 
 const URL_HINT = /https?:/i;
+const WORKFLOW_USES_HINT = /^\s*(?:-\s*)?uses:/m;
+
+function mayHaveLinks(file: ReadFile): boolean {
+  const text = file.bytes.toString("latin1");
+  return URL_HINT.test(text) || (WORKFLOW_PATH.test(file.path) && WORKFLOW_USES_HINT.test(text));
+}
 
 /** ISO string of a valid date; undefined for a missing or invalid one. */
 function isoOf(d: Date | undefined): string | undefined {
@@ -261,7 +271,7 @@ async function buildPlan(
   const files = reads.filter((r): r is ReadFile => r !== undefined);
 
   // The lock read (one raw file) runs beside blame, which is most of the planning time.
-  const needBlame = files.filter((f) => URL_HINT.test(f.bytes.toString("latin1"))).map((f) => f.path);
+  const needBlame = files.filter(mayHaveLinks).map((f) => f.path);
   const [lockRead, blame] = await Promise.all([readLock(deps, ref, tree.entries, now(), signal), deps.blame(ref, needBlame, signal)]);
   if (signal.aborted) throw planTimeout();
 

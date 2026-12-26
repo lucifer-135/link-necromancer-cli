@@ -49,7 +49,20 @@ export interface NoticeHandlers {
 }
 
 /** The file types the plan reads. */
-export const SCANNED_TYPES = [".md", ".mdx", ".markdown", ".html", ".htm", ".txt", ".rst", ".adoc", ".asciidoc", "package.json"];
+export const SCANNED_TYPES = [
+  ".md",
+  ".mdx",
+  ".markdown",
+  ".html",
+  ".htm",
+  ".txt",
+  ".rst",
+  ".adoc",
+  ".asciidoc",
+  "package.json",
+  ".github/workflows/*.yml",
+  ".github/workflows/*.yaml",
+];
 
 function n(count: number): string {
   return count.toLocaleString("en-US");

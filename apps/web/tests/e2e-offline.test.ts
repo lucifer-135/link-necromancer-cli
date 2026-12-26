@@ -70,8 +70,7 @@ interface ExpectedLink {
 
 const recorded = readJson("fixtures/haunted-docs/recorded.json") as Recorded;
 const history = readJson("fixtures/web/haunted/history.json") as History;
-// The web app scans Markdown, HTML, text and package.json files; workflow files are the CLI's and the Action's.
-const expected = (readJson("fixtures/haunted-docs/expected.json") as { links: ExpectedLink[] }).links.filter((l) => !l.file.startsWith(".github/"));
+const expected = (readJson("fixtures/haunted-docs/expected.json") as { links: ExpectedLink[] }).links;
 
 function fakeHttp(): HttpClient & { unrouted: string[] } {
   const exact = new Map<string, Route>();
