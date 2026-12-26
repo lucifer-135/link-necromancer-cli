@@ -46111,6 +46111,18 @@ function findBufferedLegacySlot(buffer, length) {
 }
 
 // ../../node_modules/.pnpm/parse5@8.1.1/node_modules/parse5/dist/common/html.js
+var html_exports = {};
+__export(html_exports, {
+  ATTRS: () => ATTRS,
+  DOCUMENT_MODE: () => DOCUMENT_MODE,
+  NS: () => NS,
+  NUMBERED_HEADERS: () => NUMBERED_HEADERS,
+  SPECIAL_ELEMENTS: () => SPECIAL_ELEMENTS,
+  TAG_ID: () => TAG_ID,
+  TAG_NAMES: () => TAG_NAMES,
+  getTagID: () => getTagID,
+  hasUnescapedText: () => hasUnescapedText
+});
 var NS;
 (function(NS2) {
   NS2["HTML"] = "http://www.w3.org/1999/xhtml";
@@ -46620,6 +46632,9 @@ var UNESCAPED_TEXT = /* @__PURE__ */ new Set([
   TAG_NAMES.NOFRAMES,
   TAG_NAMES.PLAINTEXT
 ]);
+function hasUnescapedText(tn, scriptingEnabled) {
+  return UNESCAPED_TEXT.has(tn) || scriptingEnabled && tn === TAG_NAMES.NOSCRIPT;
+}
 
 // ../../node_modules/.pnpm/parse5@8.1.1/node_modules/parse5/dist/tokenizer/index.js
 var ATTR_NAME_SET_THRESHOLD = 64;
@@ -53962,6 +53977,9 @@ var URL_ATTRS = /* @__PURE__ */ new Map([
   ["area", ["href"]],
   ["link", ["href"]],
   ["img", ["src"]],
+  ["image", ["href"]],
+  ["input", ["src"]],
+  ["track", ["src"]],
   ["script", ["src"]],
   ["source", ["src"]],
   ["iframe", ["src"]],
@@ -54013,6 +54031,11 @@ function extractHtml(html2, offset2 = 0, asFragment2 = false) {
       const hint = rel !== void 0 && isConnectionHintRel(rel.value);
       for (const attr of node2.attrs) {
         if (!attrs?.includes(attr.name) || hint || !loc || attr.prefix) continue;
+        if (node2.tagName === "image" && node2.namespaceURI !== html_exports.NS.SVG) continue;
+        if (node2.tagName === "input") {
+          const type = node2.attrs.find((a) => a.name === "type");
+          if (type?.value.toLowerCase() !== "image") continue;
+        }
         const attrLoc = loc.attrs?.[attr.name];
         if (!attrLoc) continue;
         const attrSrc = html2.slice(attrLoc.startOffset, attrLoc.endOffset);
@@ -54033,7 +54056,7 @@ function extractHtml(html2, offset2 = 0, asFragment2 = false) {
             nodeStart: offset2 + loc.startOffset,
             nodeEnd: offset2 + nodeEnd,
             openTagEnd: isAnchor || node2.tagName === "area" ? offset2 + startTag.endOffset - 1 : void 0,
-            kind: attr.name === "href" ? "html-href" : "html-src",
+            kind: attr.name === "href" && node2.tagName !== "image" ? "html-href" : "html-src",
             linkText,
             ...node2.tagName === "script" ? { execution: "script-src" } : {}
           });

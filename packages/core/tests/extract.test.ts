@@ -275,6 +275,9 @@ describe("markdown extraction", () => {
 describe("html extraction", () => {
   it.each([
     ["iframe", "src"],
+    ["track", "src"],
+    ["input", "src"],
+    ["image", "href"],
     ["video", "src"],
     ["video", "poster"],
     ["audio", "src"],
@@ -283,7 +286,9 @@ describe("html extraction", () => {
     ["area", "href"],
   ])("extracts the URL bytes for <%s %s>", async (tag, attr) => {
     const url = "https://example.org/café?x=1&amp;y=2";
-    const buf = Buffer.from(`<p>你好</p><${tag} ${attr} = '${url}'></${tag}>`);
+    const type = tag === "input" ? ' type="ImAgE"' : "";
+    const element = `<${tag} ${attr} = '${url}'${type}></${tag}>`;
+    const buf = Buffer.from(`<p>你好</p>${tag === "image" ? `<svg>${element}</svg>` : element}`);
     const occs = await extractUrls(buf, "page.html", noBlame, cfg);
     expect(occs).toHaveLength(1);
     assertRanges(buf, occs);
@@ -292,6 +297,29 @@ describe("html extraction", () => {
     expect(occs[0].kind).toBe(tag === "area" ? "html-href" : "html-src");
     expect(isDocumentOccurrence(occs[0])).toBe(tag === "area");
     expect(occs[0].execution).toBeUndefined();
+  });
+
+  it("ignores non-image inputs and namespaced SVG attributes", async () => {
+    const buf = Buffer.from(
+      '<input type="text" src="https://example.org/text">' +
+        '<input src="https://example.org/default">' +
+        '<math><image href="https://example.org/math"/></math>' +
+        '<svg><image xlink:href="https://example.org/legacy"/></svg>',
+    );
+    expect(await extractUrls(buf, "page.htm", noBlame, cfg)).toEqual([]);
+  });
+
+  it("counts each embedded media URL once in Markdown", async () => {
+    const { occs } = await md(
+      '<video><track src="https://example.org/subs.vtt"></video>\n' +
+        '<input type="image" src="https://example.org/button.png">\n' +
+        '<svg><image href="https://example.org/picture.png"/></svg>\n',
+    );
+    expect(occs.map((o) => o.rawUrl)).toEqual([
+      "https://example.org/subs.vtt",
+      "https://example.org/button.png",
+      "https://example.org/picture.png",
+    ]);
   });
 
   it("keeps both video URLs in source order and skips srcset lists", async () => {

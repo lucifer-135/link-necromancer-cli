@@ -9,7 +9,7 @@
  * quotes is derived from that slice of the source text.
  */
 
-import { parse, parseFragment } from "parse5";
+import { html as parse5Html, parse, parseFragment } from "parse5";
 import type { DefaultTreeAdapterTypes } from "parse5";
 import type { RawHit } from "./source.js";
 import { collapseWhitespace } from "./source.js";
@@ -23,6 +23,9 @@ const URL_ATTRS = new Map<string, string[]>([
   ["area", ["href"]],
   ["link", ["href"]],
   ["img", ["src"]],
+  ["image", ["href"]],
+  ["input", ["src"]],
+  ["track", ["src"]],
   ["script", ["src"]],
   ["source", ["src"]],
   ["iframe", ["src"]],
@@ -90,6 +93,11 @@ export function extractHtml(html: string, offset = 0, asFragment = false): RawHi
       const hint = rel !== undefined && isConnectionHintRel(rel.value);
       for (const attr of node.attrs) {
         if (!attrs?.includes(attr.name) || hint || !loc || attr.prefix) continue;
+        if (node.tagName === "image" && node.namespaceURI !== parse5Html.NS.SVG) continue;
+        if (node.tagName === "input") {
+          const type = node.attrs.find((a) => a.name === "type");
+          if (type?.value.toLowerCase() !== "image") continue;
+        }
         const attrLoc = loc.attrs?.[attr.name];
         if (!attrLoc) continue;
         const attrSrc = html.slice(attrLoc.startOffset, attrLoc.endOffset);
@@ -114,7 +122,7 @@ export function extractHtml(html: string, offset = 0, asFragment = false): RawHi
             nodeStart: offset + loc.startOffset,
             nodeEnd: offset + nodeEnd,
             openTagEnd: isAnchor || node.tagName === "area" ? offset + startTag.endOffset - 1 : undefined,
-            kind: attr.name === "href" ? "html-href" : "html-src",
+            kind: attr.name === "href" && node.tagName !== "image" ? "html-href" : "html-src",
             linkText,
             ...(node.tagName === "script" ? { execution: "script-src" as const } : {}),
           });
