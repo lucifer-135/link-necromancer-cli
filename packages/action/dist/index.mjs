@@ -44647,6 +44647,15 @@ function matchCargo(args, out) {
     }
   }
 }
+function matchDeno(args, out) {
+  const sub = firstOperand(args, 0);
+  const name2 = wordAt(args, sub);
+  if (sub === -1 || name2 !== "run" && name2 !== "install") return;
+  const script = args[firstOperand(args, sub + 1)];
+  if (isWord(script) && script.clean && isHttpUrl(script.value)) {
+    out.push({ word: script, offset: 0, length: script.value.length, url: script.value, execution: "package-install" });
+  }
+}
 function matchKubectl(args, out) {
   const sub = firstOperand(args, 0);
   const name2 = wordAt(args, sub);
@@ -44720,6 +44729,7 @@ function matchStage(name2, args, out) {
   } else if (name2 === "uv") {
     if (wordAt(args, firstOperand(args, 0)) === "pip") matchPipInstall(args.slice(firstOperand(args, 0) + 1), out);
   } else if (name2 === "cargo") matchCargo(args, out);
+  else if (name2 === "deno") matchDeno(args, out);
   else if (name2 === "go") matchGo(args, out);
   else if (name2 === "kubectl") matchKubectl(args, out);
 }

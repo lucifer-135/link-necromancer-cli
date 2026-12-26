@@ -674,6 +674,17 @@ function matchCargo(args: Item[], out: Found[]): void {
 }
 
 /** `kubectl apply` and `kubectl create` download a manifest given with `-f` and install what it describes. */
+/** `deno run` and `deno install` download the script at an address, and `deno run` starts it. */
+function matchDeno(args: Item[], out: Found[]): void {
+  const sub = firstOperand(args, 0);
+  const name = wordAt(args, sub);
+  if (sub === -1 || (name !== "run" && name !== "install")) return;
+  const script = args[firstOperand(args, sub + 1)];
+  if (isWord(script) && script.clean && isHttpUrl(script.value)) {
+    out.push({ word: script, offset: 0, length: script.value.length, url: script.value, execution: "package-install" });
+  }
+}
+
 function matchKubectl(args: Item[], out: Found[]): void {
   const sub = firstOperand(args, 0);
   const name = wordAt(args, sub);
@@ -761,6 +772,7 @@ function matchStage(name: string, args: Item[], out: Found[]): void {
   } else if (name === "uv") {
     if (wordAt(args, firstOperand(args, 0)) === "pip") matchPipInstall(args.slice(firstOperand(args, 0) + 1), out);
   } else if (name === "cargo") matchCargo(args, out);
+  else if (name === "deno") matchDeno(args, out);
   else if (name === "go") matchGo(args, out);
   else if (name === "kubectl") matchKubectl(args, out);
 }
