@@ -95,6 +95,23 @@ describe("scan", () => {
     expect(ports.requests).toHaveLength(0);
   });
 
+  it.each(["docs", "docs/", "."])("--output fails before scanning when it names a folder: %s", async (output) => {
+    const ports = fakePorts({ pages });
+    const ctx = await createContext(harness(root, ports).deps);
+    await expect(scanCommand(cmd({ output }), ctx)).rejects.toThrow(
+      `--output: "${output}" is a folder; give a file name`,
+    );
+    expect(ports.requests).toHaveLength(0);
+  });
+
+  it("--output replaces an existing file", async () => {
+    await writeFiles(root, { "report.txt": "old report" });
+    await runScan({ output: "report.txt" });
+    const written = await readFile(join(root, "report.txt"), "utf8");
+    expect(written).toContain("Link Necromancer:");
+    expect(written).not.toContain("old report");
+  });
+
   it("reports the hidden count on stderr; machine formats hold only visible findings", async () => {
     await writeFiles(root, { [BASELINE_PATH]: serializeBaseline([fingerprint("docs/a.md", GONE, "http-404")]) });
     const { out, err } = await runScan({ format: "json" });
