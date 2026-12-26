@@ -221,6 +221,10 @@ describe("package-install", () => {
       { rawUrl: "github.com/octo/tool/cmd/tool@latest", url: "https://github.com/octo/tool", execution: K },
     ],
     ["go get -u github.com/octo/lib", { rawUrl: "github.com/octo/lib", url: "https://github.com/octo/lib", execution: K }],
+    ["kubectl apply -f https://example.org/install.yaml", { rawUrl: "https://example.org/install.yaml", execution: K }],
+    ["kubectl create -f https://example.org/install.yaml", { rawUrl: "https://example.org/install.yaml", execution: K }],
+    ["kubectl apply -n tools --filename=https://example.org/install.yaml", { rawUrl: "https://example.org/install.yaml", execution: K }],
+    ["kubectl apply --filename https://example.org/install.yaml", { rawUrl: "https://example.org/install.yaml", execution: K }],
   ])("matches %s", (text, expected) => {
     expectOne(text, expected);
   });
@@ -240,8 +244,18 @@ describe("package-install", () => {
     "go build github.com/octo/tool",
     "go install golang.org/x/tools/gopls@latest",
     "go install github.com/features/tool@latest",
+    "kubectl delete -f https://example.org/install.yaml",
+    "kubectl apply -f install.yaml",
+    "kubectl get pods https://example.org/install.yaml",
   ])("does not match %s", (text) => {
     expectNone(text);
+  });
+
+  it("matches each manifest of kubectl apply with two -f options", () => {
+    expect(simplify(run("kubectl apply -f https://example.org/crds.yaml -f https://example.org/install.yaml"))).toEqual([
+      { rawUrl: "https://example.org/crds.yaml", url: "https://example.org/crds.yaml", execution: K },
+      { rawUrl: "https://example.org/install.yaml", url: "https://example.org/install.yaml", execution: K },
+    ]);
   });
 });
 

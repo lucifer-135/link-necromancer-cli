@@ -44644,6 +44644,26 @@ function matchCargo(args, out) {
     }
   }
 }
+function matchKubectl(args, out) {
+  const sub = firstOperand(args, 0);
+  const name2 = wordAt(args, sub);
+  if (sub === -1 || name2 !== "apply" && name2 !== "create") return;
+  for (let i2 = sub + 1; i2 < args.length; i2++) {
+    const a = args[i2];
+    if (!isWord(a) || !a.clean) continue;
+    if (a.value === "-f" || a.value === "--filename") {
+      const next = args[i2 + 1];
+      if (isWord(next) && next.clean && isHttpUrl(next.value)) {
+        out.push({ word: next, offset: 0, length: next.value.length, url: next.value, execution: "package-install" });
+      }
+    } else {
+      const prefix = ["-f=", "--filename="].find((p) => a.value.startsWith(p));
+      if (prefix === void 0) continue;
+      const v = a.value.slice(prefix.length);
+      if (isHttpUrl(v)) out.push({ word: a, offset: prefix.length, length: v.length, url: v, execution: "package-install" });
+    }
+  }
+}
 function matchGo(args, out) {
   const sub = firstOperand(args, 0);
   const name2 = wordAt(args, sub);
@@ -44698,6 +44718,7 @@ function matchStage(name2, args, out) {
     if (wordAt(args, firstOperand(args, 0)) === "pip") matchPipInstall(args.slice(firstOperand(args, 0) + 1), out);
   } else if (name2 === "cargo") matchCargo(args, out);
   else if (name2 === "go") matchGo(args, out);
+  else if (name2 === "kubectl") matchKubectl(args, out);
 }
 function matchCommand(cmd, out) {
   const parsed = cmd.map((st) => commandOf(st));
