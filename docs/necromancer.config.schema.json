@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema",
+  "$id": "https://raw.githubusercontent.com/lucifer-135/link-necromancer-cli/main/docs/necromancer.config.schema.json",
+  "title": "Link Necromancer configuration",
+  "description": "Configuration file (necromancer.config.json) for Link Necromancer.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Optional URL or path to this JSON Schema for editor completion and validation. Ignored by necro, which never downloads it."
+    },
+    "include": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500,
+        "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+      },
+      "default": [
+        "**/*.{md,markdown,mdx,html,htm}",
+        "**/package.json",
+        ".github/workflows/*.{yml,yaml}"
+      ],
+      "description": "Globs relative to the current folder. If the original path does not match, the scanner also tries the lower-case path, so the default globs include GUIDE.MD. A list you set replaces the default list."
+    },
+    "exclude": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500,
+        "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+      },
+      "default": [
+        "**/node_modules/**",
+        "**/.git/**",
+        ".necromancer/**"
+      ],
+      "description": "Globs that leave files out."
+    },
+    "ignoreUrls": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500,
+        "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+      },
+      "default": [],
+      "description": "Patterns matched against the whole canonical URL. * matches any run of characters and everything else is literal. A matching URL is reported as unknown with reason skipped. At most 200 patterns of at most 500 characters."
+    },
+    "seance": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Settings for the séance, which compares live pages with archived snapshots.",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Run the séance: compare a page that answers 200 and has a known link date with its Wayback snapshot from that date."
+        },
+        "driftThreshold": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.6,
+          "description": "Drift from 0 to 1 at which a page counts as changed."
+        },
+        "maxLinks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000,
+          "default": 100,
+          "description": "Most links that get a séance in one scan, from 1 to 10,000. The rest are reported as skipped."
+        }
+      }
+    },
+    "fix": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Settings for automatic link fixes.",
+      "properties": {
+        "minConfidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.9,
+          "description": "Lowest confidence of a fix that necro fix writes, from 0 to 1."
+        },
+        "pinDrift": {
+          "type": "boolean",
+          "default": false,
+          "description": "Offer a Wayback snapshot as the fix for a page whose content drifted."
+        },
+        "style": {
+          "type": "string",
+          "enum": [
+            "replace",
+            "annotate"
+          ],
+          "default": "replace",
+          "description": "\"replace\" swaps the URL for a snapshot. \"annotate\" keeps the URL in a Markdown link and adds \" ([archived](<snapshot>))\" after it. An image inside a link, such as a badge, gets the snapshot URL instead, because a link cannot hold a second link."
+        }
+      }
+    },
+    "failOnMinConfidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "default": 0.8,
+      "description": "Lowest confidence of a finding that can fail a run, from 0 to 1."
+    },
+    "failOn": {
+      "type": "string",
+      "enum": [
+        "vampire",
+        "ghost",
+        "zombie",
+        "wanderer",
+        "none"
+      ],
+      "default": "vampire",
+      "description": "Lowest verdict that fails a run: vampire, ghost, zombie, wanderer or none."
+    },
+    "format": {
+      "type": "string",
+      "enum": [
+        "json",
+        "sarif",
+        "markdown",
+        "patch"
+      ],
+      "default": "json",
+      "description": "Accepted for core. necro does not read it; --format chooses the report format."
+    },
+    "concurrency": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Concurrency limits for outgoing network requests.",
+      "properties": {
+        "global": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64,
+          "default": 16,
+          "description": "Most requests at once, from 1 to 64."
+        },
+        "perHost": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16,
+          "default": 2,
+          "description": "Most requests at once to one site, from 1 to 16."
+        }
+      }
+    },
+    "timeoutMs": {
+      "type": "integer",
+      "minimum": 1000,
+      "maximum": 30000,
+      "default": 10000,
+      "description": "Timeout of one request in milliseconds, from 1,000 to 30,000."
+    }
+  }
+}
