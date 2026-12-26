@@ -317,10 +317,24 @@
         "shingleSize": 5,
         "sketch": "ADdPFgAdPxYAh4jcACDNHQApiwMAUExGAQZrawA8ircAO7eLAHbAnABAexYADfmYAA5MfADMdSkAdEzvABWOyAApcxMAKpl3ACiEjABNg+IAIz6bAAfujwCXpxcAxSRLAIna0wAiEIAAn+VVATaULQAssEEAXDlXAFC5FQBsmJsAFd15AFdIRABpAxUAzSE8AAQcNAAZdOcA/45VABWtMQAlpegAsmnGABgqHwC/OvYAAiR7AKJf+QAD8ekAYzRaACYfdAAaw70ALFLTABcfaABQysMARMmIADJfFABSN/oAH8mbAAiYcwE7kQUABn/gAKJQLAEXxRwAAUaXACQHJAAOaP8AMZ32ABZeigA2SbEBYH8UABCNSACvDPMAC/yXAX2FegBFLo8AZkAyAA8jUwBkQYAA+d6MABtZBwD4iXoASZv7AIHy+wCBSz4AVmiEAAJ3DACfmb4ACeFnAINL4gBNlH8AIjMjAORRIgBe3GIAOX01AB8PbwEsVo4AxTvdAJmrbQAvXcAADuPEAEmomAAJZfYBL072AA4DVgAmfqAAcQ8sAANKnQBBM8MASZN5AE9gZwBdYJQAVkebAAppMwBAU1wAAnuIAGKZngBzTcgAQzzXAbGQOALsfDcAmgqaAGvYoQBMzXcAeEg6AEM0vwALtdkALrsGAG9+OwC/D8w="
       },
-      "linkedAt": null,
+      "linkedAt": "2026-12-26T14:41:31.000Z",
       "recordedAt": "2026-12-26",
       "snapshot": null,
       "title": "Release Link Necromancer 1.0.8 · lucifer-135/link-necromancer-cli · GitHub"
+    },
+    "https://github.com/lucifer-135/link-necromancer-cli/releases/tag/v1.0.9": {
+      "finalUrl": "https://github.com/lucifer-135/link-necromancer-cli/releases/tag/v1.0.9",
+      "fingerprint": {
+        "algorithm": "minhash-v1",
+        "hashes": 128,
+        "shingleCount": 593,
+        "shingleSize": 5,
+        "sketch": "ADdPFgAdPxYAsJKAACDNHQApiwMAoimeAAEh7gBP3HwAb+DjACbI3wBAexYADfmYAFLRpwAk7pYAdEzvAP3nvwApcxMAKpl3ACiEjABNg+IATtb8AAfujwAC+6YASCQ6AIna0wAlDoMAmnCmAGMy+QE8faEAB3euAGJdlgBbZh0AC3oSAFdIRAEkDpAAOQtFAHkw7QC0jokBF9sOALZ7/wCQMigArciWAGlnKgCro8AAAiR7ABaojQBB66YBBSVdAB3x/wAaw70ALFLTABcfaABCUcgAFUAZADJfFABSN/oACtclAAiYcwE7kQUABn/gAKJQLAA7rf0AJXOsAACCjQAs/e8AMZ32AUpqpwA2SbEBYH8UABCNSAARvYIAC/yXAQMAAwB6+5kAZkAyAG9eZwAPXxgApZasAizkwQByVZYASZv7AIHy+wCBSz4AVmiEAAJ3DACfmb4AneeKAEXZ/wCO4JwAIjMjAUMAkAAX2/sAHAS4ALFujQEsVo4AcqIcAEw2oAAdG1kAAjMgAEmomABbwjsAoKufAA4DVgAmfqAAcQ8sAANKnQB1K/4ASZN5AE9gZwAuGMkAk6ipADS0BwBcdJEAIwyMAGKZngCecgsAAVBTAOOkOgCp/2YA9FtnAFsuYwBMzXcANp8GAEM0vwB9yFwAxZ8eAR3awACF0eY="
+      },
+      "linkedAt": null,
+      "recordedAt": "2026-12-26",
+      "snapshot": null,
+      "title": "Release Link Necromancer 1.0.9 · lucifer-135/link-necromancer-cli · GitHub"
     },
     "https://github.com/lucifer-135/link-necromancer-cli/security": {
       "finalUrl": "https://github.com/lucifer-135/link-necromancer-cli/security",
