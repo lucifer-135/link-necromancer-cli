@@ -8,8 +8,8 @@
 
 import type { Occurrence } from "../types.js";
 
-/** Extensions of documents: Markdown, MDX, reStructuredText, plain text. */
-const DOCUMENT_EXTENSIONS: ReadonlySet<string> = new Set([".md", ".markdown", ".mdx", ".rst", ".txt", ".text"]);
+/** Extensions of documents: Markdown, MDX, reStructuredText, AsciiDoc, plain text. */
+const DOCUMENT_EXTENSIONS: ReadonlySet<string> = new Set([".md", ".markdown", ".mdx", ".rst", ".adoc", ".txt", ".text"]);
 
 /** Plain-text documents usually written without an extension, lower case. */
 const DOCUMENT_NAMES: ReadonlySet<string> = new Set([
