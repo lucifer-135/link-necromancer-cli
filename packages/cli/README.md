@@ -148,11 +148,11 @@ Example:
 
 ### Checking other file types
 
-The default `include` list has Markdown, HTML, `package.json` and workflow files. It does not have `.txt`, `.rst` or `.adoc` files, even though `necro` can read them.
+The default `include` list has Markdown, HTML, `package.json` and workflow files. It does not have `.txt`, `.rst`, `.adoc` or `.asciidoc` files, even though `necro` can read them.
 
 `include` replaces the default list instead of adding to it. A list that adds a type must repeat the default patterns, or those files stop being checked. For example, `"include": ["**/*.rst"]` checks the `.rst` files and no Markdown file.
 
-This config adds the three types to the default list:
+This config adds these types to the default list:
 
 ```json
 {
@@ -160,14 +160,14 @@ This config adds the three types to the default list:
     "**/*.{md,markdown,mdx,html,htm}",
     "**/package.json",
     ".github/workflows/*.{yml,yaml}",
-    "**/*.{txt,rst,adoc}"
+    "**/*.{txt,rst,adoc,asciidoc}"
   ]
 }
 ```
 
 In AsciiDoc files, `necro` reads links such as `link:https://example.org/[text]` as well as plain addresses. In `.txt` and `.rst` files, and in any other type that `include` names, it finds plain addresses only.
 
-A `.txt`, `.rst` or `.adoc` file named on the command line, such as `necro scan notes.rst`, is read without a change to `include`. A file of another type, such as `notes.rs`, is skipped with the message `its type is not scanned` unless `include` matches it.
+A `.txt`, `.rst`, `.adoc` or `.asciidoc` file named on the command line, such as `necro scan notes.rst`, is read without a change to `include`. A file of another type, such as `notes.rs`, is skipped with the message `its type is not scanned` unless `include` matches it.
 
 ## The baseline workflow
 
