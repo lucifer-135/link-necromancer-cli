@@ -44948,8 +44948,15 @@ function insideConnectionHint(text5, start2) {
 function extractBareUrls(text5, exclude = [], from = 0, to = text5.length) {
   return extractMatchingUrls(BARE_URL_RE, text5, exclude, from, to);
 }
+function separateTableCells(text5) {
+  let inTable = false;
+  return text5.split("\n").map((line) => {
+    if (/^\|={3,}\s*$/.test(line)) inTable = !inTable;
+    return inTable ? line.replaceAll("|", " ") : line;
+  }).join("\n");
+}
 function extractAsciiDoc(text5) {
-  return extractMatchingUrls(ASCIIDOC_URL_RE, text5, [], 0, text5.length);
+  return extractMatchingUrls(ASCIIDOC_URL_RE, separateTableCells(text5), [], 0, text5.length);
 }
 function extractMatchingUrls(pattern, text5, exclude, from, to) {
   const hits = [];
@@ -74604,6 +74611,17 @@ function linkDestination(body, node2, span) {
     kind: "inline-link"
   };
 }
+var OPEN_TAG_RE = /^<[A-Za-z][A-Za-z0-9-]*(?:\s+[A-Za-z_:][\w.:-]*(?:\s*=\s*(?:[^\s"'=<>`]+|'[^']*'|"[^"]*"))?)*\s*\/?>/;
+function openTagAround(body, index2) {
+  const from = Math.max(0, index2 - MAX_TAG_LOOKBACK);
+  const open = body.slice(from, index2).lastIndexOf("<");
+  if (open === -1) return void 0;
+  const start2 = from + open;
+  if (body.charAt(start2 - 1) === "\\") return void 0;
+  const tag = OPEN_TAG_RE.exec(body.slice(start2, index2 + MAX_TAG_LOOKBACK));
+  const end = start2 + (tag?.[0].length ?? 0);
+  return end > index2 ? { start: start2, end } : void 0;
+}
 function literalFallback(body, url, span) {
   const idx = body.slice(span.start, span.end).indexOf(url);
   return idx === -1 ? void 0 : { start: span.start + idx, end: span.start + idx + url.length };
@@ -74628,8 +74646,22 @@ function extractMarkdown(body, offset2 = 0, mdx = false) {
       ...insideLink ? { insideLink } : {}
     });
   };
+  const pushHtml = (range) => {
+    const htmlHits = extractHtml(body.slice(range.start, range.end), range.start, true);
+    for (const h of htmlHits) excluded.push({ start: h.urlStart, end: h.urlEnd });
+    hits.push(...htmlHits);
+  };
+  let lastTagStart = -1;
   const visit3 = (node2, insideLink) => {
     const span = spanOf(node2);
+    if (span && node2.type === "link" && !/[<[]/.test(body.charAt(span.start))) {
+      const tag = openTagAround(body, span.start);
+      if (tag) {
+        if (tag.start !== lastTagStart) pushHtml(tag);
+        lastTagStart = tag.start;
+        return;
+      }
+    }
     if (span && EXCLUDED_TYPES.has(node2.type)) excluded.push(span);
     if (span && node2.type === "link") {
       const { dest, kind } = linkDestination(body, node2, span);
@@ -74656,9 +74688,7 @@ function extractMarkdown(body, offset2 = 0, mdx = false) {
       const dest = close !== -1 && body.charAt(close + 1) === ":" ? parseDestination(body, close + 2, span.end) : void 0;
       push3(node2, span, dest, "inline-link", node2.label ?? node2.identifier ?? "");
     } else if (span && node2.type === "html" && typeof node2.value === "string") {
-      const htmlHits = extractHtml(body.slice(span.start, span.end), span.start, true);
-      for (const h of htmlHits) excluded.push({ start: h.urlStart, end: h.urlEnd });
-      hits.push(...htmlHits);
+      pushHtml(span);
     } else if (span && node2.type === "code" && typeof node2.value === "string") {
       hits.push(...codeBlockHits(body, span, node2.value, node2.lang));
     } else if (span && node2.type === "inlineCode") {

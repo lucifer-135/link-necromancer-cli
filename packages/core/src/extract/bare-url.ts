@@ -56,8 +56,8 @@ export function isConnectionHintRel(rel: string): boolean {
     .some((token) => token === "preconnect" || token === "dns-prefetch");
 }
 
-/** How far back from a URL the opening `<link` of its tag may be. */
-const MAX_TAG_LOOKBACK = 2000;
+/** How far back from a URL the `<` of its tag may be. */
+export const MAX_TAG_LOOKBACK = 2000;
 
 const REL_ATTR_RE = /\brel\s*=\s*(?:\{\s*)?(?:(["'`])([^"'`]*)\1|([^\s>"'`{}]+))/;
 
@@ -91,8 +91,24 @@ export function extractBareUrls(
   return extractMatchingUrls(BARE_URL_RE, text, exclude, from, to);
 }
 
+/**
+ * Replace each `|` between the `|===` lines of a table with a space, so that an
+ * address ends at the next cell. Outside a table, `|` stays: it marks a `sed`
+ * expression, which is left out (see template.ts). The length does not change.
+ */
+function separateTableCells(text: string): string {
+  let inTable = false;
+  return text
+    .split("\n")
+    .map((line) => {
+      if (/^\|={3,}\s*$/.test(line)) inTable = !inTable;
+      return inTable ? line.replaceAll("|", " ") : line;
+    })
+    .join("\n");
+}
+
 export function extractAsciiDoc(text: string): RawHit[] {
-  return extractMatchingUrls(ASCIIDOC_URL_RE, text, [], 0, text.length);
+  return extractMatchingUrls(ASCIIDOC_URL_RE, separateTableCells(text), [], 0, text.length);
 }
 
 function extractMatchingUrls(

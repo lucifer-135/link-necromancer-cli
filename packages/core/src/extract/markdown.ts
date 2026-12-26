@@ -18,7 +18,7 @@ import { unified } from "unified";
 import remarkParse from "remark-parse";
 import remarkGfm from "remark-gfm";
 import remarkMdx from "remark-mdx";
-import { cutAtReferenceBracket, extractBareUrls, trimBareUrl } from "./bare-url.js";
+import { cutAtReferenceBracket, extractBareUrls, MAX_TAG_LOOKBACK, trimBareUrl } from "./bare-url.js";
 import { extractHtml } from "./html.js";
 import { codeBlockHits, inlineCodeHits } from "./code-runs.js";
 import type { CharRange, RawHit } from "./source.js";
@@ -154,6 +154,27 @@ function linkDestination(
   };
 }
 
+/** An HTML open tag as CommonMark defines it. */
+const OPEN_TAG_RE =
+  /^<[A-Za-z][A-Za-z0-9-]*(?:\s+[A-Za-z_:][\w.:-]*(?:\s*=\s*(?:[^\s"'=<>`]+|'[^']*'|"[^"]*"))?)*\s*\/?>/;
+
+/**
+ * The HTML open tag around `index`, if there is one. The parser does not see a
+ * tag whose attribute value has a `/` and no quotes, as in
+ * `<a href=https://example.org/a>text</a>`. It reads the address as an autolink that
+ * goes on after the `>`.
+ */
+function openTagAround(body: string, index: number): CharRange | undefined {
+  const from = Math.max(0, index - MAX_TAG_LOOKBACK);
+  const open = body.slice(from, index).lastIndexOf("<");
+  if (open === -1) return undefined;
+  const start = from + open;
+  if (body.charAt(start - 1) === "\\") return undefined;
+  const tag = OPEN_TAG_RE.exec(body.slice(start, index + MAX_TAG_LOOKBACK));
+  const end = start + (tag?.[0].length ?? 0);
+  return end > index ? { start, end } : undefined;
+}
+
 /** Last resort: locate the parsed URL text literally inside the node. */
 function literalFallback(body: string, url: string, span: CharRange): CharRange | undefined {
   const idx = body.slice(span.start, span.end).indexOf(url);
@@ -194,8 +215,24 @@ export function extractMarkdown(body: string, offset = 0, mdx = false): RawHit[]
     });
   };
 
+  const pushHtml = (range: CharRange): void => {
+    const htmlHits = extractHtml(body.slice(range.start, range.end), range.start, true);
+    for (const h of htmlHits) excluded.push({ start: h.urlStart, end: h.urlEnd });
+    hits.push(...htmlHits);
+  };
+
+  let lastTagStart = -1;
   const visit = (node: MdNode, insideLink: boolean): void => {
     const span = spanOf(node);
+    if (span && node.type === "link" && !/[<[]/.test(body.charAt(span.start))) {
+      const tag = openTagAround(body, span.start);
+      if (tag) {
+        // A tag can hold more than one address; read it once.
+        if (tag.start !== lastTagStart) pushHtml(tag);
+        lastTagStart = tag.start;
+        return;
+      }
+    }
     if (span && EXCLUDED_TYPES.has(node.type)) excluded.push(span);
 
     if (span && node.type === "link") {
@@ -231,9 +268,7 @@ export function extractMarkdown(body: string, offset = 0, mdx = false): RawHit[]
           : undefined;
       push(node, span, dest, "inline-link", node.label ?? node.identifier ?? "");
     } else if (span && node.type === "html" && typeof node.value === "string") {
-      const htmlHits = extractHtml(body.slice(span.start, span.end), span.start, true);
-      for (const h of htmlHits) excluded.push({ start: h.urlStart, end: h.urlEnd });
-      hits.push(...htmlHits);
+      pushHtml(span);
     } else if (span && node.type === "code" && typeof node.value === "string") {
       hits.push(...codeBlockHits(body, span, node.value, node.lang));
     } else if (span && node.type === "inlineCode") {

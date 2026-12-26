@@ -248,6 +248,45 @@ describe("markdown extraction", () => {
     expect(bytesAt(buf, occs[0].nodeRange)).toBe('<a href="https://html.example.org/a">Home</a>');
   });
 
+  it.each([
+    ["See <a href=https://html.example.org/a>the page</a> now.", "https://html.example.org/a", "html-href"],
+    ["<a href=https://html.example.org/a>the page</a>", "https://html.example.org/a", "html-href"],
+    ["See <a\nhref= https://html.example.org/a>the page</a> now.", "https://html.example.org/a", "html-href"],
+    ['See <a title="x > y" href=https://html.example.org/a>the page</a> now.', "https://html.example.org/a", "html-href"],
+    ["See <img src=https://html.example.org/a.png> now.", "https://html.example.org/a.png", "html-src"],
+    ["See <img src=https://html.example.org/a.png alt=Logo> now.", "https://html.example.org/a.png", "html-src"],
+  ])("reads the attribute without quotes in %j", async (text, url, kind) => {
+    const { occs } = await md(text);
+    expect(occs.map((o) => [o.rawUrl, o.kind])).toEqual([[url, kind]]);
+  });
+
+  it("reads each address once in a tag with two attributes without quotes", async () => {
+    const { occs } = await md(
+      "<a href=https://html.example.org/a title=https://html.example.org/b>https://html.example.org/c</a>",
+    );
+    expect(occs.map((o) => [o.rawUrl, o.kind])).toEqual([
+      ["https://html.example.org/a", "html-href"],
+      ["https://html.example.org/b", "bare-url"],
+      ["https://html.example.org/c", "bare-url"],
+    ]);
+  });
+
+  it("does not report a connection hint without quotes", async () => {
+    const { occs } = await md("See <link rel=preconnect href=https://html.example.org> now.");
+    expect(occs).toEqual([]);
+  });
+
+  // GitHub shows these as text with a link that includes the `>`, because they are not HTML tags.
+  it.each([
+    ["See https://html.example.org/a>b now.", "https://html.example.org/a>b"],
+    ["See \\<a href=https://html.example.org/a>the page now.", "https://html.example.org/a>the"],
+    ["See <a, href=https://html.example.org/a>the page now.", "https://html.example.org/a>the"],
+    ["See <a href=https://html.example.org/a?x=1>the page</a> now.", "https://html.example.org/a?x=1>the"],
+  ])("reads the address outside a tag in %j as a plain address", async (text, url) => {
+    const { occs } = await md(text);
+    expect(occs.map((o) => [o.rawUrl, o.kind])).toEqual([[url, "autolink"]]);
+  });
+
   it("falls back to bare-url for URLs Markdown does not link", async () => {
     const text = "<!-- moved to https://comment.example.org/x -->\n";
     const { occs } = await md(text);
@@ -548,6 +587,34 @@ describe("AsciiDoc extraction", () => {
   ])("stops before the label in %s", async (link, url) => {
     const { occs } = await md(`See → ${link} for details.`, "guide.adoc");
     expect(occs.map((o) => [o.rawUrl, o.kind])).toEqual([[url, "bare-url"]]);
+  });
+
+  it("ends an address at the next table cell", async () => {
+    const text = [
+      "|===",
+      "|Site |Notes",
+      "|https://example.com/a|Home page",
+      "|https://example.com/b|https://example.com/c",
+      "a|https://example.com/d[Docs]|x",
+      "|===",
+    ];
+    for (const newline of ["\n", "\r\n"]) {
+      const { occs } = await md(text.join(newline), "guide.adoc");
+      expect(occs.map((o) => o.rawUrl)).toEqual([
+        "https://example.com/a",
+        "https://example.com/b",
+        "https://example.com/c",
+        "https://example.com/d",
+      ]);
+    }
+  });
+
+  it.each([
+    "s|https://example.com/a|https://example.com/b|",
+    "|===\n|a |b\n|===\n\ncat list.txt \\\n| sed 's|https://example.com/a|https://example.com/b|'",
+  ])("still leaves out the sed command in %j", async (text) => {
+    const { occs } = await md(text, "guide.adoc");
+    expect(occs).toEqual([]);
   });
 
   it("keeps brackets in plain text URLs", async () => {
