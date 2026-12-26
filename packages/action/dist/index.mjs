@@ -44143,7 +44143,8 @@ var SHELLS = /* @__PURE__ */ new Set([
   "python3",
   "node",
   "perl",
-  "ruby"
+  "ruby",
+  "php"
 ]);
 var EVALUATORS = /* @__PURE__ */ new Set(["iex", "invoke-expression"]);
 var JS_PACKAGE_MANAGERS = /* @__PURE__ */ new Set(["npm", "pnpm", "yarn", "bun"]);
@@ -44639,9 +44640,10 @@ function codeOptionLetters(name2) {
   if (SH_FAMILY.has(name2)) return "c";
   if (name2 === "python" || name2 === "python3") return "cm";
   if (name2 === "node") return "ep";
+  if (name2 === "php") return "r";
   return "eE";
 }
-var LONG_CODE_OPTIONS = /* @__PURE__ */ new Set(["--command", "--eval", "--print"]);
+var LONG_CODE_OPTIONS = /* @__PURE__ */ new Set(["--command", "--eval", "--print", "--run"]);
 function runsStdin(name2, args) {
   if (EVALUATORS.has(name2)) return args.length === 0;
   if (!SHELLS.has(name2)) return false;
