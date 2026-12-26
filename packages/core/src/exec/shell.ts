@@ -718,7 +718,9 @@ function matchStage(name: string, args: Item[], out: Found[]): void {
   if (name === "git") matchGit(args, out);
   else if (JS_PACKAGE_MANAGERS.has(name)) matchJsInstall(args, out);
   else if (PIP.has(name)) matchPipInstall(args, out);
-  else if (name === "uv") {
+  else if (name === "python" || name === "python3" || name === "py") {
+    if (wordAt(args, 0) === "-m" && wordAt(args, 1) === "pip") matchPipInstall(args.slice(2), out);
+  } else if (name === "uv") {
     if (wordAt(args, firstOperand(args, 0)) === "pip") matchPipInstall(args.slice(firstOperand(args, 0) + 1), out);
   } else if (name === "cargo") matchCargo(args, out);
   else if (name === "go") matchGo(args, out);
