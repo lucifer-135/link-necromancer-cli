@@ -141,6 +141,18 @@ describe("prepare", () => {
     expect((err as Error).message).toContain("nope.md");
   });
 
+  it.each(["https://nodejs.org/en", "HTTPS://nodejs.org/en", "http://example.org/a"])(
+    "points an address given as a path to necro check: %s",
+    async (url) => {
+      const ctx = await createContext(harness(root, noNetworkPorts()).deps);
+      const err = await prepare({ paths: [url], seance: false, baseline: true }, ctx).catch((e: unknown) => e);
+      expect(err).toBeInstanceOf(RepoError);
+      expect((err as Error).message).toBe(
+        `${JSON.stringify(url)} is an address, not a file. To check one address, run: necro check ${url}`,
+      );
+    },
+  );
+
   it("refuses a path outside the root", async () => {
     const ctx = await createContext(harness(root, noNetworkPorts()).deps);
     const err = await prepare({ paths: ["../x.md"], seance: false, baseline: true }, ctx).catch((e: unknown) => e);
