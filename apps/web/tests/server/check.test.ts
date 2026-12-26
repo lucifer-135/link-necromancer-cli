@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import v8 from "node:v8";
+import vm from "node:vm";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { checkUrls as coreCheckUrls, type SchedulerLike } from "@link-necromancer/core";
 import type {
@@ -493,5 +495,25 @@ describe("POST /api/check: with real core checks", () => {
     await later(50);
     expect(seen.length).toBe(count);
     await reader?.cancel().catch(() => undefined);
+  });
+
+  it("still aborts core's signal when the garbage collector ran after the handler returned", async () => {
+    v8.setFlagsFromString("--expose-gc");
+    const collectGarbage = vm.runInNewContext("gc") as () => void;
+    const { http, seen } = routedHttp(() => "hang");
+    const controller = new AbortController();
+    const res = await createCheckHandler(deps({ checkUrls: coreCheckUrls, makePorts: () => fakePorts(http) }))(
+      checkRequest({ scanToken: token(), targets: [target("https://slow.example/a")] }, { signal: controller.signal }),
+    );
+    for (let i = 0; i < 50 && seen.length === 0; i++) await later(5);
+    expect(seen.length).toBeGreaterThan(0);
+    // An object behind a WeakRef is freed only after the turn that used it, so one collection is not enough.
+    for (let i = 0; i < 5; i++) {
+      collectGarbage();
+      await later(5);
+    }
+    controller.abort();
+    expect(seen.every((s) => s.options.signal?.aborted === true)).toBe(true);
+    await res.body?.cancel();
   });
 });
