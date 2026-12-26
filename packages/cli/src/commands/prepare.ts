@@ -78,6 +78,8 @@ export interface Prepared {
 
 export interface PrepareOptions {
   paths: string[];
+  /** Show a progress line on stderr while the links are checked, when stderr is a terminal. */
+  progress?: boolean;
   changedSince?: string;
   seance: boolean;
   failOn?: FailOn;
@@ -312,6 +314,49 @@ async function loadBaseline(root: string): Promise<Set<string> | undefined> {
   }
 }
 
+/** Clears the current terminal line and returns the cursor to its start. */
+const CLEAR_LINE = "\r\x1b[2K";
+/** Fewest milliseconds between two updates of the progress line. */
+export const PROGRESS_INTERVAL_MS = 250;
+
+export interface ProgressLine {
+  /** Counts one decided link and redraws the line, at most every PROGRESS_INTERVAL_MS. */
+  tick(): void;
+  /** Prints a warning on a line of its own; the progress line is drawn again on the next tick. */
+  warn(msg: string): void;
+  /** Removes the progress line. */
+  done(): void;
+}
+
+/**
+ * One line on stderr, `Checked 120 links`, updated in place while a scan
+ * runs. Core gives no total, so there is no percentage.
+ */
+export function progressLine(stderr: NodeJS.WritableStream, clock: () => number = Date.now): ProgressLine {
+  let count = 0;
+  let shown = false;
+  let last = Number.NEGATIVE_INFINITY;
+  const clear = (): void => {
+    if (shown) stderr.write(CLEAR_LINE);
+    shown = false;
+  };
+  return {
+    tick() {
+      count++;
+      const t = clock();
+      if (t - last < PROGRESS_INTERVAL_MS) return;
+      last = t;
+      stderr.write(`${CLEAR_LINE}Checked ${count.toLocaleString("en-US")} ${count === 1 ? "link" : "links"}`);
+      shown = true;
+    },
+    warn(msg) {
+      clear();
+      writeDiagnostic(stderr, msg);
+    },
+    done: clear,
+  };
+}
+
 export async function prepare(opts: PrepareOptions, ctx: CommandContext): Promise<Prepared> {
   const config = withFlags(ctx.config, {
     seance: opts.seance,
@@ -327,9 +372,18 @@ export async function prepare(opts: PrepareOptions, ctx: CommandContext): Promis
     lineFilter = await changedLines(ctx.git, sha, "worktree");
   }
   const baseline = opts.baseline ? await loadBaseline(ctx.root) : undefined;
-  const runtime = await runtimeFor(ctx);
+  // The progress line goes to a terminal only; CI logs and redirected stderr stay as they were.
+  const progress = opts.progress === true && ctx.deps.stderr.isTTY === true ? progressLine(ctx.deps.stderr) : undefined;
+  const scanCtx: CommandContext = progress === undefined ? ctx : { ...ctx, warn: progress.warn };
+  const runtime = await runtimeFor(scanCtx);
+  if (progress !== undefined) runtime.onFinding = () => progress.tick();
 
-  const result = await scan(files, config, ctx.ports, runtime, lineFilter);
+  let result: ScanResult;
+  try {
+    result = await scan(files, config, ctx.ports, runtime, lineFilter);
+  } finally {
+    progress?.done();
+  }
   const { visible, hiddenOccurrences } =
     baseline === undefined ? { visible: result.findings, hiddenOccurrences: 0 } : applyBaseline(result.findings, baseline);
   return { config, files, result, visible, hiddenOccurrences };

@@ -25,7 +25,7 @@ export interface CliDeps {
   cwd: string;
   env: Readonly<Record<string, string | undefined>>;
   stdout: NodeJS.WritableStream & { isTTY?: boolean };
-  stderr: NodeJS.WritableStream;
+  stderr: NodeJS.WritableStream & { isTTY?: boolean };
   /** Default: core/node createNodePorts({ githubToken: env.GITHUB_TOKEN, git, scheduler }). */
   ports?: Ports;
   /** Default: core DiskCache in the user cache folder (see cache-dir.ts); never inside the scanned repository. */
