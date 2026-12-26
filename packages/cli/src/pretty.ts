@@ -341,7 +341,9 @@ export function describeNow(f: PrettyFinding): string {
           ? "Not checked: the address is private or reserved."
           : e.httpStatus === 200
             ? "Not judged: the site answered with a bot challenge page."
-            : "Not checked: not an http(s) link, a reserved name, or ignored by the config.",
+            : e.httpStatus !== undefined
+              ? `The site answered HTTP ${e.httpStatus}, which does not show whether the page exists.`
+              : "Not checked: not an http(s) link, a reserved name, or ignored by the config.",
       );
       break;
   }
