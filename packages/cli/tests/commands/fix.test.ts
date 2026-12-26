@@ -1,9 +1,9 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { chmod, link, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as core from "@link-necromancer/core";
 import { BASELINE_PATH, fingerprint, serializeBaseline } from "@link-necromancer/core/node";
-import { fixCommand } from "../../src/commands/fix.js";
+import { containedIo, fixCommand } from "../../src/commands/fix.js";
 import { createContext } from "../../src/commands/prepare.js";
 import { run } from "../../src/main.js";
 import {
@@ -134,5 +134,44 @@ describe("fix", () => {
     expect(code).toBe(2);
     expect(h.stderr.text()).toContain("no longer matches");
     expect(await readFile(join(root, "docs/a.md"), "utf8")).toBe(changed);
+  });
+
+  it("containedIo writes atomically by renaming over the target without leaving temp files", async () => {
+    const file = join(root, "a.md");
+    const linked = join(root, "a-link.md");
+    await writeFile(file, "original text\n", "utf8");
+    await link(file, linked);
+
+    await containedIo(root).writeFile("a.md", Buffer.from("updated text\n", "utf8"));
+
+    expect(await readFile(file, "utf8")).toBe("updated text\n");
+    expect(await readFile(linked, "utf8")).toBe("original text\n");
+    const entries = (await readdir(root)).filter((e) => e !== "docs").sort();
+    expect(entries).toEqual(["a-link.md", "a.md"]);
+  });
+
+  it.skipIf(process.platform === "win32")("containedIo preserves executable file permissions", async () => {
+    const script = join(root, "run.sh");
+    await writeFile(script, "#!/bin/sh\necho old\n", "utf8");
+    await chmod(script, 0o755);
+
+    await containedIo(root).writeFile("run.sh", Buffer.from("#!/bin/sh\necho new\n", "utf8"));
+
+    expect((await stat(script)).mode & 0o777).toBe(0o755);
+  });
+
+  it.skipIf(process.platform === "win32")("containedIo refuses to overwrite a read-only file", async () => {
+    const readonly = join(root, "readonly.md");
+    await writeFile(readonly, "keep this\n", "utf8");
+    await chmod(readonly, 0o444);
+
+    try {
+      await expect(
+        containedIo(root).writeFile("readonly.md", Buffer.from("overwrite\n", "utf8")),
+      ).rejects.toMatchObject({ code: "EACCES" });
+      expect(await readFile(readonly, "utf8")).toBe("keep this\n");
+    } finally {
+      await chmod(readonly, 0o644);
+    }
   });
 });
