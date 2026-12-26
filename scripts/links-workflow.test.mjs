@@ -133,3 +133,35 @@ describe(".github/workflows/links.yml", () => {
     }
   });
 });
+
+describe(".github/workflows/ci.yml", () => {
+  const ci = fs.readFileSync(CI, "utf8");
+  const ciLines = ci.split(/\r?\n/);
+
+  /** The lines under a top-level `key:`, up to the next top-level key. */
+  function topBlock(key) {
+    const start = ciLines.findIndex((l) => l === `${key}:`);
+    if (start === -1) return [];
+    let end = start + 1;
+    while (end < ciLines.length && (ciLines[end].trim() === "" || ciLines[end].startsWith(" ") || ciLines[end].startsWith("#"))) end++;
+    return ciLines.slice(start + 1, end);
+  }
+
+  it("runs on a push to main only, and on pull requests", () => {
+    const on = topBlock("on").filter((l) => !l.trim().startsWith("#")).join("\n");
+    expect(on).toMatch(/^ {2}push:\n {4}branches: \[main\]$/m);
+    expect(on).toMatch(/^ {2}pull_request:$/m);
+    expect(on).not.toMatch(/tags/);
+  });
+
+  it("cancels an older run only for a pull request", () => {
+    const concurrency = topBlock("concurrency").join("\n");
+    expect(concurrency).toContain("group: ${{ github.workflow }}-");
+    expect(concurrency).toContain("cancel-in-progress: ${{ github.event_name == 'pull_request' }}");
+  });
+
+  it("keeps the job names that the branch rules require", () => {
+    expect(ci).toContain("name: Typecheck, Lint, Test");
+    expect(ci).toContain("name: Action bundle is up to date and self-contained");
+  });
+});
