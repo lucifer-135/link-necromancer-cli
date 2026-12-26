@@ -238,7 +238,7 @@ export function extractMarkdown(body: string, offset = 0, mdx = false): RawHit[]
     if (span && node.type === "link") {
       const { dest, kind } = linkDestination(body, node, span);
       if (dest === span) {
-        // GFM autolink literal: like a bare URL, it ends before `][` (R2.11).
+        // GFM autolink literal: like a bare URL, it ends before `][`.
         const raw = body.slice(span.start, span.end);
         const cut = raw.includes("][") ? trimBareUrl(cutAtReferenceBracket(raw)) : raw;
         const url = node.url ?? "";

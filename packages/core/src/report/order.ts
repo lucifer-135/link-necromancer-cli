@@ -1,5 +1,5 @@
 /**
- * Report order (unbreakable-links R9.1): findings whose links run code come
+ * Report order: findings whose links run code come
  * first, then verdict precedence, then canonical URL and fragment.
  *
  * Browser-safe: no Node built-ins.

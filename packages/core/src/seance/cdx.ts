@@ -15,7 +15,7 @@
 
 import type { CdxCapture, CdxQueryOptions, WaybackClient } from "../ports/wayback.js";
 
-/** Captures farther than this from linkedAt are not used (R8.2). */
+/** Captures farther than this from linkedAt are not used. */
 export const SEANCE_WINDOW_DAYS = 365;
 /** Captures requested from CDX; more than are tried, since some get filtered out. */
 export const SEANCE_CDX_LIMIT = 10;
@@ -46,7 +46,7 @@ export function parseCdxTimestamp(ts: string): Date | undefined {
   return valid ? date : undefined;
 }
 
-/** `https://web.archive.org/web/<timestamp>id_/<url>` (R8.3). */
+/** `https://web.archive.org/web/<timestamp>id_/<url>`. */
 export function rawCaptureUrl(timestamp: string, url: string): string {
   return `${CAPTURE_BASE}${timestamp}id_/${url}`;
 }
@@ -101,7 +101,7 @@ export function closeness(linkedAt: Date | undefined, snapshotTimestamp: string)
   return 1 - Math.min(days, SEANCE_WINDOW_DAYS) / SEANCE_WINDOW_DAYS;
 }
 
-/** Séance confidence `0.5 + 0.5 * drift * closeness` (R8.7); drift clamped to [0, 1]. */
+/** Séance confidence `0.5 + 0.5 * drift * closeness`; drift clamped to [0, 1]. */
 export function seanceConfidence(drift: number, linkedAt: Date | undefined, snapshotTimestamp: string): number {
   const d = Number.isNaN(drift) ? 0 : Math.min(1, Math.max(0, drift));
   return 0.5 + 0.5 * d * closeness(linkedAt, snapshotTimestamp);

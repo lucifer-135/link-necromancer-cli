@@ -1,5 +1,5 @@
 /**
- * Fragment anchor check (design Step 7, R6.3).
+ * Fragment anchor check.
  *
  * Runs per occurrence against the page body that was already fetched for the
  * canonical URL. Each distinct fragment value gets its own result, so the

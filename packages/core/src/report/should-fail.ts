@@ -1,5 +1,5 @@
 /**
- * CI failure signal (R13.7).
+ * CI failure signal.
  *
  * `shouldFail` is true when any finding has confidence >= failOnMinConfidence
  * (default 0.8) and a verdict at or above the failOn severity (default

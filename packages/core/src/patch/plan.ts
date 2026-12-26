@@ -9,7 +9,7 @@
  * have moved it; then their edits are applied from the end of the file to the
  * start, so applying an edit never moves a position that is still to be used.
  *
- * Guards (R11.3–R11.6): only `autoApply` candidates at or above
+ * Guards: only `autoApply` candidates at or above
  * `fix.minConfidence` (default 0.9) are used, a candidate on the registrable
  * domain of any `vampire` finding is never written, and `bare-url`
  * occurrences are never touched. Neither is any occurrence whose link runs
@@ -111,7 +111,7 @@ function onVampireDomain(url: string, vampires: Set<string>): boolean {
 
 /** The highest-confidence candidate that passes every guard. */
 function selectFix(finding: Finding, minConfidence: number, vampires: Set<string>): FixCandidate | undefined {
-  // A link that people run is never rewritten automatically (R9.3), and an
+  // A link that people run is never rewritten automatically, and an
   // unverified owner warning is never acted on alone.
   if (runsCode(finding) || finding.reasonCode === "namespace-available") return undefined;
   let best: FixCandidate | undefined;

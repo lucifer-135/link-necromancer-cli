@@ -298,7 +298,7 @@ const SIGNED_IN_ONLY_PATH = /^\/[^/]+\/[^/]+\/(?:stargazers|watchers)\/?$/;
 
 /**
  * True for GitHub pages that answer 404 to anybody who is not signed in:
- * `/OWNER/REPO/stargazers` and `/OWNER/REPO/watchers` (R5.26). Their 404
+ * `/OWNER/REPO/stargazers` and `/OWNER/REPO/watchers`. Their 404
  * says nothing about the link, like a sign-in page.
  */
 export function isSignedInOnlyGithubPage(url: URL): boolean {

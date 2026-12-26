@@ -1,5 +1,5 @@
 /**
- * Parked-domain check (design Step 7, R7.7).
+ * Parked-domain check.
  *
  * Two independent signals; either one gives `vampire/parked` (confidence 0.9):
  *

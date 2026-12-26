@@ -1,5 +1,5 @@
 /**
- * `uses:` lines in GitHub Actions workflow files (unbreakable-links R7.4).
+ * `uses:` lines in GitHub Actions workflow files.
  * Line by line and lexical; no YAML parser. Each line is scanned with plain
  * index loops so the cost is linear in the input length.
  */

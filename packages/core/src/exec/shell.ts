@@ -1,6 +1,6 @@
 /**
- * Lexical detector for shell commands that run or install code from a URL
- * (unbreakable-links R7). It never executes, evaluates or expands anything.
+ * Lexical detector for shell commands that run or install code from a URL.
+ * It never executes, evaluates or expands anything.
  *
  * The input is untrusted and can be large, so the work is done by a small
  * hand-written tokenizer: one pass to join line continuations, one pass to

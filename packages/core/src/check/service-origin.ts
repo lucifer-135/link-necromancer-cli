@@ -1,5 +1,5 @@
 /**
- * Service origins (core-engine R5.25). A bare origin such as
+ * Service origins. A bare origin such as
  * `https://token.actions.githubusercontent.com/` written in code or
  * configuration names a server that a program talks to, not a page a reader
  * opens; many such servers answer 404 at `/`. Its 404 is therefore not
