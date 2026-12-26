@@ -59,6 +59,13 @@ export async function withFixes(findings: readonly Finding[], ctx: CommandContex
   );
 }
 
+function missingReplacements(findings: readonly Finding[]): string | undefined {
+  const count = findings.filter((f) => ACTIONABLE.has(f.verdict) && f.fixes.length === 0).length;
+  if (count === 0) return undefined;
+  if (count === 1) return "1 link problem has no known replacement; run necro scan to see it.";
+  return `${count} link problems have no known replacement; run necro scan to see them.`;
+}
+
 export async function fixCommand(cmd: FixCommand, ctx: CommandContext): Promise<ExitCode> {
   if (cmd.minConfidence !== undefined && cmd.minConfidence < SAFE_MIN_CONFIDENCE) {
     ctx.warn(
@@ -73,6 +80,7 @@ export async function fixCommand(cmd: FixCommand, ctx: CommandContext): Promise<
   if (note !== undefined) ctx.warn(note);
 
   const findings = await withFixes(p.visible, ctx, config);
+  const missing = missingReplacements(findings);
   const io = containedIo(ctx.root);
 
   if (cmd.dryRun) {
@@ -85,7 +93,7 @@ export async function fixCommand(cmd: FixCommand, ctx: CommandContext): Promise<
     }
     const patch = contents.size === 0 ? "" : formatReport(findings, "patch", config, contents);
     if (patch !== "") await writeReport(patch, { stdout: ctx.deps.stdout });
-    else ctx.warn("necro: nothing to fix: the patch is empty.");
+    else ctx.warn(missing ? `necro: the patch is empty: ${missing}` : "necro: nothing to fix: the patch is empty.");
     return 0;
   }
 
@@ -93,7 +101,7 @@ export async function fixCommand(cmd: FixCommand, ctx: CommandContext): Promise<
   const n = summary.patchedFiles.length;
   const s = summary.skippedFixes;
   if (n === 0 && s === 0) {
-    await writeReport("Nothing to fix.\n", { stdout: ctx.deps.stdout });
+    await writeReport(missing ? `No fix found. ${missing}\n` : "Nothing to fix.\n", { stdout: ctx.deps.stdout });
     return 0;
   }
   const lines = [`Patched ${n} ${n === 1 ? "file" : "files"}${n > 0 ? ":" : "."}`];
