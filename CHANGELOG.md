@@ -4,6 +4,29 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 ## [Unreleased]
 
+## [1.0.9] - 2026-12-26
+
+### Added
+
+- A download that is run with `eval "$(curl …)"`, `source <(curl …)` or `. <(curl …)` is found as a command that runs code. (#155)
+- The address after `-f` or `--filename` of `kubectl apply` and `kubectl create` is checked, and is found as code that is installed. (#156)
+- In `package.json`, a dependency that is installed from an http, https or `git+http(s)` address is checked, and is found as code that is installed. (#158)
+- In `package.json`, the short forms of `repository`, `owner/repo` and `github:owner/repo`, are checked as GitHub addresses. (#172)
+- Each rule in the SARIF report has a `helpUri` that points to its verdict in `docs/verdicts.md`. (#171)
+- The web app has a `robots.txt` that asks crawlers to stay away from scan pages. (#165)
+
+### Changed
+
+- When a file that you name on the command line matches a pattern in `exclude`, `necro` says on stderr that it skipped the file. (#170)
+- The guide of the command line tool explains how to check `.txt`, `.rst` and AsciiDoc files. (#166)
+- The guide of the MCP server lists the error codes and the limits. (#168)
+- `docs/verdicts.md` lists each case in which a link is `skipped`, and what you can do. (#163)
+
+### Fixed
+
+- In the web app, the link preview of a scan page names the repository. Before, it said "Link Necromancer" for every repository. (#169)
+- The web app writes "1 decided link is kept below" when a scan stops after one result. (#167)
+
 ## [1.0.8] - 2026-12-26
 
 ### Added
