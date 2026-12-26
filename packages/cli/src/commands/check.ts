@@ -3,7 +3,15 @@
  * when the verdict is a decided problem.
  */
 
-import { checkUrls, createResurrectCache, resurrect, shouldFail, type CheckTarget, type FixCandidate } from "@link-necromancer/core";
+import {
+  checkUrls,
+  createResurrectCache,
+  formatReport,
+  resurrect,
+  shouldFail,
+  type CheckTarget,
+  type FixCandidate,
+} from "@link-necromancer/core";
 import type { Command } from "../args.js";
 import type { ExitCode } from "../main.js";
 import { writeReport } from "../output.js";
@@ -33,7 +41,11 @@ export async function checkCommand(cmd: CheckCommand, ctx: CommandContext): Prom
   if (finding.verdict !== "alive" && finding.verdict !== "unknown" && fixes.length === 0) {
     fixes = await resurrect(finding, ctx.ports, config, { scheduler: ctx.scheduler, cache: createResurrectCache() });
   }
-  const text = formatCheck(finding, fixes, { color: shouldColor(ctx.deps.stdout, ctx.deps.env) });
+  const findingWithFixes = { ...finding, fixes: [...fixes] };
+  const text =
+    cmd.format === "json"
+      ? formatReport([findingWithFixes], "json", config)
+      : formatCheck(finding, fixes, { color: shouldColor(ctx.deps.stdout, ctx.deps.env) });
   await writeReport(text, { stdout: ctx.deps.stdout });
-  return shouldFail([{ ...finding, fixes: [...fixes] }], config) ? 1 : 0;
+  return shouldFail([findingWithFixes], config) ? 1 : 0;
 }
