@@ -1,5 +1,5 @@
 /**
- * Offline ports built from recorded fixtures (core-engine task 19).
+ * Offline ports built from recorded fixtures.
  *
  * HTTP goes through core's production HttpClient with an undici MockAgent as
  * its dispatcher, so the real request path (approved IPs, body cap, header

@@ -1,5 +1,5 @@
 /**
- * Tests for src/node/glob.ts (correctness property 14 of the cli-and-action design).
+ * Tests for src/node/glob.ts.
  */
 
 import fc from "fast-check";

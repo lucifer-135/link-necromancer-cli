@@ -26,7 +26,7 @@ describe("CACHE_TTL_MS", () => {
 });
 
 describe("cacheKeys", () => {
-  it("builds http, rdap and dns-ns keys from the design table", () => {
+  it("builds http, rdap and dns-ns keys", () => {
     expect(cacheKeys.http("https://a.org/x")).toBe("http:https://a.org/x");
     expect(cacheKeys.rdap("a.org")).toBe("rdap:a.org");
     expect(cacheKeys.dnsNs("a.org")).toBe("dns-ns:a.org");
