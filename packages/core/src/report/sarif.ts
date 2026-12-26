@@ -110,6 +110,7 @@ interface SarifRule {
   shortDescription: { text: string };
   fullDescription: { text: string };
   help: { text: string; markdown: string };
+  helpUri: string;
   defaultConfiguration: { level: SarifLevel };
   properties: { verdict: Verdict; reasonCode: ReasonCode };
 }
@@ -211,6 +212,9 @@ export function formatSarif(findings: Finding[], _config?: NecroConfig): string 
   return `${JSON.stringify(log, null, 2)}\n`;
 }
 
+/** docs/verdicts.md has a heading for each verdict; a rule links to its verdict's section. */
+const VERDICTS_DOC_URL = "https://github.com/lucifer-135/link-necromancer-cli/blob/main/docs/verdicts.md";
+
 function makeRule(id: string, verdict: Verdict, reasonCode: ReasonCode): SarifRule {
   const help = RULE_HELP[reasonCode];
   return {
@@ -219,6 +223,7 @@ function makeRule(id: string, verdict: Verdict, reasonCode: ReasonCode): SarifRu
     shortDescription: { text: `${verdict}: ${reasonCode}` },
     fullDescription: { text: RULE_DESCRIPTIONS[verdict] },
     help: { text: help, markdown: `**${verdict}/${reasonCode}**: ${help}` },
+    helpUri: `${VERDICTS_DOC_URL}#${verdict}`,
     defaultConfiguration: { level: VERDICT_SARIF_LEVEL[verdict] },
     properties: { verdict, reasonCode },
   };

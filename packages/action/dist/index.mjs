@@ -43849,6 +43849,7 @@ function formatSarif(findings, _config) {
   return `${JSON.stringify(log, null, 2)}
 `;
 }
+var VERDICTS_DOC_URL = "https://github.com/lucifer-135/link-necromancer-cli/blob/main/docs/verdicts.md";
 function makeRule(id, verdict, reasonCode) {
   const help = RULE_HELP[reasonCode];
   return {
@@ -43857,6 +43858,7 @@ function makeRule(id, verdict, reasonCode) {
     shortDescription: { text: `${verdict}: ${reasonCode}` },
     fullDescription: { text: RULE_DESCRIPTIONS[verdict] },
     help: { text: help, markdown: `**${verdict}/${reasonCode}**: ${help}` },
+    helpUri: `${VERDICTS_DOC_URL}#${verdict}`,
     defaultConfiguration: { level: VERDICT_SARIF_LEVEL[verdict] },
     properties: { verdict, reasonCode }
   };
