@@ -74926,7 +74926,7 @@ function parseWithHandler(type, src) {
     case "asciidoc":
       return extractAsciiDoc(src.text);
     case "text":
-      return extractBareUrls(src.text);
+      return extractBareUrls(src.text.replace(/[。、「」『』“”]/g, " "));
   }
 }
 function workflowHits(text5) {
