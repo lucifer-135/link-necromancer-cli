@@ -659,6 +659,28 @@ function matchCargo(args: Item[], out: Found[]): void {
   }
 }
 
+/** `kubectl apply` and `kubectl create` download a manifest given with `-f` and install what it describes. */
+function matchKubectl(args: Item[], out: Found[]): void {
+  const sub = firstOperand(args, 0);
+  const name = wordAt(args, sub);
+  if (sub === -1 || (name !== "apply" && name !== "create")) return;
+  for (let i = sub + 1; i < args.length; i++) {
+    const a = args[i];
+    if (!isWord(a) || !a.clean) continue;
+    if (a.value === "-f" || a.value === "--filename") {
+      const next = args[i + 1];
+      if (isWord(next) && next.clean && isHttpUrl(next.value)) {
+        out.push({ word: next, offset: 0, length: next.value.length, url: next.value, execution: "package-install" });
+      }
+    } else {
+      const prefix = ["-f=", "--filename="].find((p) => a.value.startsWith(p));
+      if (prefix === undefined) continue;
+      const v = a.value.slice(prefix.length);
+      if (isHttpUrl(v)) out.push({ word: a, offset: prefix.length, length: v.length, url: v, execution: "package-install" });
+    }
+  }
+}
+
 function matchGo(args: Item[], out: Found[]): void {
   const sub = firstOperand(args, 0);
   const name = wordAt(args, sub);
@@ -726,6 +748,7 @@ function matchStage(name: string, args: Item[], out: Found[]): void {
     if (wordAt(args, firstOperand(args, 0)) === "pip") matchPipInstall(args.slice(firstOperand(args, 0) + 1), out);
   } else if (name === "cargo") matchCargo(args, out);
   else if (name === "go") matchGo(args, out);
+  else if (name === "kubectl") matchKubectl(args, out);
 }
 
 function matchCommand(cmd: Command, out: Found[]): void {
