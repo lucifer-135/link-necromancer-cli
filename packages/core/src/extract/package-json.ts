@@ -1,7 +1,8 @@
 /**
  * package.json extractor: `homepage`, `repository`(.url), `bugs`(.url),
- * `author.url`, `contributors[].url`, `maintainers[].url`, and every `funding`
- * URL (string, `{ url }` object, or an array of those).
+ * person URLs in `author`, `contributors[]` and `maintainers[]` (a `url` field
+ * or a trailing `(https://…)` in a string), and every `funding` URL (string,
+ * `{ url }` object, or an array of those).
  * A `git+https://` or `git+http://` value is reported without its `git+`
  * prefix, which stays outside the URL's byte range.
  *
@@ -151,6 +152,27 @@ function stringOrUrl(node: JsonNode | undefined, path: string, text: string): Ra
   return hit(field(node, "url"), `${path}.url`, text);
 }
 
+function personUrl(node: JsonNode | undefined, path: string, text: string): RawHit[] {
+  if (node?.type !== "string") return hit(field(node, "url"), `${path}.url`, text);
+  // Use the source token for offsets: JSON escapes can shorten the decoded name.
+  const token = text.slice(node.start + 1, node.end - 1).trimEnd();
+  const start = token.lastIndexOf("(") + 1;
+  if (start === 0 || !token.endsWith(")")) return [];
+  const rawUrl = token.slice(start, -1);
+  const url: string = JSON.parse(`"${rawUrl}"`);
+  if (!/^https?:\/\/[^\s)]+$/i.test(url)) return [];
+  return [{
+    rawUrl,
+    url,
+    urlStart: node.start + 1 + start,
+    urlEnd: node.start + token.length,
+    nodeStart: node.start,
+    nodeEnd: node.end,
+    kind: "pkg-field",
+    linkText: path,
+  }];
+}
+
 /** Extract package.json URL fields. Indices are `offset + local`. */
 export function extractPackageJson(text: string, offset = 0): RawHit[] {
   const root = new JsonReader(text).read();
@@ -158,13 +180,13 @@ export function extractPackageJson(text: string, offset = 0): RawHit[] {
     ...hit(field(root, "homepage"), "homepage", text),
     ...stringOrUrl(field(root, "repository"), "repository", text),
     ...stringOrUrl(field(root, "bugs"), "bugs", text),
-    ...hit(field(field(root, "author"), "url"), "author.url", text),
+    ...personUrl(field(root, "author"), "author", text),
   ];
   for (const key of ["contributors", "maintainers"] as const) {
     const people = field(root, key);
     if (people?.type === "array") {
       people.items.forEach((item, idx) => {
-        hits.push(...hit(field(item, "url"), `${key}[${idx}].url`, text));
+        hits.push(...personUrl(item, `${key}[${idx}]`, text));
       });
     }
   }

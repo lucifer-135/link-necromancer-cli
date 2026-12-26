@@ -430,7 +430,7 @@ describe("package.json extraction", () => {
     }
   });
 
-  it("extracts author.url, contributors[].url and maintainers[].url from object entries", async () => {
+  it("extracts person URLs from object and string entries", async () => {
     const pkg = `{
   "author": { "name": "Alice", "url": "https://alice.example.org" },
   "contributors": [
@@ -439,7 +439,10 @@ describe("package.json extraction", () => {
     { "name": "Dave", "url": "https://dave.example.org" }
   ],
   "maintainers": [
-    { "name": "Eve", "url": "https://eve.example.org" }
+    { "name": "Eve", "url": "https://eve.example.org" },
+    "Zoë (http://example.org/zoe)",
+    "Ada <ada@example.org>",
+    "Pat (https://example.org/pat) extra"
   ]
 }
 `;
@@ -448,24 +451,39 @@ describe("package.json extraction", () => {
     assertRanges(buf, occs);
     expect(occs.map((o) => [o.linkText, o.rawUrl, o.url])).toEqual([
       ["author.url", "https://alice.example.org", "https://alice.example.org"],
+      ["contributors[0]", "https://bob.example.org", "https://bob.example.org"],
       ["contributors[2].url", "https://dave.example.org", "https://dave.example.org"],
       ["maintainers[0].url", "https://eve.example.org", "https://eve.example.org"],
+      ["maintainers[1]", "http://example.org/zoe", "http://example.org/zoe"],
     ]);
     for (const o of occs) {
       expect(o.kind).toBe("pkg-field");
-      expect(bytesAt(buf, o.nodeRange)).toBe(`"${o.rawUrl}"`);
+      const token = bytesAt(buf, o.nodeRange);
+      if (o.linkText.endsWith(".url")) expect(token).toBe(`"${o.rawUrl}"`);
+      else expect(token).toContain(`(${o.rawUrl})"`);
     }
   });
 
-  it("skips string-form author and non-array contributors or maintainers", async () => {
+  it("extracts a string author and skips non-array contributors or maintainers", async () => {
     const pkg = `{
   "author": "Alice <alice@example.org> (https://alice.example.org)",
   "contributors": { "name": "Bob", "url": "https://bob.example.org" },
   "maintainers": "Carol (https://carol.example.org)"
 }
 `;
-    const occs = await extractUrls(Buffer.from(pkg, "utf8"), "package.json", noBlame, cfg);
-    expect(occs).toEqual([]);
+    const buf = Buffer.from(pkg, "utf8");
+    const occs = await extractUrls(buf, "package.json", noBlame, cfg);
+    assertRanges(buf, occs);
+    expect(occs.map((o) => [o.linkText, o.rawUrl])).toEqual([["author", "https://alice.example.org"]]);
+  });
+
+  it("uses source positions for escaped person names and URLs", async () => {
+    const buf = Buffer.from(String.raw`{"author":"A\u0064a (https:\/\/example.org\/ada)"}`);
+    const occs = await extractUrls(buf, "package.json", noBlame, cfg);
+    assertRanges(buf, occs);
+    expect(occs.map((o) => [o.rawUrl, o.url])).toEqual([
+      [String.raw`https:\/\/example.org\/ada`, "https://example.org/ada"],
+    ]);
   });
 
   it("accepts funding as a single string or a single object", async () => {
