@@ -4,6 +4,31 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 ## [Unreleased]
 
+## [1.0.5] - 2026-12-26
+
+### Added
+
+- `necro --version` (or `-V`) prints the version number. (#15)
+- `necro check --format json` prints the result and its fixes as JSON. (#79)
+- In `package.json`, the `url` of the author and of each contributor and maintainer is checked. (#76)
+- Links in `<track>`, `<input type="image">` and SVG `<image href>` elements are checked. (#87)
+- The warning about an unknown key in the config file suggests the known key that is closest to it. (#84)
+
+### Changed
+
+- Links that were never requested, such as reserved names, private addresses and ignored links, have their own group in the report of `necro scan` and in the Action's comment. Before, they were listed with the links that a site blocked. (#17, #54)
+
+### Fixed
+
+- `necro fix` replaces a file only after the new version is written completely, so an interruption does not leave a half-written file. (#53)
+- Files with an upper-case extension, such as `GUIDE.MD`, are scanned by default. (#86)
+- In AsciiDoc files, the label after an address, as in `https://example.com/page[Docs]`, is no longer read as part of the address. (#77)
+- In AsciiDoc files, a link to the front page of a site that answers 404 is reported as dead, as it is in Markdown. (#88)
+- In plain text files, an address ends before Chinese and Japanese punctuation such as `。` and `」`. (#85)
+- `necro check` asks for a full address when `https://` is missing, and suggests it. Before, `nodejs.org` was reported as skipped. (#52, #83)
+- When two fixes have the same confidence, the one that is safe to apply comes first in the Markdown report and in `necro check`. (#45, #82)
+- In the web app, the repository field gets the focus back after an address is rejected. (#80)
+
 ## [1.0.4] - 2026-12-26
 
 ### Fixed

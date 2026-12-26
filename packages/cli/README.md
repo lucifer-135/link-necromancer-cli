@@ -38,7 +38,7 @@ Every request goes through an SSRF guard that refuses private and internal addre
 
 ## Commands
 
-`--version` (or `-V`) prints the version number alone, for example `1.0.4`, and exits 0.
+`--version` (or `-V`) prints the version number alone, for example `1.0.5`, and exits 0.
 
 Paths default to the current folder. Put a path that starts with `-` after `--`. `necro help`, `necro --help` and `necro -h` print the usage text; `-h` and `--help` also work after any command.
 

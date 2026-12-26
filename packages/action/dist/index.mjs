@@ -95603,7 +95603,7 @@ function timeoutSignal(options) {
 }
 
 // ../core/src/check/http-check.ts
-var CORE_VERSION = "1.0.4";
+var CORE_VERSION = "1.0.5";
 var DEFAULT_USER_AGENT = `LinkNecromancer/${CORE_VERSION}`;
 var DEFAULT_TIMEOUT_MS2 = 1e4;
 var MAX_BODY_BYTES = 2 * 1024 * 1024;
