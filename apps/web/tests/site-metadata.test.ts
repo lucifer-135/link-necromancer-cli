@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import robots from "../app/robots";
 import { buildCsp, config } from "../proxy";
 import { PITCH, SITE_METADATA } from "../lib/site-metadata";
 
@@ -29,6 +30,14 @@ describe("page metadata", () => {
 
   it("is the root layout's metadata", () => {
     expect(read("app/layout.tsx")).toMatch(/export const metadata: Metadata = SITE_METADATA;/);
+  });
+});
+
+describe("app/robots.ts", () => {
+  it("allows the home page and excludes scan and API routes for every crawler", () => {
+    const result = robots();
+    expect(result.rules).toEqual({ userAgent: "*", allow: "/", disallow: ["/scan/", "/api/"] });
+    expect(JSON.stringify(result)).not.toContain("http");
   });
 });
 
