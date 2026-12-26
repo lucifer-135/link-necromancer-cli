@@ -44725,7 +44725,21 @@ function runsStdin(name2, args) {
   }
   return true;
 }
+var POWERSHELL_COMMAND_OPTIONS = /* @__PURE__ */ new Set(["-c", "-command"]);
+function matchPowerShell(args, out) {
+  for (let i2 = 0; i2 < args.length - 1; i2++) {
+    const a = args[i2];
+    if (!isWord(a) || !POWERSHELL_COMMAND_OPTIONS.has(a.value.toLowerCase())) continue;
+    const code5 = args[i2 + 1];
+    if (!isWord(code5) || !code5.clean) return;
+    for (const m of findCodeRuns(code5.value, "inline-code")) {
+      out.push({ word: code5, offset: m.start, length: m.end - m.start, url: m.url, execution: m.execution });
+    }
+    return;
+  }
+}
 function matchStage(name2, args, out) {
+  if (name2 === "powershell" || name2 === "pwsh") matchPowerShell(args, out);
   matchSubstitution(name2, args, out);
   if (name2 === "git") matchGit(args, out);
   else if (JS_PACKAGE_MANAGERS.has(name2)) matchJsInstall(args, out);

@@ -67,6 +67,11 @@ describe("pipe-to-shell", () => {
     ["curl -sS https://example.org/installer | php8.3", "https://example.org/installer"],
     ["curl -sS https://get.example.dev/setup.py | python3.12 -", "https://get.example.dev/setup.py"],
     ["curl -sS https://get.example.dev/setup.py | /usr/bin/python3.12", "https://get.example.dev/setup.py"],
+    ['powershell -ExecutionPolicy ByPass -c "irm https://get.example.dev/install.ps1 | iex"', "https://get.example.dev/install.ps1"],
+    ['powershell -Command "iwr https://get.example.dev/install.ps1 | iex"', "https://get.example.dev/install.ps1"],
+    ['pwsh -c "irm https://get.example.dev/install.ps1 | iex"', "https://get.example.dev/install.ps1"],
+    ["powershell.exe -NoProfile -COMMAND 'irm https://get.example.dev/install.ps1 | iex'", "https://get.example.dev/install.ps1"],
+    ["irm https://get.example.dev/install.ps1 | iex", "https://get.example.dev/install.ps1"],
   ])("matches %s", (text, rawUrl) => {
     expectOne(text, { rawUrl, execution: P });
   });
@@ -159,6 +164,9 @@ describe("pipe-to-shell", () => {
     "source ./env.sh https://get.example.dev/a",
     // eval reads no input, so the download is not run.
     "curl https://get.example.dev/a | eval",
+    // PowerShell that only downloads.
+    'powershell -c "irm https://example.org/a"',
+    'pwsh -File install.ps1 "irm https://example.org/a | iex"',
   ])("does not match %s", (text) => {
     expectNone(text);
   });
