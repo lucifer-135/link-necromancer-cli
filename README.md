@@ -5,7 +5,7 @@
 [![Node version](https://img.shields.io/node/v/link-necromancer)](#quick-start)
 [![Licence](https://img.shields.io/github/license/lucifer-135/link-necromancer-cli)](LICENSE)
 
-Links die quietly. Link Necromancer shows what the page said when you linked it, and brings it back.
+Links die quietly. Link Necromancer shows what the page said when you linked it and brings it back.
 
 ![The then-and-now comparison of the web app. On the left, the archived copy of the page from 11 August 2018: an article about preparing for system design interviews. On the right, the same address on 3 December 2026: the title of a page that advertises betting sites.](docs/images/then-and-now.png)
 
