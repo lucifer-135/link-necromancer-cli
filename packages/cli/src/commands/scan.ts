@@ -42,6 +42,12 @@ export async function scanCommand(cmd: ScanCommand, ctx: CommandContext): Promis
     ctx,
   );
 
+  if (p.files.length === 0) {
+    ctx.warn(
+      'necro: no file to scan. By default, necro reads Markdown, HTML, package.json and workflow files; see "include" in the config.',
+    );
+  }
+
   const { stdout, env } = ctx.deps;
   let text: string;
   if (cmd.format === "pretty") {

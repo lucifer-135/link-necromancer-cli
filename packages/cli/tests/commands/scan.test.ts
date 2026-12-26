@@ -1,8 +1,9 @@
+import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { formatReport, resolveConfig } from "@link-necromancer/core";
-import { BASELINE_PATH, fingerprint, serializeBaseline } from "@link-necromancer/core/node";
+import { BASELINE_PATH, createGit, fingerprint, serializeBaseline } from "@link-necromancer/core/node";
 import { createContext } from "../../src/commands/prepare.js";
 import { scanCommand } from "../../src/commands/scan.js";
 import { LOREM, fakePorts, harness, html, removeDir, sink, tempDir, writeFiles, type Harness } from "../helpers.js";
@@ -109,6 +110,52 @@ describe("scan", () => {
     expect((await runScan({ failOn: "ghost" })).code).toBe(0);
     expect((await runScan({ failOn: "ghost", baseline: false })).code).toBe(1);
     expect(resolveConfig({}).failOn).toBe("vampire");
+  });
+
+  describe("no file to scan", () => {
+    const NO_FILE = "necro: no file to scan.";
+    let other: string;
+    beforeEach(async () => {
+      other = await tempDir();
+    });
+    afterEach(async () => {
+      await removeDir(other);
+    });
+
+    it("says so on stderr for a folder without a file it reads, and changes neither stdout nor the exit code", async () => {
+      await writeFiles(other, { "notes.txt": `${GONE}\n` });
+      const pretty = await runScan({}, harness(other, fakePorts({ pages })));
+      expect(pretty.err).toContain(NO_FILE);
+      expect(pretty.out).toContain("No link problems found.");
+      expect(pretty.out).not.toContain(NO_FILE);
+      expect(pretty.code).toBe(0);
+      const json = await runScan({ format: "json" }, harness(other, fakePorts({ pages })));
+      expect(json.err).toContain(NO_FILE);
+      expect(JSON.parse(json.out)).toEqual([]);
+    });
+
+    it("says so when include matches nothing", async () => {
+      await writeFiles(root, { "necromancer.config.json": JSON.stringify({ include: ["handbook/**/*.md"] }) });
+      expect((await runScan({})).err).toContain(NO_FILE);
+    });
+
+    it("stays quiet when a file was scanned and has no link", async () => {
+      await writeFiles(other, { "README.md": "# No link here\n" });
+      const { out, err } = await runScan({}, harness(other, fakePorts({ pages })));
+      expect(out).toContain("No link problems found.");
+      expect(err).toBe("");
+    });
+
+    it("stays quiet when --changed-since leaves no changed line", async () => {
+      const git = (...args: string[]) =>
+        execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", ...args], { cwd: root });
+      git("init", "-q");
+      git("add", ".");
+      git("commit", "-q", "-m", "docs");
+      const { out, err } = await runScan({ changedSince: "HEAD" }, harness(root, fakePorts({ pages }), { git: createGit(root) }));
+      expect(out).toContain("No link problems found.");
+      expect(err).not.toContain(NO_FILE);
+    });
   });
 
   it("uses failOn from the config when no flag is given", async () => {
