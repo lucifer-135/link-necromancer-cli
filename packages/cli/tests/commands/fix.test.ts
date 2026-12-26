@@ -127,7 +127,7 @@ describe("fix", () => {
     expect(await readFile(join(root, "docs/a.md"), "utf8")).toBe(DOC.replace(HTTP, HTTPS));
     expect(out).toContain("docs/a.md");
     expect(out).toMatch(/Patched 1 file/);
-    expect(out).toMatch(/0 fixes skipped/);
+    expect(out).not.toContain("skipped");
   });
 
   it("--min-confidence below 0.9 warns on stderr", async () => {

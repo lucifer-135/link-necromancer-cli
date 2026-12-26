@@ -106,7 +106,9 @@ export async function fixCommand(cmd: FixCommand, ctx: CommandContext): Promise<
   }
   const lines = [`Patched ${n} ${n === 1 ? "file" : "files"}${n > 0 ? ":" : "."}`];
   for (const file of summary.patchedFiles) lines.push(`  ${sanitizeTerminal(file)}`);
-  lines.push(`${s} ${s === 1 ? "fix" : "fixes"} skipped (below fix.minConfidence, not auto-applicable, or not safe to write).`);
+  if (s > 0) {
+    lines.push(`${s} ${s === 1 ? "fix" : "fixes"} skipped (below fix.minConfidence, not auto-applicable, or not safe to write).`);
+  }
   await writeReport(`${lines.join("\n")}\n`, { stdout: ctx.deps.stdout });
   return 0;
 }

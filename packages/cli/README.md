@@ -68,7 +68,7 @@ Searches for a fix for each vampire, ghost, zombie and wanderer finding, and wri
 | `--no-seance` | Skip the Wayback comparison. |
 | `--no-baseline` | Also fix findings that the baseline would hide. |
 
-A fix is written only when core marks it as safe to apply automatically and its confidence is at least `fix.minConfidence`. A fix never points at a vampire domain, and a link that runs code is never changed. Only the bytes of the URL change; the rest of the file, including its line endings, stays as it was. The command prints the patched files and the number of fixes it skipped.
+A fix is written only when core marks it as safe to apply automatically and its confidence is at least `fix.minConfidence`. A fix never points at a vampire domain, and a link that runs code is never changed. Only the bytes of the URL change; the rest of the file, including its line endings, stays as it was. The command prints the patched files and, when it skipped any fix, the number of fixes it skipped.
 
 ### `necro check <url>`
 
