@@ -1,5 +1,6 @@
 /**
  * HTML extractor for links, embedded resources and media.
+ * `srcset` holds a list of addresses; each one is a hit of its own.
  * A `<script src>` is marked `execution: 'script-src'`: the page runs it.
  * A `<link rel="preconnect">` or `rel="dns-prefetch"` names a server, not a
  * page, and is not extracted (R2.12).
@@ -74,6 +75,69 @@ function valueSpan(attrSrc: string): { start: number; end: number } | undefined 
   return { start, end };
 }
 
+const SRCSET_TAGS: ReadonlySet<string> = new Set(["img", "source"]);
+
+/**
+ * Spans of the addresses in a `srcset` value, found the way the HTML standard
+ * does it: an address runs to the next whitespace, so a comma can be part of
+ * it, and only commas at its end close the entry. Otherwise the entry ends at
+ * the first comma after its size that is not inside parentheses.
+ */
+function srcsetSpans(value: string): { start: number; end: number }[] {
+  const spans: { start: number; end: number }[] = [];
+  let i = 0;
+  while (i < value.length) {
+    if (isSpace(value.charAt(i)) || value.charAt(i) === ",") {
+      i++;
+      continue;
+    }
+    const start = i;
+    while (i < value.length && !isSpace(value.charAt(i))) i++;
+    let end = i;
+    while (value.charAt(end - 1) === ",") end--;
+    spans.push({ start, end });
+    if (end < i) continue;
+    let inParens = false;
+    while (i < value.length && (inParens || value.charAt(i) !== ",")) {
+      if (value.charAt(i) === "(") inParens = true;
+      else if (value.charAt(i) === ")") inParens = false;
+      i++;
+    }
+  }
+  return spans;
+}
+
+interface AttrUrl {
+  /** Span inside the attribute's source text. */
+  start: number;
+  end: number;
+  /** The address with character references resolved. */
+  url: string;
+}
+
+function srcsetUrls(attrSrc: string, value: string): AttrUrl[] {
+  const span = valueSpan(attrSrc);
+  if (!span) return [];
+  const raw = srcsetSpans(attrSrc.slice(span.start, span.end));
+  const decoded = srcsetSpans(value);
+  // A separator written as a character reference splits only the decoded value.
+  // The two lists then do not belong together, and no byte range is certain.
+  if (raw.length !== decoded.length) return [];
+  return raw
+    .map((r, i) => ({
+      start: span.start + r.start,
+      end: span.start + r.end,
+      url: value.slice(decoded[i]!.start, decoded[i]!.end),
+    }))
+    .filter((u) => !/^data:/i.test(u.url));
+}
+
+function attrUrls(attrName: string, attrSrc: string, value: string): AttrUrl[] {
+  if (attrName === "srcset") return srcsetUrls(attrSrc, value);
+  const span = valueSpan(attrSrc);
+  return span && span.end > span.start ? [{ ...span, url: value.trim() }] : [];
+}
+
 /**
  * Extract URL attributes from `html`. Returned indices are `offset + local`,
  * so callers can pass a substring of a larger document.
@@ -92,7 +156,8 @@ export function extractHtml(html: string, offset = 0, asFragment = false): RawHi
       const rel = node.tagName === "link" ? node.attrs.find((a) => a.name === "rel") : undefined;
       const hint = rel !== undefined && isConnectionHintRel(rel.value);
       for (const attr of node.attrs) {
-        if (!attrs?.includes(attr.name) || hint || !loc || attr.prefix) continue;
+        const isSrcset = attr.name === "srcset" && SRCSET_TAGS.has(node.tagName);
+        if ((!attrs?.includes(attr.name) && !isSrcset) || hint || !loc || attr.prefix) continue;
         if (node.tagName === "image" && node.namespaceURI !== parse5Html.NS.SVG) continue;
         if (node.tagName === "input") {
           const type = node.attrs.find((a) => a.name === "type");
@@ -101,8 +166,7 @@ export function extractHtml(html: string, offset = 0, asFragment = false): RawHi
         const attrLoc = loc.attrs?.[attr.name];
         if (!attrLoc) continue;
         const attrSrc = html.slice(attrLoc.startOffset, attrLoc.endOffset);
-        const span = valueSpan(attrSrc);
-        if (span && span.end > span.start) {
+        for (const span of attrUrls(attr.name, attrSrc, attr.value)) {
           const urlStart = attrLoc.startOffset + span.start;
           const urlEnd = attrLoc.startOffset + span.end;
           const isAnchor = node.tagName === "a";
@@ -116,7 +180,7 @@ export function extractHtml(html: string, offset = 0, asFragment = false): RawHi
               : "";
           hits.push({
             rawUrl: html.slice(urlStart, urlEnd),
-            url: attr.value.trim(),
+            url: span.url,
             urlStart: offset + urlStart,
             urlEnd: offset + urlEnd,
             nodeStart: offset + loc.startOffset,

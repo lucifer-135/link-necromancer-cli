@@ -54029,6 +54029,47 @@ function valueSpan(attrSrc) {
   while (end > start2 && isSpace2(attrSrc.charAt(end - 1))) end--;
   return { start: start2, end };
 }
+var SRCSET_TAGS = /* @__PURE__ */ new Set(["img", "source"]);
+function srcsetSpans(value) {
+  const spans = [];
+  let i2 = 0;
+  while (i2 < value.length) {
+    if (isSpace2(value.charAt(i2)) || value.charAt(i2) === ",") {
+      i2++;
+      continue;
+    }
+    const start2 = i2;
+    while (i2 < value.length && !isSpace2(value.charAt(i2))) i2++;
+    let end = i2;
+    while (value.charAt(end - 1) === ",") end--;
+    spans.push({ start: start2, end });
+    if (end < i2) continue;
+    let inParens = false;
+    while (i2 < value.length && (inParens || value.charAt(i2) !== ",")) {
+      if (value.charAt(i2) === "(") inParens = true;
+      else if (value.charAt(i2) === ")") inParens = false;
+      i2++;
+    }
+  }
+  return spans;
+}
+function srcsetUrls(attrSrc, value) {
+  const span = valueSpan(attrSrc);
+  if (!span) return [];
+  const raw = srcsetSpans(attrSrc.slice(span.start, span.end));
+  const decoded = srcsetSpans(value);
+  if (raw.length !== decoded.length) return [];
+  return raw.map((r, i2) => ({
+    start: span.start + r.start,
+    end: span.start + r.end,
+    url: value.slice(decoded[i2].start, decoded[i2].end)
+  })).filter((u) => !/^data:/i.test(u.url));
+}
+function attrUrls(attrName, attrSrc, value) {
+  if (attrName === "srcset") return srcsetUrls(attrSrc, value);
+  const span = valueSpan(attrSrc);
+  return span && span.end > span.start ? [{ ...span, url: value.trim() }] : [];
+}
 function extractHtml(html2, offset2 = 0, asFragment2 = false) {
   const root2 = asFragment2 ? parseFragment(html2, { sourceCodeLocationInfo: true }) : parse(html2, { sourceCodeLocationInfo: true });
   const hits = [];
@@ -54039,7 +54080,8 @@ function extractHtml(html2, offset2 = 0, asFragment2 = false) {
       const rel = node2.tagName === "link" ? node2.attrs.find((a) => a.name === "rel") : void 0;
       const hint = rel !== void 0 && isConnectionHintRel(rel.value);
       for (const attr of node2.attrs) {
-        if (!attrs?.includes(attr.name) || hint || !loc || attr.prefix) continue;
+        const isSrcset = attr.name === "srcset" && SRCSET_TAGS.has(node2.tagName);
+        if (!attrs?.includes(attr.name) && !isSrcset || hint || !loc || attr.prefix) continue;
         if (node2.tagName === "image" && node2.namespaceURI !== html_exports.NS.SVG) continue;
         if (node2.tagName === "input") {
           const type = node2.attrs.find((a) => a.name === "type");
@@ -54048,8 +54090,7 @@ function extractHtml(html2, offset2 = 0, asFragment2 = false) {
         const attrLoc = loc.attrs?.[attr.name];
         if (!attrLoc) continue;
         const attrSrc = html2.slice(attrLoc.startOffset, attrLoc.endOffset);
-        const span = valueSpan(attrSrc);
-        if (span && span.end > span.start) {
+        for (const span of attrUrls(attr.name, attrSrc, attr.value)) {
           const urlStart = attrLoc.startOffset + span.start;
           const urlEnd = attrLoc.startOffset + span.end;
           const isAnchor = node2.tagName === "a";
@@ -54059,7 +54100,7 @@ function extractHtml(html2, offset2 = 0, asFragment2 = false) {
           const linkText = isAnchor ? collapseWhitespace(textContent(node2)) : node2.tagName === "img" || node2.tagName === "area" ? altAttr?.value ?? "" : "";
           hits.push({
             rawUrl: html2.slice(urlStart, urlEnd),
-            url: attr.value.trim(),
+            url: span.url,
             urlStart: offset2 + urlStart,
             urlEnd: offset2 + urlEnd,
             nodeStart: offset2 + loc.startOffset,
