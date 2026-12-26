@@ -275,6 +275,18 @@ describe("selectFiles in walk mode", () => {
     expect(await selectFiles(root, [".", "docs", "docs/a.md"], sel, null)).toEqual(all);
   });
 
+  it("matches upper-case extensions with the default globs and preserves the path", async () => {
+    const dir = await fsp.mkdtemp(join(base, "upper-"));
+    await fsp.writeFile(join(dir, "GUIDE.MD"), "# guide\n");
+    expect(await selectFiles(dir, [], sel, null)).toEqual(["GUIDE.MD"]);
+    expect(await selectFiles(dir, [], { ...sel, exclude: ["GUIDE.MD"] }, null)).toEqual([]);
+  });
+
+  it("keeps exact upper-case include patterns and case-sensitive excludes", async () => {
+    const selection = { include: ["README.md"], exclude: ["readme.md"] };
+    expect(await selectFiles(root, [], selection, null)).toEqual(["README.md"]);
+  });
+
   it("scans an explicit file that matches no include, but never an excluded one", async () => {
     expect(await selectFiles(root, ["notes.txt"], sel, null)).toEqual(["notes.txt"]);
     expect(await selectFiles(root, ["node_modules/pkg/README.md"], sel, null)).toEqual([]);
