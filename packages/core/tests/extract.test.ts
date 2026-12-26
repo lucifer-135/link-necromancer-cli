@@ -510,6 +510,25 @@ describe("package.json extraction", () => {
   });
 });
 
+describe("AsciiDoc extraction", () => {
+  it.each([
+    ["https://example.com/page[Docs]", "https://example.com/page"],
+    ["https://example.com/page[Read the docs]", "https://example.com/page"],
+    ["link:https://example.com/page[Docs]", "https://example.com/page"],
+    ["image::https://example.com/a.png[Alt text]", "https://example.com/a.png"],
+    ["https://[2001:db8::1]/page[Docs]", "https://[2001:db8::1]/page"],
+  ])("stops before the label in %s", async (link, url) => {
+    const { occs } = await md(`See → ${link} for details.`, "guide.adoc");
+    expect(occs.map((o) => [o.rawUrl, o.kind])).toEqual([[url, "bare-url"]]);
+  });
+
+  it("keeps brackets in plain text URLs", async () => {
+    const url = "https://example.com/page[Docs]";
+    const { occs } = await md(url, "guide.txt");
+    expect(occs.map((o) => o.rawUrl)).toEqual([url]);
+  });
+});
+
 describe("bare-url extraction", () => {
   it("extracts URLs from other text files and trims trailing punctuation", async () => {
     const text =

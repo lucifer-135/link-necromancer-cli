@@ -44902,6 +44902,7 @@ function collapseWhitespace(s) {
 
 // ../core/src/extract/bare-url.ts
 var BARE_URL_RE = /(?<![A-Za-z0-9+.-])https?:\/\/[^\s<>"'`]+/gi;
+var ASCIIDOC_URL_RE = /(?<![A-Za-z0-9+.-])https?:\/\/(?:\[[\da-f:.]+\])?[^\s<>"'`[]*/gi;
 var TRAILING_PUNCT = /* @__PURE__ */ new Set([".", ",", ";", ":", "!", "?", "*", "'"]);
 var CLOSERS = { ")": "(", "]": "[", "}": "{" };
 function count(s, ch) {
@@ -44945,10 +44946,16 @@ function insideConnectionHint(text5, start2) {
   return rel !== null && isConnectionHintRel(rel[2] ?? rel[3] ?? "");
 }
 function extractBareUrls(text5, exclude = [], from = 0, to = text5.length) {
+  return extractMatchingUrls(BARE_URL_RE, text5, exclude, from, to);
+}
+function extractAsciiDoc(text5) {
+  return extractMatchingUrls(ASCIIDOC_URL_RE, text5, [], 0, text5.length);
+}
+function extractMatchingUrls(pattern, text5, exclude, from, to) {
   const hits = [];
   const slice = text5.slice(0, to);
-  BARE_URL_RE.lastIndex = from;
-  for (let m = BARE_URL_RE.exec(slice); m !== null; m = BARE_URL_RE.exec(slice)) {
+  pattern.lastIndex = from;
+  for (let m = pattern.exec(slice); m !== null; m = pattern.exec(slice)) {
     const raw = trimBareUrl(cutAtReferenceBracket(m[0]));
     if (/^https?:\/\/$/i.test(raw)) continue;
     const range = { start: m.index, end: m.index + raw.length };
@@ -74888,6 +74895,7 @@ function fileTypeOf(file) {
   const ext = path2.posix.extname(base);
   if (ext === ".md" || ext === ".markdown") return "markdown";
   if (ext === ".mdx") return "mdx";
+  if (ext === ".adoc") return "asciidoc";
   if (ext === ".html" || ext === ".htm") return "html";
   return "text";
 }
@@ -74915,6 +74923,8 @@ function parseWithHandler(type, src) {
       return extractPackageJson(body, off);
     case "workflow":
       return [...extractBareUrls(src.text), ...workflowHits(src.text)].sort((a, b) => a.urlStart - b.urlStart);
+    case "asciidoc":
+      return extractAsciiDoc(src.text);
     case "text":
       return extractBareUrls(src.text);
   }

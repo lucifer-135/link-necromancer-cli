@@ -9,6 +9,9 @@ import { overlaps } from "./source.js";
 // Not preceded by a scheme-ish character, so `xhttps://` is not a URL start.
 const BARE_URL_RE = /(?<![A-Za-z0-9+.-])https?:\/\/[^\s<>"'`]+/gi;
 
+// In AsciiDoc, [ starts a label unless it opens a bracketed IPv6 host.
+const ASCIIDOC_URL_RE = /(?<![A-Za-z0-9+.-])https?:\/\/(?:\[[\da-f:.]+\])?[^\s<>"'`[]*/gi;
+
 const TRAILING_PUNCT = new Set([".", ",", ";", ":", "!", "?", "*", "'"]);
 const CLOSERS: Record<string, string> = { ")": "(", "]": "[", "}": "{" };
 
@@ -85,10 +88,24 @@ export function extractBareUrls(
   from = 0,
   to = text.length,
 ): RawHit[] {
+  return extractMatchingUrls(BARE_URL_RE, text, exclude, from, to);
+}
+
+export function extractAsciiDoc(text: string): RawHit[] {
+  return extractMatchingUrls(ASCIIDOC_URL_RE, text, [], 0, text.length);
+}
+
+function extractMatchingUrls(
+  pattern: RegExp,
+  text: string,
+  exclude: CharRange[],
+  from: number,
+  to: number,
+): RawHit[] {
   const hits: RawHit[] = [];
   const slice = text.slice(0, to);
-  BARE_URL_RE.lastIndex = from;
-  for (let m = BARE_URL_RE.exec(slice); m !== null; m = BARE_URL_RE.exec(slice)) {
+  pattern.lastIndex = from;
+  for (let m = pattern.exec(slice); m !== null; m = pattern.exec(slice)) {
     const raw = trimBareUrl(cutAtReferenceBracket(m[0]));
     // A scheme with nothing after it is not a URL.
     if (/^https?:\/\/$/i.test(raw)) continue;
