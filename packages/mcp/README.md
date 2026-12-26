@@ -75,6 +75,9 @@ When a tool call fails, the result is marked as an error. Its text is a JSON obj
 | `LIMIT_EXCEEDED` | A size or count limit was exceeded. See Limits below. |
 | `TIMEOUT` | The tool did not finish within its deadline. Retrying may succeed. |
 | `INTERNAL_ERROR` | An unexpected failure inside the server. Details are not exposed. |
+| `GIT_REF_INVALID` | The Git ref is not valid. |
+| `FILE_CHANGED_DURING_SCAN` | A file changed while it was being scanned. Run the scan again. |
+| `GIT_SCAN_UNAVAILABLE` | Git scanning is not available for this workspace. |
 
 ## Limits
 
