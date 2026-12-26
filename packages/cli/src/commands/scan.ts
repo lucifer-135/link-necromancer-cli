@@ -29,6 +29,9 @@ export async function scanCommand(cmd: ScanCommand, ctx: CommandContext): Promis
     if (!exists) {
       throw new CliError(`--output: the folder "${path.dirname(cmd.output)}" does not exist`);
     }
+    if (await stat(outFile).then((s) => s.isDirectory(), () => false)) {
+      throw new CliError(`--output: "${cmd.output}" is a folder; give a file name`);
+    }
   }
 
   const p = await prepare(
