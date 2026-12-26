@@ -1,7 +1,7 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { HttpError } from "../lib/http/errors";
-import { formatRepoUrl, OWNER_PATTERN, parseRepoUrl, REPO_PATTERN } from "../lib/repo-url";
+import { formatRepoUrl, isInvalidScanPath, OWNER_PATTERN, parseRepoUrl, REPO_PATTERN } from "../lib/repo-url";
 
 describe("parseRepoUrl", () => {
   it.each([
@@ -106,5 +106,29 @@ describe("parseRepoUrl", () => {
       }),
       { numRuns: 500 },
     );
+  });
+});
+
+describe("isInvalidScanPath", () => {
+  it.each([
+    "/scan/octocat/Hello-World",
+    "/scan/%6Fctocat/Hello%2DWorld",
+    "/",
+    "/api/plan",
+    "/scan/octocat",
+    "/scan/octocat/Hello-World/tree/main",
+  ])("does not flag %s", (path) => {
+    expect(isInvalidScanPath(path)).toBe(false);
+  });
+
+  it.each([
+    "/scan/-bad-/repo",
+    "/scan/octocat/a%20b",
+    "/scan/octocat/hello.git",
+    "/scan/octocat/a%2Fb",
+    "/scan/octocat/a%23b",
+    "/scan/octocat/%ZZ",
+  ])("flags %s", (path) => {
+    expect(isInvalidScanPath(path)).toBe(true);
   });
 });
