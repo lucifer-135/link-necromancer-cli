@@ -50,7 +50,7 @@ export interface NoticeHandlers {
 }
 
 /** The file types the plan reads (design, Plan route, step 5). */
-export const SCANNED_TYPES = [".md", ".mdx", ".markdown", ".html", ".htm", ".txt", ".rst", ".adoc", "package.json"];
+export const SCANNED_TYPES = [".md", ".mdx", ".markdown", ".html", ".htm", ".txt", ".rst", ".adoc", ".asciidoc", "package.json"];
 
 function n(count: number): string {
   return count.toLocaleString("en-US");

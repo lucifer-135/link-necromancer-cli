@@ -55,7 +55,7 @@ function fileTypeOf(file: string): FileType {
   const ext = path.posix.extname(base);
   if (ext === ".md" || ext === ".markdown") return "markdown";
   if (ext === ".mdx") return "mdx";
-  if (ext === ".adoc") return "asciidoc";
+  if (ext === ".adoc" || ext === ".asciidoc") return "asciidoc";
   if (ext === ".html" || ext === ".htm") return "html";
   return "text";
 }

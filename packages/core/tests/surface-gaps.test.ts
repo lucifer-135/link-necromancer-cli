@@ -175,6 +175,8 @@ describe("isScannableFile", () => {
     "notes.txt",
     "doc.rst",
     "doc.adoc",
+    "doc.asciidoc",
+    "GUIDE.ASCIIDOC",
     "package.json",
     "pkg/sub/package.json",
     ".github/workflows/ci.yml",

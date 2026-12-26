@@ -12,6 +12,7 @@ const SCANNABLE_EXTENSIONS: ReadonlySet<string> = new Set([
   ".txt",
   ".rst",
   ".adoc",
+  ".asciidoc",
 ]);
 
 /** GitHub Actions workflow files, whose `uses:` lines run code (unbreakable-links R7.1). */
@@ -19,8 +20,8 @@ const WORKFLOW = /(?:^|\/)\.github\/workflows\/[^/]+\.ya?ml$/i;
 
 /**
  * True when core extracts links from a file with this path: extension `.md`,
- * `.mdx`, `.markdown`, `.html`, `.htm`, `.txt`, `.rst` or `.adoc` (any
- * case), a file named `package.json`, or a workflow file under
+ * `.mdx`, `.markdown`, `.html`, `.htm`, `.txt`, `.rst`, `.adoc` or
+ * `.asciidoc` (any case), a file named `package.json`, or a workflow file under
  * `.github/workflows/`. Paths inside `node_modules/` are never scannable.
  * `\` is read as a path separator.
  */

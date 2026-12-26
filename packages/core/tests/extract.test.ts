@@ -684,6 +684,11 @@ describe("AsciiDoc extraction", () => {
     expect(occs.map((o) => [o.rawUrl, o.kind])).toEqual([[url, "bare-url"]]);
   });
 
+  it.each(["guide.asciidoc", "GUIDE.ASCIIDOC"])("reads %s as AsciiDoc", async (file) => {
+    const { occs } = await md("See https://example.com/page[the guide] for details.", file);
+    expect(occs.map((o) => [o.rawUrl, o.kind])).toEqual([["https://example.com/page", "bare-url"]]);
+  });
+
   it("ends an address at the next table cell", async () => {
     const text = [
       "|===",

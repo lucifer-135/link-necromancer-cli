@@ -179,10 +179,11 @@ describe("scan_path", () => {
     write("b.rst", "https://acme.dev/gone");
     write("c.adoc", "https://acme.dev/gone");
     write("d.json", "https://acme.dev/gone");
+    write("e.asciidoc", "https://acme.dev/gone");
     write("pkg/package.json", JSON.stringify({ homepage: "https://acme.dev/gone" }));
     const net = fakeNet({ routes });
     const out = await scanPath({ path: "." }, testContext(net, { roots: [root] }), NEVER);
-    expect(out.filesScanned).toBe(4);
+    expect(out.filesScanned).toBe(5);
     // unsupported-type is counted only for a file the caller named.
     expect(out.skippedFiles).toEqual({});
     const single = await scanPath({ path: "d.json" }, testContext(net, { roots: [root] }), NEVER);
