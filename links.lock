@@ -280,6 +280,20 @@
       "snapshot": null,
       "title": "Release Link Necromancer 1.0.5 · lucifer-135/link-necromancer-cli · GitHub"
     },
+    "https://github.com/lucifer-135/link-necromancer-cli/releases/tag/v1.0.6": {
+      "finalUrl": "https://github.com/lucifer-135/link-necromancer-cli/releases/tag/v1.0.6",
+      "fingerprint": {
+        "algorithm": "minhash-v1",
+        "hashes": 128,
+        "shingleCount": 649,
+        "shingleSize": 5,
+        "sketch": "ACh7oAAdPxYBG6G7ACDNHQApiwMAjz2bASMW8wBP3HwABAk3AACkQQBAexYADfmYAFLRpwCgcRwAdEzvABMoOAApcxMAHunrACiEjABNg+IATtb8AAfujwCXpxcAsgcNACWh3AAlDoMAn+VVAUMKOwE8faEAZVgUAGJdlgBsmJsAFd15ACfQ6AEkDpAAQl5hAHkw7QAelnQAPJaqAAmg7ABDG6ABsCCaAGlnKgAOSvYAAiR7ABH8LgBNvlQAIpedACYfdAAaw70ALFLTABcfaAAba6cAPo3TABKWwABSN/oAH8mbAAiYcwDAAtwABn/gAKJQLAAbAawAK/UoACQHJAAs/e8AMZ32AIT2uQA2SbEBVUxKABCNSACvDPMAC/yXARHOCABKmmoAZkAyAMSG6gBkQYAAtGI2AHOFbgBKXm0ASZv7AFQQEgBfwK0AVmiEAAJ3DACfmb4AneeKAINL4gE/nE4AIjMjACANvwBe3GIA5IfAAVKDXQEsVo4BF/MGAEB7DwAvXcAADuPEADqoRgARRmIAsemDAA4DVgAmfqAAFUJvAANKnQAqiA8ASZN5AB6gDgAJbKMBNpzAAPSEyQFCPKcAKEDhAGKZngCp1eYASzG+AHLgRwLsfDcA9FtnAAm17ABMzXcAhqfBADETVAALtdkAvg6HAQHqJgAHLkk="
+      },
+      "linkedAt": "2026-12-26T12:08:29.000Z",
+      "recordedAt": "2026-12-26",
+      "snapshot": null,
+      "title": "Release Link Necromancer 1.0.6 · lucifer-135/link-necromancer-cli · GitHub"
+    },
     "https://github.com/lucifer-135/link-necromancer-cli/security": {
       "finalUrl": "https://github.com/lucifer-135/link-necromancer-cli/security",
       "fingerprint": {
