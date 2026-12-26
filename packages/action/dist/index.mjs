@@ -44436,11 +44436,14 @@ var ENV_ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*=/;
 function isWord(item) {
   return item !== void 0 && item.t === "w";
 }
+var VERSIONED_PROGRAM = /^(node|perl|php|pip|python|ruby)\d+(?:\.\d+)+$/;
 function commandName(value) {
   let name2 = value.toLowerCase();
   const slash = Math.max(name2.lastIndexOf("/"), name2.lastIndexOf("\\"));
   if (slash !== -1) name2 = name2.slice(slash + 1);
   if (name2.endsWith(".exe")) name2 = name2.slice(0, -4);
+  const versioned = VERSIONED_PROGRAM.exec(name2);
+  if (versioned !== null) name2 = versioned[1];
   return name2;
 }
 function commandOf(items) {
