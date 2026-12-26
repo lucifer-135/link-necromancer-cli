@@ -232,6 +232,31 @@ describe("renderPrComment", () => {
     const body = renderPrComment(many, none)!;
     expect(body).toMatch(/and 70 more/);
   });
+
+  it("lists never-requested skipped links under Not checked and keeps bot-challenged or blocked links under Could not decide", () => {
+    const neverRequested = finding("unknown", "skipped", "https://example.com/page");
+    const botChallenge = finding("unknown", "skipped", "https://cf.example/page", {
+      evidence: { httpStatus: 403 },
+    });
+    const blocked = finding("unknown", "http-403", "https://blocked.example/page");
+
+    const body = renderPrComment([neverRequested, botChallenge, blocked], none)!;
+    const undecidedIdx = body.indexOf("**Could not decide (2)**");
+    const notCheckedIdx = body.indexOf("**Not checked (1)**");
+    expect(undecidedIdx).toBeGreaterThan(-1);
+    expect(notCheckedIdx).toBeGreaterThan(undecidedIdx);
+
+    const undecidedSection = body.slice(undecidedIdx, notCheckedIdx);
+    const notCheckedSection = body.slice(notCheckedIdx);
+
+    expect(undecidedSection).toContain("https://blocked.example/page");
+    expect(undecidedSection).toContain("https://cf.example/page");
+    expect(undecidedSection).not.toContain("https://example.com/page");
+
+    expect(notCheckedSection).toContain("https://example.com/page");
+    expect(notCheckedSection).not.toContain("https://cf.example/page");
+    expect(notCheckedSection).not.toContain("https://blocked.example/page");
+  });
 });
 
 describe("renderAllClear", () => {
