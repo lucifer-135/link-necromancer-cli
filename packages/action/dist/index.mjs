@@ -74773,8 +74773,17 @@ function extractPackageJson(text5, offset2 = 0) {
   const hits = [
     ...hit2(field(root2, "homepage"), "homepage", text5),
     ...stringOrUrl(field(root2, "repository"), "repository", text5),
-    ...stringOrUrl(field(root2, "bugs"), "bugs", text5)
+    ...stringOrUrl(field(root2, "bugs"), "bugs", text5),
+    ...hit2(field(field(root2, "author"), "url"), "author.url", text5)
   ];
+  for (const key2 of ["contributors", "maintainers"]) {
+    const people = field(root2, key2);
+    if (people?.type === "array") {
+      people.items.forEach((item, idx) => {
+        hits.push(...hit2(field(item, "url"), `${key2}[${idx}].url`, text5));
+      });
+    }
+  }
   const funding = field(root2, "funding");
   if (funding?.type === "array") {
     funding.items.forEach((item, idx) => {

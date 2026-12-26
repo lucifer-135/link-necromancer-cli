@@ -1,6 +1,7 @@
 /**
- * package.json extractor: `homepage`, `repository`(.url), `bugs`(.url) and
- * every `funding` URL (string, `{ url }` object, or an array of those).
+ * package.json extractor: `homepage`, `repository`(.url), `bugs`(.url),
+ * `author.url`, `contributors[].url`, `maintainers[].url`, and every `funding`
+ * URL (string, `{ url }` object, or an array of those).
  * A `git+https://` or `git+http://` value is reported without its `git+`
  * prefix, which stays outside the URL's byte range.
  *
@@ -157,7 +158,16 @@ export function extractPackageJson(text: string, offset = 0): RawHit[] {
     ...hit(field(root, "homepage"), "homepage", text),
     ...stringOrUrl(field(root, "repository"), "repository", text),
     ...stringOrUrl(field(root, "bugs"), "bugs", text),
+    ...hit(field(field(root, "author"), "url"), "author.url", text),
   ];
+  for (const key of ["contributors", "maintainers"] as const) {
+    const people = field(root, key);
+    if (people?.type === "array") {
+      people.items.forEach((item, idx) => {
+        hits.push(...hit(field(item, "url"), `${key}[${idx}].url`, text));
+      });
+    }
+  }
   const funding = field(root, "funding");
   if (funding?.type === "array") {
     funding.items.forEach((item, idx) => {
