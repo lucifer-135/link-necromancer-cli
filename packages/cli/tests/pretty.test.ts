@@ -196,6 +196,19 @@ describe("formatPretty", () => {
       expect(formatPretty([f], plain)).toContain("Not judged: the site answered with a bot challenge page.");
     });
 
+    it.each([401, 405])("names a status without a reason code of its own: %i", (httpStatus) => {
+      const f = finding("unknown", "skipped", "https://site.example/old", { evidence: { httpStatus } });
+      const out = formatPretty([f], plain);
+      expect(out).toContain(`HTTP ${httpStatus}`);
+      expect(out).toContain("It is not counted as dead.");
+      expect(out).not.toContain("Not checked");
+    });
+
+    it("says a link that was never requested was not checked", () => {
+      const f = finding("unknown", "skipped", "ftp://site.example/old", { evidence: {} });
+      expect(formatPretty([f], plain)).toContain("Not checked: not an http(s) link");
+    });
+
     it("sanitizes the destination", () => {
       const f = finding("wanderer", "permanent-redirect", "https://site.example/old", {
         evidence: redirected(one, `https://site.example/new${ESC}[31m\u202e`),
