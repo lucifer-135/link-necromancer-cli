@@ -74910,9 +74910,40 @@ function hit2(node2, path7, text5) {
     }
   ];
 }
+var REPOSITORY_SHORTHAND_RE = /^(?:github:)?([^/:\s]+)\/([A-Za-z0-9_.-]{1,100})$/;
+function githubShorthand(value) {
+  const m = REPOSITORY_SHORTHAND_RE.exec(value);
+  if (!m) return void 0;
+  const [, owner, repo] = m;
+  if (owner === void 0 || repo === void 0 || !isOwnerName(owner)) return void 0;
+  if (repo === "." || repo === "..") return void 0;
+  return `https://github.com/${owner}/${repo}`;
+}
+function repositoryHit(node2, path7, text5) {
+  if (node2?.type !== "string") return [];
+  const rawUrl = text5.slice(node2.start + 1, node2.end - 1);
+  const url = rawUrl === node2.value ? githubShorthand(rawUrl) : void 0;
+  if (url === void 0) return hit2(node2, path7, text5);
+  return [
+    {
+      rawUrl,
+      url,
+      urlStart: node2.start + 1,
+      urlEnd: node2.end - 1,
+      nodeStart: node2.start,
+      nodeEnd: node2.end,
+      kind: "pkg-field",
+      linkText: path7
+    }
+  ];
+}
 function stringOrUrl(node2, path7, text5) {
   if (node2?.type === "string") return hit2(node2, path7, text5);
   return hit2(field(node2, "url"), `${path7}.url`, text5);
+}
+function repository(node2, text5) {
+  if (node2?.type === "string") return repositoryHit(node2, "repository", text5);
+  return repositoryHit(field(node2, "url"), "repository.url", text5);
 }
 function personUrl(node2, path7, text5) {
   if (node2?.type !== "string") return hit2(field(node2, "url"), `${path7}.url`, text5);
@@ -74954,7 +74985,7 @@ function extractPackageJson(text5, offset2 = 0) {
   const root2 = new JsonReader(text5).read();
   const hits = [
     ...hit2(field(root2, "homepage"), "homepage", text5),
-    ...stringOrUrl(field(root2, "repository"), "repository", text5),
+    ...repository(field(root2, "repository"), text5),
     ...stringOrUrl(field(root2, "bugs"), "bugs", text5),
     ...personUrl(field(root2, "author"), "author", text5)
   ];
@@ -104495,7 +104526,7 @@ function httpUrl(value, name2) {
 function isRecord(v) {
   return typeof v === "object" && v !== null && !Array.isArray(v);
 }
-function readPullRequest(env, readFile, repository) {
+function readPullRequest(env, readFile, repository2) {
   const path7 = env.GITHUB_EVENT_PATH;
   if (path7 === void 0 || path7 === "") throw new ActionInputError("GITHUB_EVENT_PATH is not set");
   let payload;
@@ -104515,7 +104546,7 @@ function readPullRequest(env, readFile, repository) {
   if (typeof baseSha !== "string" || !COMMIT_SHA2.test(baseSha)) {
     throw new ActionInputError("pull_request.base.sha in the event payload must be 40 or 64 lowercase hex characters");
   }
-  const baseRepo = isRecord(base.repo) && typeof base.repo.full_name === "string" ? base.repo.full_name : repository;
+  const baseRepo = isRecord(base.repo) && typeof base.repo.full_name === "string" ? base.repo.full_name : repository2;
   const head = isRecord(pr.head) ? pr.head : {};
   const headRepo = isRecord(head.repo) && typeof head.repo.full_name === "string" ? head.repo.full_name : null;
   return { number, baseSha, isFork: headRepo === null || headRepo !== baseRepo };

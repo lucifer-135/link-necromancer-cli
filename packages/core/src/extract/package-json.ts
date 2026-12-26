@@ -6,6 +6,11 @@
  * A `git+https://` or `git+http://` value is reported without its `git+`
  * prefix, which stays outside the URL's byte range.
  *
+ * A `repository` written in npm's short form, `owner/repo` or
+ * `github:owner/repo`, is checked as `https://github.com/owner/repo`. The
+ * byte range covers the whole text between the quotes, so a fix replaces it
+ * with a full address.
+ *
  * A dependency in `dependencies`, `devDependencies` or `optionalDependencies`
  * whose value is an http(s) or `git+http(s)` address is reported too, with
  * `execution: "package-install"`: `npm install` downloads it and can run its
@@ -17,6 +22,7 @@
  * then falls back to the bare-URL regex.
  */
 
+import { isOwnerName } from "../exec/github-owner.js";
 import type { RawHit } from "./source.js";
 
 type JsonNode =
@@ -152,10 +158,47 @@ function hit(node: JsonNode | undefined, path: string, text: string): RawHit[] {
   ];
 }
 
+/** npm's short form of a GitHub repository: `owner/repo` or `github:owner/repo`. */
+const REPOSITORY_SHORTHAND_RE = /^(?:github:)?([^/:\s]+)\/([A-Za-z0-9_.-]{1,100})$/;
+
+function githubShorthand(value: string): string | undefined {
+  const m = REPOSITORY_SHORTHAND_RE.exec(value);
+  if (!m) return undefined;
+  const [, owner, repo] = m;
+  if (owner === undefined || repo === undefined || !isOwnerName(owner)) return undefined;
+  if (repo === "." || repo === "..") return undefined;
+  return `https://github.com/${owner}/${repo}`;
+}
+
+/** A repository address, or its short form checked as a GitHub address. */
+function repositoryHit(node: JsonNode | undefined, path: string, text: string): RawHit[] {
+  if (node?.type !== "string") return [];
+  const rawUrl = text.slice(node.start + 1, node.end - 1);
+  const url = rawUrl === node.value ? githubShorthand(rawUrl) : undefined;
+  if (url === undefined) return hit(node, path, text);
+  return [
+    {
+      rawUrl,
+      url,
+      urlStart: node.start + 1,
+      urlEnd: node.end - 1,
+      nodeStart: node.start,
+      nodeEnd: node.end,
+      kind: "pkg-field",
+      linkText: path,
+    },
+  ];
+}
+
 /** A string field, or the `url` of an object field. */
 function stringOrUrl(node: JsonNode | undefined, path: string, text: string): RawHit[] {
   if (node?.type === "string") return hit(node, path, text);
   return hit(field(node, "url"), `${path}.url`, text);
+}
+
+function repository(node: JsonNode | undefined, text: string): RawHit[] {
+  if (node?.type === "string") return repositoryHit(node, "repository", text);
+  return repositoryHit(field(node, "url"), "repository.url", text);
 }
 
 function personUrl(node: JsonNode | undefined, path: string, text: string): RawHit[] {
@@ -205,7 +248,7 @@ export function extractPackageJson(text: string, offset = 0): RawHit[] {
   const root = new JsonReader(text).read();
   const hits: RawHit[] = [
     ...hit(field(root, "homepage"), "homepage", text),
-    ...stringOrUrl(field(root, "repository"), "repository", text),
+    ...repository(field(root, "repository"), text),
     ...stringOrUrl(field(root, "bugs"), "bugs", text),
     ...personUrl(field(root, "author"), "author", text),
   ];

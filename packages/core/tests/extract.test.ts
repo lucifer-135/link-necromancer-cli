@@ -591,6 +591,51 @@ describe("package.json extraction", () => {
     ]);
   });
 
+  it.each([
+    ["owner/repo", "repository", "https://github.com/octocat/this-repo-is-gone", '"octocat/this-repo-is-gone"'],
+    ["github:owner/repo", "repository", "https://github.com/octocat/this-repo-is-gone", '"github:octocat/this-repo-is-gone"'],
+    ["owner/repo as url", "repository.url", "https://github.com/octocat/hello.world", '{ "type": "git", "url": "octocat/hello.world" }'],
+    ["github:owner/repo as url", "repository.url", "https://github.com/octocat/repo_1", '{ "url": "github:octocat/repo_1" }'],
+  ])("checks the short form %s of repository as a GitHub address", async (_name, linkText, url, value) => {
+    const buf = Buffer.from(`{\n  "name": "demo",\n  "repository": ${value}\n}\n`, "utf8");
+    const res = await extractUrlsWithSkipped(buf, "package.json", noBlame, cfg);
+    assertRanges(buf, res.occurrences);
+    expect(res.skipped).toEqual([]);
+    expect(res.occurrences.map((o) => [o.linkText, o.url, o.canonicalUrl, o.kind])).toEqual([
+      [linkText, url, url, "pkg-field"],
+    ]);
+    const raw = /"((?:github:)?octocat\/[^"]+)"/.exec(value)![1];
+    expect(res.occurrences[0]!.rawUrl).toBe(raw);
+  });
+
+  it.each([
+    ["gist:11081aaa281", ["gist:11081aaa281"]],
+    ["gitlab:owner/repo", ["gitlab:owner/repo"]],
+    ["bitbucket:owner/repo", ["bitbucket:owner/repo"]],
+    ["git+ssh://git@github.com/owner/repo.git", ["git+ssh://git@github.com/owner/repo.git"]],
+    ["owner/repo/extra", []],
+    ["features/repo", []],
+    ["just-a-name", []],
+  ])("leaves the repository value %s as it is", async (value, expected) => {
+    const pkg = `{ "repository": "${value}" }\n`;
+    const buf = Buffer.from(pkg, "utf8");
+    const res = await extractUrlsWithSkipped(buf, "package.json", noBlame, cfg);
+    const urls = [...res.occurrences, ...res.skipped.flatMap((f) => f.occurrences)].map((o) => o.url);
+    expect(urls).toEqual(expected);
+  });
+
+  it("does not read the short form in homepage, bugs or funding", async () => {
+    const pkg = `{
+  "homepage": "octocat/site",
+  "bugs": "octocat/issues",
+  "funding": "github:octocat/fund"
+}
+`;
+    const buf = Buffer.from(pkg, "utf8");
+    const res = await extractUrlsWithSkipped(buf, "package.json", noBlame, cfg);
+    expect(res.occurrences.some((o) => o.url.startsWith("https://github.com/"))).toBe(false);
+  });
+
   it("checks the https part of a git+https repository URL", async () => {
     const pkg = `{
   "repository": { "type": "git", "url": "git+https://github.com/owner/repo.git" },
