@@ -47,6 +47,12 @@ export function progressAnnouncement(counts: Record<CounterKey, number>, total: 
   return dead.length > 0 ? `${head} ${dead.join(", ")}.` : head;
 }
 
+export function scanEndAnnouncement(phase: "done" | "cancelled", decided: number, total: number): string {
+  const counted = `${decided.toLocaleString("en-US")} of ${plural(total, "link", "links")}`;
+  if (phase === "done") return `Finished. Checked ${counted}.`;
+  return `Cancelled: ${counted} checked.`;
+}
+
 export function ProgressBar({ decided, total }: { decided: number; total: number }) {
   const pct = total > 0 ? Math.min(100, Math.round((decided / total) * 100)) : 0;
   return (

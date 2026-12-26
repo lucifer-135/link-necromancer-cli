@@ -46,7 +46,7 @@ import { VERDICT_WORDS } from "./icons/VerdictIcon";
 import { LanternMark } from "./icons/LanternMark";
 import { Ledger } from "./Ledger";
 import { savedLabel } from "./LedgerRow";
-import { LiveRegion, ProgressBar, progressAnnouncement } from "./Progress";
+import { LiveRegion, ProgressBar, progressAnnouncement, scanEndAnnouncement } from "./Progress";
 import { scanSteps } from "./ScanSteps";
 import { ShortcutHelp } from "./ShortcutHelp";
 import { NoticeLine, StateNotice, isSlim, type Notice, type NoticeAction, type NoticeHandlers } from "./StateNotice";
@@ -511,9 +511,9 @@ export function ScanScreen({ owner, repo, scansEnabled, message, demo, demoPath,
   useEffect(() => {
     if (lastPhase.current === state.phase) return;
     lastPhase.current = state.phase;
-    const counted = `${prog.decided.toLocaleString("en-US")} of ${prog.total.toLocaleString("en-US")} links`;
-    if (state.phase === "done") announce(`Finished. Checked ${counted}.`);
-    if (state.phase === "cancelled") announce(`Cancelled: ${counted} checked.`);
+    if (state.phase === "done" || state.phase === "cancelled") {
+      announce(scanEndAnnouncement(state.phase, prog.decided, prog.total));
+    }
   }, [state.phase, prog.decided, prog.total, announce]);
 
   useEffect(() => {
