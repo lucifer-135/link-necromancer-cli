@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * The repository URL field and "Scan" button (Requirements 1.4, 1.5, 19.3).
+ * The repository URL field and "Scan" button.
  * A valid URL navigates to `/scan/<owner>/<repo>`; an invalid one keeps the
  * user here with an inline error tied to the field and sends no request.
  * When scans are off, "Scan" is disabled and the server-config message shows

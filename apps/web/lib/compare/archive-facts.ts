@@ -1,6 +1,6 @@
 /**
  * Whether the screen may say "No record that this page ever existed."
- * (Requirement 8.5). Only proof produces the sentence: a dead verdict plus
+ * Only proof produces the sentence: a dead verdict plus
  * either the core archive-history flag or a successful Wayback query that
  * returned no capture. A failed or rate-limited query never does.
  */

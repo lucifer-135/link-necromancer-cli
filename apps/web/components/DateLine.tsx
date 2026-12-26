@@ -1,5 +1,5 @@
 /**
- * The date line (Requirement 6): proven moments in the link's life as an
+ * The date line: proven moments in the link's life as an
  * ordered list of <time> elements. From 768 px the moments sit on one rule
  * (a CSS border) with gaps proportional to the time between them; narrower,
  * they stack along a vertical rule. Moments on one day share an item.

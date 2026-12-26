@@ -100,5 +100,5 @@ The tests render with `react-dom/server` and cover focus and keyboard logic as p
 - The fade on text that is no longer on the page plays once when a comparison opens, and not at all with reduced motion set.
 - 320 px wide and 200% zoom: no sideways scrolling of page content; long URLs wrap.
 - Five-second test: show the landing page to someone new for five seconds, then ask what the tool does.
-- First-row timing (Requirement 3.9): on a warm deployment, scan a repository with at most 50 scannable files and time from pressing Scan to the first decided ledger row. The target is under 10 s.
+- First-row timing: on a warm deployment, scan a repository with at most 50 scannable files and time from pressing Scan to the first decided ledger row. The target is under 10 s.
 - Repository field: submitting an address that is rejected moves focus back to the repository field, with the error announced.

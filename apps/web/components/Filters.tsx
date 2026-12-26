@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * The file filter (Requirement 4.6). From 640 px it sits inline in the
+ * The file filter. From 640 px it sits inline in the
  * header; below 640 px a "Filters" button opens it in a sheet (a native modal
  * <dialog>, so focus stays inside and Escape closes it). Children, such as
  * the counters, are repeated in the sheet.

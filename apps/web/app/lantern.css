@@ -1,7 +1,6 @@
 /*
- * The wall, the figure and the lantern's light (design, The wall, the light
- * and the figure). This is the one file that draws a light: each page has
- * one light source, and nothing else glows. tests/theme.test.ts reads it.
+ * The wall, the figure and the lantern's light. This is the one file that
+ * draws a light: each page has one light source, and nothing else glows. tests/theme.test.ts reads it.
  *
  * Stacking: the wall (-3), the figure (-2) and the dark layer with its hole
  * of light (-1) sit under the page's own blocks, which paint after them in

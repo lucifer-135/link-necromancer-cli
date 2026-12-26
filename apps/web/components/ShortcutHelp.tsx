@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * The shortcut list dialog opened with `?` (design, Keyboard). A native modal
+ * The shortcut list dialog opened with `?`. A native modal
  * <dialog>: the browser traps focus and Escape closes it; the scan screen
  * returns focus to the opener through `onClose`.
  */

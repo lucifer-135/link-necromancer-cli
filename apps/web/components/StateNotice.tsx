@@ -1,6 +1,5 @@
 /**
- * Every page state in plain words, with the action that fits
- * (Requirements 12.4, 12.5, 13.4, 13.6, 14.1–14.7, 19.3). A scan whose only
+ * Every page state in plain words, with the action that fits. A scan whose only
  * open point is links not compared with the archive is not partial: it gets
  * the calm "all-checked" notice. Notices are not live
  * regions; the scan screen announces changes through its one live region.
@@ -49,7 +48,7 @@ export interface NoticeHandlers {
   onScanAnother?: () => void;
 }
 
-/** The file types the plan reads (design, Plan route, step 5). */
+/** The file types the plan reads. */
 export const SCANNED_TYPES = [".md", ".mdx", ".markdown", ".html", ".htm", ".txt", ".rst", ".adoc", ".asciidoc", "package.json"];
 
 function n(count: number): string {

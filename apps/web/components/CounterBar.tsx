@@ -1,5 +1,5 @@
 /**
- * Header counters (Requirement 4.5): six equal counters in one row, one per
+ * Header counters: six equal counters in one row, one per
  * verdict, each a 48 px icon, the number in Jacquard 24 at 48 px in the
  * verdict colour and the name under it. Each toggles a ledger filter;
  * `aria-pressed` and a border carry the state, not colour alone. Unchecked

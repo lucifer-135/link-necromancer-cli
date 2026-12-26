@@ -10,7 +10,7 @@ async function lint(file: string, ignore: boolean) {
   return eslint.lintFiles([file]);
 }
 
-describe("ESLint bans HTML injection in apps/web (Requirement 11.3)", () => {
+describe("ESLint bans HTML injection in apps/web", () => {
   it("reports dangerouslySetInnerHTML, innerHTML =, outerHTML = and insertAdjacentHTML", async () => {
     const [result] = await lint(fixture, false);
     const banned = result.messages.filter((m) => m.ruleId === "no-restricted-syntax");
