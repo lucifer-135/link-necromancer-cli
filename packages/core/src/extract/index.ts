@@ -39,8 +39,11 @@ export interface ExtractionResult {
 
 type FileType = "markdown" | "mdx" | "html" | "package-json" | "workflow" | "asciidoc" | "text";
 
-/** GitHub Actions workflow files: `.github/workflows/*.yml` or `*.yaml`. */
-const WORKFLOW_RE = /(?:^|\/)\.github\/workflows\/[^/]+\.ya?ml$/i;
+/**
+ * GitHub Actions workflow files, `.github/workflows/*.yml` or `*.yaml`, and
+ * composite actions, `action.yml` or `action.yaml` in any folder.
+ */
+const WORKFLOW_RE = /(?:^|\/)(?:\.github\/workflows\/[^/]+|action)\.ya?ml$/i;
 
 /** POSIX path with forward slashes and no leading `./`. */
 export function toPosixPath(filePath: string): string {
