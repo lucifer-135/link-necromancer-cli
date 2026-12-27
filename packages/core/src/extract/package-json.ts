@@ -205,11 +205,20 @@ function personUrl(node: JsonNode | undefined, path: string, text: string): RawH
   if (node?.type !== "string") return hit(field(node, "url"), `${path}.url`, text);
   // Use the source token for offsets: JSON escapes can shorten the decoded name.
   const token = text.slice(node.start + 1, node.end - 1).trimEnd();
-  const start = token.lastIndexOf("(") + 1;
-  if (start === 0 || !token.endsWith(")")) return [];
+  if (!token.endsWith(")")) return [];
+  // Match the final closing parenthesis, skipping balanced pairs inside the URL.
+  let depth = 1;
+  let start = token.length - 1;
+  while (start > 0 && depth > 0) {
+    const ch = token[--start];
+    if (ch === ")") depth++;
+    else if (ch === "(") depth--;
+  }
+  if (depth !== 0) return [];
+  start++;
   const rawUrl = token.slice(start, -1);
   const url: string = JSON.parse(`"${rawUrl}"`);
-  if (!/^https?:\/\/[^\s)]+$/i.test(url)) return [];
+  if (!/^https?:\/\/[^\s]+$/i.test(url)) return [];
   return [{
     rawUrl,
     url,

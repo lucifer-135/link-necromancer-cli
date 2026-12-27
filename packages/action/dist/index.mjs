@@ -44662,6 +44662,15 @@ function matchCargo(args, out) {
     }
   }
 }
+function matchDeno(args, out) {
+  const sub = firstOperand(args, 0);
+  const name2 = wordAt(args, sub);
+  if (sub === -1 || name2 !== "run" && name2 !== "install") return;
+  const script = args[firstOperand(args, sub + 1)];
+  if (isWord(script) && script.clean && isHttpUrl(script.value)) {
+    out.push({ word: script, offset: 0, length: script.value.length, url: script.value, execution: "package-install" });
+  }
+}
 function matchKubectl(args, out) {
   const sub = firstOperand(args, 0);
   const name2 = wordAt(args, sub);
@@ -44764,6 +44773,7 @@ function matchStage(name2, args, out) {
   } else if (name2 === "uv") {
     if (wordAt(args, firstOperand(args, 0)) === "pip") matchPipInstall(args.slice(firstOperand(args, 0) + 1), out);
   } else if (name2 === "cargo") matchCargo(args, out);
+  else if (name2 === "deno") matchDeno(args, out);
   else if (name2 === "go") matchGo(args, out);
   else if (name2 === "kubectl") matchKubectl(args, out);
   else if (name2 === "dnf" || name2 === "yum" || name2 === "rpm") matchRpmInstall(name2, args, out);
@@ -74996,11 +75006,19 @@ function repository(node2, text5) {
 function personUrl(node2, path7, text5) {
   if (node2?.type !== "string") return hit2(field(node2, "url"), `${path7}.url`, text5);
   const token = text5.slice(node2.start + 1, node2.end - 1).trimEnd();
-  const start2 = token.lastIndexOf("(") + 1;
-  if (start2 === 0 || !token.endsWith(")")) return [];
+  if (!token.endsWith(")")) return [];
+  let depth = 1;
+  let start2 = token.length - 1;
+  while (start2 > 0 && depth > 0) {
+    const ch = token[--start2];
+    if (ch === ")") depth++;
+    else if (ch === "(") depth--;
+  }
+  if (depth !== 0) return [];
+  start2++;
   const rawUrl = token.slice(start2, -1);
   const url = JSON.parse(`"${rawUrl}"`);
-  if (!/^https?:\/\/[^\s)]+$/i.test(url)) return [];
+  if (!/^https?:\/\/[^\s]+$/i.test(url)) return [];
   return [{
     rawUrl,
     url,
@@ -95835,7 +95853,7 @@ function timeoutSignal(options) {
 }
 
 // ../core/src/check/http-check.ts
-var CORE_VERSION = "1.0.9";
+var CORE_VERSION = "1.0.11";
 var DEFAULT_USER_AGENT = `LinkNecromancer/${CORE_VERSION}`;
 var DEFAULT_TIMEOUT_MS2 = 1e4;
 var MAX_BODY_BYTES = 2 * 1024 * 1024;
