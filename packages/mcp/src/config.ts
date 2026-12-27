@@ -101,7 +101,7 @@ export async function loadWorkspaceConfig(root: string): Promise<ResolvedNecroCo
   try {
     config = validateConfig(pick(parsed));
   } catch (err) {
-    if (err instanceof NecroError) throw new ToolError("CONFIG_INVALID", err.message);
+    if (err instanceof NecroError) throw invalid(err.message.replace(/^Invalid config: /, ""));
     throw err;
   }
   return withMcpCaps(resolveConfig(config));
