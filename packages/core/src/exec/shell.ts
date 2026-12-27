@@ -673,7 +673,6 @@ function matchCargo(args: Item[], out: Found[]): void {
   }
 }
 
-/** `kubectl apply` and `kubectl create` download a manifest given with `-f` and install what it describes. */
 /** `deno run` and `deno install` download the script at an address, and `deno run` starts it. */
 function matchDeno(args: Item[], out: Found[]): void {
   const sub = firstOperand(args, 0);
@@ -685,6 +684,7 @@ function matchDeno(args: Item[], out: Found[]): void {
   }
 }
 
+/** `kubectl apply` and `kubectl create` download a manifest given with `-f` and install what it describes. */
 function matchKubectl(args: Item[], out: Found[]): void {
   const sub = firstOperand(args, 0);
   const name = wordAt(args, sub);
