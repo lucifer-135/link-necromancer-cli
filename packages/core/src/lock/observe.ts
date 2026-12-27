@@ -1,5 +1,5 @@
 /**
- * One fresh observation of a page for `links.lock` (R1.2–R1.4, R1.7, R1.8).
+ * One fresh observation of a page for `links.lock`.
  *
  * 1. The classifier checks the URL with the link date: DNS, HTTP, soft-404,
  *    parked, re-registration and, with `archive` and a known `linkedAt`, the

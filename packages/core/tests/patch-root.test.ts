@@ -1,6 +1,6 @@
 /**
- * applyFixes with a root directory (cli-and-action C1) and the applied-fix
- * list (C4). The patcher writes only regular files inside `rootDir`, never
+ * applyFixes with a root directory and the applied-fix
+ * list. The patcher writes only regular files inside `rootDir`, never
  * through a symbolic link, and lists every URL replacement it writes.
  */
 

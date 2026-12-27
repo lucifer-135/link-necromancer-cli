@@ -41498,7 +41498,7 @@ var NAMESPACE_AVAILABLE_CONFIDENCE = 0.6;
 
 // ../core/src/check/precedence.ts
 var REASON_PRIORITY = [
-  // vampire (R1.9)
+  // vampire
   "domain-available",
   "parked",
   "hostile-redirect",
@@ -44561,12 +44561,27 @@ function isDashC(v) {
   }
   return true;
 }
+function isInlineCodeOption(name2, v) {
+  if (SH_FAMILY.has(name2)) return isDashC(v);
+  if (v.startsWith("--")) {
+    const eq = v.indexOf("=");
+    return LONG_CODE_OPTIONS.has(eq === -1 ? v : v.slice(0, eq));
+  }
+  if (v.length < 2 || v.length > 10 || v.charCodeAt(0) !== 45) return false;
+  const letters = codeOptionLetters(name2).replace("m", "");
+  for (let i2 = 1; i2 < v.length; i2++) {
+    const c = v.charCodeAt(i2);
+    if (!(c >= 97 && c <= 122 || c >= 65 && c <= 90)) return false;
+  }
+  for (let i2 = 1; i2 < v.length; i2++) if (letters.includes(v.charAt(i2))) return true;
+  return false;
+}
 function matchSubstitution(name2, args, out) {
   if (SHELLS.has(name2)) {
     let sawC = false;
     for (const a of args) {
       if (isWord(a)) {
-        if (isDashC(a.value)) sawC = true;
+        if (isInlineCodeOption(name2, a.value)) sawC = true;
       } else if (a.kind === "<(" || a.kind === "$(" && sawC) {
         downloadsIn(a, out);
       }
@@ -44687,6 +44702,21 @@ function matchGo(args, out) {
     }
   }
 }
+var RPM_INSTALL_SHORT = /^-[iUF][A-Za-z]*$/;
+var RPM_INSTALL_LONG = /* @__PURE__ */ new Set(["--install", "--upgrade", "--freshen"]);
+function matchRpmInstall(name2, args, out) {
+  let from;
+  if (name2 === "rpm") {
+    const first = args[0];
+    if (!isWord(first) || !(RPM_INSTALL_SHORT.test(first.value) || RPM_INSTALL_LONG.has(first.value))) return;
+    from = 1;
+  } else {
+    const sub = firstOperand(args, 0);
+    if (sub === -1 || wordAt(args, sub) !== "install") return;
+    from = sub + 1;
+  }
+  urlArgs(args.slice(from), "package-install", out);
+}
 var SH_FAMILY = /* @__PURE__ */ new Set(["sh", "bash", "zsh", "dash", "ksh", "fish"]);
 function codeOptionLetters(name2) {
   if (SH_FAMILY.has(name2)) return "c";
@@ -44719,7 +44749,21 @@ function runsStdin(name2, args) {
   }
   return true;
 }
+var POWERSHELL_COMMAND_OPTIONS = /* @__PURE__ */ new Set(["-c", "-command"]);
+function matchPowerShell(args, out) {
+  for (let i2 = 0; i2 < args.length - 1; i2++) {
+    const a = args[i2];
+    if (!isWord(a) || !POWERSHELL_COMMAND_OPTIONS.has(a.value.toLowerCase())) continue;
+    const code5 = args[i2 + 1];
+    if (!isWord(code5) || !code5.clean) return;
+    for (const m of findCodeRuns(code5.value, "inline-code")) {
+      out.push({ word: code5, offset: m.start, length: m.end - m.start, url: m.url, execution: m.execution });
+    }
+    return;
+  }
+}
 function matchStage(name2, args, out) {
+  if (name2 === "powershell" || name2 === "pwsh") matchPowerShell(args, out);
   matchSubstitution(name2, args, out);
   if (name2 === "git") matchGit(args, out);
   else if (JS_PACKAGE_MANAGERS.has(name2)) matchJsInstall(args, out);
@@ -44732,6 +44776,7 @@ function matchStage(name2, args, out) {
   else if (name2 === "deno") matchDeno(args, out);
   else if (name2 === "go") matchGo(args, out);
   else if (name2 === "kubectl") matchKubectl(args, out);
+  else if (name2 === "dnf" || name2 === "yum" || name2 === "rpm") matchRpmInstall(name2, args, out);
 }
 function matchCommand(cmd, out) {
   const parsed = cmd.map((st) => commandOf(st));
@@ -95800,7 +95845,7 @@ function timeoutSignal(options) {
 }
 
 // ../core/src/check/http-check.ts
-var CORE_VERSION = "1.0.9";
+var CORE_VERSION = "1.0.10";
 var DEFAULT_USER_AGENT = `LinkNecromancer/${CORE_VERSION}`;
 var DEFAULT_TIMEOUT_MS2 = 1e4;
 var MAX_BODY_BYTES = 2 * 1024 * 1024;
@@ -103881,7 +103926,7 @@ var MAX_CONFIG_BYTES = 64 * 1024;
 var DEFAULT_INCLUDE = Object.freeze([
   "**/*.{md,markdown,mdx,html,htm}",
   "**/package.json",
-  // Workflow files hold `uses:` lines, which run code (unbreakable-links R7.1).
+  // Workflow files hold `uses:` lines, which run code.
   ".github/workflows/*.{yml,yaml}"
 ]);
 var DEFAULT_EXCLUDE = Object.freeze(["**/node_modules/**", "**/.git/**", ".necromancer/**"]);
@@ -104429,7 +104474,7 @@ var RESURRECTION_MARKER = "<!-- link-necromancer:resurrection -->";
 var MAX_REVIEW = 50;
 var DEAD2 = /* @__PURE__ */ new Set(["vampire", "ghost", "zombie", "wanderer"]);
 function resurrectionTitle(n) {
-  return `Resurrection: ${n} links restored`;
+  return `Resurrection: ${n} ${n === 1 ? "link" : "links"} restored`;
 }
 function wasApplied(f, applied) {
   return f.occurrences.some(

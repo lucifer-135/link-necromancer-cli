@@ -1,5 +1,5 @@
 /**
- * Markdown code that runs code (core change C2, unbreakable-links R7.2).
+ * Markdown code that runs code.
  *
  * Fenced code blocks with a shell or empty info string, and inline code
  * spans, are passed to the lexical detector `findCodeRuns`. Matches are
@@ -7,7 +7,7 @@
  * indentation or block-quote markers of the source, so each match is mapped
  * back to the source and kept only when the source text at that position
  * is exactly the URL as written. URLs in code that match no pattern stay
- * unextracted (R7.6).
+ * unextracted.
  */
 
 import { findCodeRuns, isShellInfoString } from "../exec/shell.js";

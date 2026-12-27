@@ -1,5 +1,5 @@
 /**
- * The saved result for the demo repository (Requirement 13): its file format,
+ * The saved result for the demo repository: its file format,
  * a hand-written validator, the featured comparison for the landing page and
  * the hooks the controller uses to fall back on saved data.
  */

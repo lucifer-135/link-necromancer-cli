@@ -1,5 +1,5 @@
 /**
- * Unified diff patch formatter (R13.4, R13.5).
+ * Unified diff patch formatter.
  *
  * The patch is a preview of `applyFixes`: it takes the edits from
  * `planByteEdits` in src/patch/plan.ts (what `planFileEdits` returns), so it uses the same fix selection (only

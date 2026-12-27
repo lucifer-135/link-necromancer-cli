@@ -1,6 +1,6 @@
 /**
- * The scannable-file rule shared by the CLI, the MCP server and the web app
- * (web-graveyard core change 6). Browser-safe: no Node built-ins.
+ * The scannable-file rule shared by the CLI, the MCP server and the web app.
+ * Browser-safe: no Node built-ins.
  */
 
 const SCANNABLE_EXTENSIONS: ReadonlySet<string> = new Set([
@@ -15,7 +15,7 @@ const SCANNABLE_EXTENSIONS: ReadonlySet<string> = new Set([
   ".asciidoc",
 ]);
 
-/** GitHub Actions workflow files, whose `uses:` lines run code (unbreakable-links R7.1). */
+/** GitHub Actions workflow files, whose `uses:` lines run code. */
 const WORKFLOW = /(?:^|\/)\.github\/workflows\/[^/]+\.ya?ml$/i;
 
 /**

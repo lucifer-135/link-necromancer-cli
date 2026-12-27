@@ -1,6 +1,6 @@
 /**
  * Regex fallback extractor for text files that are not Markdown, MDX, HTML or
- * package.json. Occurrences are `bare-url`: reported, never auto-fixed (R2.4).
+ * package.json. Occurrences are `bare-url`: reported, never auto-fixed.
  */
 
 import type { CharRange, RawHit } from "./source.js";
@@ -41,14 +41,14 @@ export function trimBareUrl(candidate: string): string {
 
 /**
  * A bare address ends before `][`: in `[https://a.dev/faq][FAQ]` the
- * address is followed by a reference-style link label (R2.11).
+ * address is followed by a reference-style link label.
  */
 export function cutAtReferenceBracket(candidate: string): string {
   const idx = candidate.indexOf("][");
   return idx === -1 ? candidate : candidate.slice(0, idx);
 }
 
-/** True when a `rel` value names a connection hint: `preconnect` or `dns-prefetch` (R2.12). */
+/** True when a `rel` value names a connection hint: `preconnect` or `dns-prefetch`. */
 export function isConnectionHintRel(rel: string): boolean {
   return rel
     .toLowerCase()

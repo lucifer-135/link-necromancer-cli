@@ -1,5 +1,5 @@
 /**
- * History_Check (core change C6, unbreakable-links R10): for dead findings,
+ * History_Check: for dead findings,
  * ask the Wayback Machine whether it ever captured the URL, at any time and
  * with any status.
  *
@@ -8,7 +8,7 @@
  *   code-running findings first). None when `seance.enabled` is false.
  * - Only a query that resolves with no capture gives `never-captured`; one
  *   capture gives `captured`. A throw (rate limit, 5xx, timeout, parse
- *   error, blocked URL) or an abort gives nothing (R10.3).
+ *   error, blocked URL) or an abort gives nothing.
  *
  * The production Wayback client takes the web.archive.org slot itself, so
  * the queries are not wrapped in the scheduler (that would deadlock).

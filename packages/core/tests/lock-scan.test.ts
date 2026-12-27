@@ -1,5 +1,5 @@
 /**
- * Lock drift in scan (core change C7; unbreakable-links task 6).
+ * Lock drift in scan.
  */
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";

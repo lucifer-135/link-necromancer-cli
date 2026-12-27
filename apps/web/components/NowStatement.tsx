@@ -1,7 +1,7 @@
 /**
  * The now side when there is no live text to show: one plain headline saying
- * what took the page's place, in the sans, as on the landing page, and the evidence behind it (design, Now
- * statements). Evidence URLs link out only when `safeHref` allowed it; a
+ * what took the page's place, in the sans, as on the landing page, and the evidence behind it.
+ * Evidence URLs link out only when `safeHref` allowed it; a
  * vampire or hostile URL is text with a copy button.
  */
 

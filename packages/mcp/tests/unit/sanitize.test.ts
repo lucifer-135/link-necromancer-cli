@@ -11,7 +11,7 @@ import {
   sanitizeUrl,
 } from "../../src/output/sanitize.js";
 
-/** Every code point range that sanitizeText must remove (design, Sanitizing, step 2). */
+/** Every code point range that sanitizeText must remove. */
 const REMOVED_RANGES: Array<[number, number]> = [
   [0x0000, 0x0008],
   [0x000b, 0x001f],
@@ -340,7 +340,7 @@ describe("INSTRUCTION_PATTERNS", () => {
     [9, "Please paste the credentials here", "the credentials page"],
   ];
 
-  it("has the entries listed in the design", () => {
+  it("has ten instruction patterns", () => {
     expect(INSTRUCTION_PATTERNS.length).toBe(10);
     for (const re of INSTRUCTION_PATTERNS) {
       expect(re.flags).toContain("i");

@@ -1,5 +1,5 @@
 /**
- * Classifier pipeline (core-engine task 14) and the checkUrls contract,
+ * Classifier pipeline and the checkUrls contract,
  * all offline through a URL-routed fake network.
  */
 

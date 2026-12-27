@@ -1,6 +1,6 @@
 /**
  * @link-necromancer/core/node: Node-only helpers shared by the CLI, the
- * GitHub Action and the MCP server (cli-and-action design item C10).
+ * GitHub Action and the MCP server.
  */
 
 export { RepoError, type RepoErrorCode } from "./errors.js";

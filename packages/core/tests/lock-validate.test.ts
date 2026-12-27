@@ -150,7 +150,7 @@ describe("parseLock: valid input", () => {
     expect(isCanonical(bom, parseLock(bom, NOW))).toBe(false);
   });
 
-  it("exposes the limits from the design", () => {
+  it("exposes the lock limits", () => {
     expect(LOCK_LIMITS).toEqual({
       maxBytes: 16 * 1024 * 1024,
       maxEntries: 10_000,
@@ -379,7 +379,7 @@ describe("parseLock: hostile input", () => {
   });
 });
 
-/** Independent re-check of R6.2 and R6.3 on a parsed lock. */
+/** Independent re-check of the limits and entry rules of a parsed lock. */
 function assertLockInvariants(lock: LockFile): void {
   const minMs = MIN_LOCK_DATE.getTime();
   const maxMs = NOW.getTime() + 24 * 60 * 60 * 1000;

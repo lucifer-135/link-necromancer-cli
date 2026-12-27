@@ -25,7 +25,9 @@ describe("StateNotice", () => {
   it("empty: no links with the file types scanned", () => {
     const html = render({ kind: "empty", files: 7 });
     expect(html).toContain("No links found in 7 files");
-    for (const ext of [".md", ".mdx", ".html", ".rst", ".adoc", ".asciidoc", "package.json"]) expect(html).toContain(ext);
+    for (const ext of [".md", ".mdx", ".html", ".rst", ".adoc", ".asciidoc", "package.json", ".github/workflows/*.yml", ".github/workflows/*.yaml"]) {
+      expect(html).toContain(ext);
+    }
   });
 
   it("all-alive and filtered-empty", () => {

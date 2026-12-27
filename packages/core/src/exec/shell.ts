@@ -1,6 +1,6 @@
 /**
- * Lexical detector for shell commands that run or install code from a URL
- * (unbreakable-links R7). It never executes, evaluates or expands anything.
+ * Lexical detector for shell commands that run or install code from a URL.
+ * It never executes, evaluates or expands anything.
  *
  * The input is untrusted and can be large, so the work is done by a small
  * hand-written tokenizer: one pass to join line continuations, one pass to
@@ -581,12 +581,33 @@ function isDashC(v: string): boolean {
   return true;
 }
 
+/**
+ * True for an option that makes `name` run the next argument as code: `-c`
+ * for the shells and Python, `-e` for Ruby, Perl and Node.js, `-r` for PHP,
+ * and `--eval` or `--run`. Python's `-m` takes a module name, not code.
+ */
+function isInlineCodeOption(name: string, v: string): boolean {
+  if (SH_FAMILY.has(name)) return isDashC(v);
+  if (v.startsWith("--")) {
+    const eq = v.indexOf("=");
+    return LONG_CODE_OPTIONS.has(eq === -1 ? v : v.slice(0, eq));
+  }
+  if (v.length < 2 || v.length > 10 || v.charCodeAt(0) !== 45) return false;
+  const letters = codeOptionLetters(name).replace("m", "");
+  for (let i = 1; i < v.length; i++) {
+    const c = v.charCodeAt(i);
+    if (!((c >= 97 && c <= 122) || (c >= 65 && c <= 90))) return false;
+  }
+  for (let i = 1; i < v.length; i++) if (letters.includes(v.charAt(i))) return true;
+  return false;
+}
+
 function matchSubstitution(name: string, args: Item[], out: Found[]): void {
   if (SHELLS.has(name)) {
     let sawC = false;
     for (const a of args) {
       if (isWord(a)) {
-        if (isDashC(a.value)) sawC = true;
+        if (isInlineCodeOption(name, a.value)) sawC = true;
       } else if (a.kind === "<(" || (a.kind === "$(" && sawC)) {
         downloadsIn(a, out);
       }
@@ -718,6 +739,25 @@ function matchGo(args: Item[], out: Found[]): void {
   }
 }
 
+/** `rpm` options that install or update a package; short options may be bundled, as in `-ivh`. */
+const RPM_INSTALL_SHORT = /^-[iUF][A-Za-z]*$/;
+const RPM_INSTALL_LONG: ReadonlySet<string> = new Set(["--install", "--upgrade", "--freshen"]);
+
+/** `dnf install`, `yum install` and `rpm -i` install the `.rpm` file at an address. */
+function matchRpmInstall(name: string, args: Item[], out: Found[]): void {
+  let from: number;
+  if (name === "rpm") {
+    const first = args[0];
+    if (!isWord(first) || !(RPM_INSTALL_SHORT.test(first.value) || RPM_INSTALL_LONG.has(first.value))) return;
+    from = 1;
+  } else {
+    const sub = firstOperand(args, 0);
+    if (sub === -1 || wordAt(args, sub) !== "install") return;
+    from = sub + 1;
+  }
+  urlArgs(args.slice(from), "package-install", out);
+}
+
 const SH_FAMILY: ReadonlySet<string> = new Set(["sh", "bash", "zsh", "dash", "ksh", "fish"]);
 
 /** Option letters that make an interpreter run code given on the command line. */
@@ -762,7 +802,29 @@ function runsStdin(name: string, args: Item[]): boolean {
   return true;
 }
 
+/** PowerShell's options for a command given as text; it ignores upper and lower case. */
+const POWERSHELL_COMMAND_OPTIONS: ReadonlySet<string> = new Set(["-c", "-command"]);
+
+/**
+ * `powershell -c "irm … | iex"` and `pwsh -c "…"`: the command text after
+ * `-c` or `-Command` is searched like a line of its own, and each match keeps
+ * its place inside that word.
+ */
+function matchPowerShell(args: Item[], out: Found[]): void {
+  for (let i = 0; i < args.length - 1; i++) {
+    const a = args[i];
+    if (!isWord(a) || !POWERSHELL_COMMAND_OPTIONS.has(a.value.toLowerCase())) continue;
+    const code = args[i + 1];
+    if (!isWord(code) || !code.clean) return;
+    for (const m of findCodeRuns(code.value, "inline-code")) {
+      out.push({ word: code, offset: m.start, length: m.end - m.start, url: m.url, execution: m.execution });
+    }
+    return;
+  }
+}
+
 function matchStage(name: string, args: Item[], out: Found[]): void {
+  if (name === "powershell" || name === "pwsh") matchPowerShell(args, out);
   matchSubstitution(name, args, out);
   if (name === "git") matchGit(args, out);
   else if (JS_PACKAGE_MANAGERS.has(name)) matchJsInstall(args, out);
@@ -775,6 +837,7 @@ function matchStage(name: string, args: Item[], out: Found[]): void {
   else if (name === "deno") matchDeno(args, out);
   else if (name === "go") matchGo(args, out);
   else if (name === "kubectl") matchKubectl(args, out);
+  else if (name === "dnf" || name === "yum" || name === "rpm") matchRpmInstall(name, args, out);
 }
 
 function matchCommand(cmd: Command, out: Found[]): void {

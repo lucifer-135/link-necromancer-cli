@@ -1,6 +1,6 @@
 /**
  * Tests for src/node/files.ts: path containment, contained reads and file
- * selection (correctness property 9 of the cli-and-action design).
+ * selection.
  */
 
 import { execFileSync } from "node:child_process";

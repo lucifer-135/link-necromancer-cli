@@ -3,7 +3,7 @@
  * plus the `formatReport` dispatcher and the `shouldFail` CI signal.
  * All formatters are synchronous and perform no network access. Nothing
  * here uses a Node built-in, so `@link-necromancer/core/pure` exports them
- * for the browser (web-graveyard core change 2).
+ * for the browser.
  */
 
 import { NecroError, type NecroConfig, type ReportFormat } from "../config.js";

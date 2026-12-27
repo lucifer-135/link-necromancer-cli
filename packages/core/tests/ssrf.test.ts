@@ -152,7 +152,7 @@ describe("checkIp — public routable IPs (should pass)", () => {
     expect(checkIp("100.128.0.0")).toBe(true));
 });
 
-describe("checkIp — property: all blocked-range addresses are rejected (R14.10)", () => {
+describe("checkIp — property: all blocked-range addresses are rejected", () => {
   /**
    * Arbitraries for each blocked IPv4 range.
    */

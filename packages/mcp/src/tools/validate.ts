@@ -1,5 +1,5 @@
 /**
- * Argument validation for the four tools (requirements R6.5, R7.2, R10.1-R10.3).
+ * Argument validation for the four tools.
  *
  * Pure: no file system, Git or network access, so it can run before any side
  * effect. Every failure is ToolError('INVALID_ARGUMENT', '<field>: <rule>').
