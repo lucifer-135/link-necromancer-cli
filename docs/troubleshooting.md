@@ -1,31 +1,53 @@
 # Troubleshooting
 
-This guide covers common problems when using link-necromancer-cli to find links that were hijacked or now show different content, and to recover the original page where possible.
+This page covers problems you may see when running Link Necromancer on your own files. A link can still load and be wrong, for example when a domain changes hands or a page is replaced, so check the verdict and its evidence rather than only whether the page opens. See [verdicts and reason codes](verdicts.md) for what each verdict means.
 
-## Installation or command lookup fails
+## The command does not run
 
-Confirm that Node.js and pnpm are installed and available on your `PATH`. From the repository root, install workspace dependencies with pnpm and check `package.json` for the available scripts. Open a new terminal after changing your `PATH`.
+You need Node 24. You do not need pnpm or a copy of this repository to use the tool:
+
+```sh
+npx link-necromancer@latest scan
+```
+
+If that fails, check `node --version` first. pnpm is only for contributors, and [CONTRIBUTING.md](../CONTRIBUTING.md) covers that setup.
 
 ## Configuration is not loaded
 
-Check that `necromancer.config.json` is valid JSON and that you are running the command from the directory the tool expects. Compare your file with the examples in the repository. Watch for trailing commas, unquoted keys, and paths that are relative to a different working directory.
+`necro` reads `necromancer.config.json` from the current folder, so run it from the folder that holds that file. If the config is invalid, the command exits with code 2. See the "Config file" section of the [CLI reference](../packages/cli/README.md) for the settings it accepts.
+
+To skip links on purpose, use the `ignore` list in `necromancer.config.json`. Each entry is a substring of the address, and matching links are skipped quietly.
+
+## Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| `0` | Pass. |
+| `1` | For `scan` or `check`, a finding met the failure threshold. For `lock --check`, the lock has a problem. For `lock --update`, at least one page could not be observed again. |
+| `2` | An error, such as bad usage, an invalid config, an invalid `links.lock` or baseline, a git error, or a path outside the current folder. |
+
+Exit code 1 means the run worked and found something to act on. Exit code 2 means the run itself could not complete as asked, so fix the usage, config or lock problem first.
+
+For machine readable output, use `--format json`, for example `npx link-necromancer@latest scan --format json`. It prints a JSON array with one entry for each finding.
 
 ## A link cannot be fetched
 
-Confirm that the URL is complete and reachable from your network. Check DNS, TLS certificates, proxy settings, and whether the site blocks automated requests or requires authentication. Try the URL in a browser or with a simple HTTP client to separate network problems from tool problems.
+A link that cannot be fetched is `unknown` and is listed under `COULD NOT DECIDE`. It is not counted as dead. Check that the address is complete, that you are online, and whether the site blocks automated requests or needs authentication. Re-run the scan once before treating the result as settled, since a temporary network problem can cause this.
+
+## Results look stale
+
+Fetch results are cached for 24 hours by default. If a page has changed since the last run and the report still shows the old result, set `cache.ttlHours` to `0` in `necromancer.config.json` to turn the cache off for a fresh run. The cache is stored outside your repository, so deleting files in the repository will not clear it.
 
 ## A changed page is not detected
 
-Confirm that the expected original content or lock data is present and current. Dynamic pages, consent screens, regional variants, and A/B tests can change output without a hijack. Test with a small fixture from the `fixtures` directory, then compare the live result with the stored expectation.
+Drift comparison needs a Wayback capture or an entry in `links.lock`, which `necro lock` writes. `links.lock` records the expected state of checked links so later runs can tell what changed. Commit it with your project, review changes to it in pull requests, and do not edit it by hand unless you know why.
 
-## The original page cannot be recovered
+If `links.lock` reports drift, open the original and current pages side by side and check the title, author and main content, not just whether the page loads. Review any suggested replacement before applying it, because the closest match is not always the right one for your documentation.
 
-Recovery depends on an available archived or otherwise preserved copy. If no copy exists, or access to it is blocked, the tool can report the change but may not be able to restore the content. Keep the reported URL and evidence so the link can be replaced manually.
+## Private repositories and private links
 
-## Tests fail locally
-
-Install dependencies from a clean state and run the failing test on its own. Check whether the test needs network access or a fixture that has changed. If the failure also happens on an unchanged checkout, report the command and full output.
+Do not paste private links, tokens or authenticated addresses into a public issue. If a link needs authentication, the tool may only see a sign-in page, so treat that result with care and reproduce the problem with a public example where you can. Remove secrets and private URLs from any config or report output you share.
 
 ## Reporting a problem
 
-Search existing issues before opening a new one. Include your operating system, Node.js and pnpm versions, the exact command, a redacted configuration, an example URL that is safe to share, the output you received, and the result you expected. Do not include credentials or private URLs in a public issue.
+See [SUPPORT.md](../SUPPORT.md) for where and how to report a problem. If a command crashes, run it again with `NECRO_DEBUG=1`, which prints the stack trace of the error, and include that output with secrets removed.
