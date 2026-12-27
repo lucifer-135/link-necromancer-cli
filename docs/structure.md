@@ -27,7 +27,7 @@ link-necromancer-cli/
     haunted-docs/ demo docs with planted links for every verdict; copied to a public repository
                   and scanned live, so no link in it uses a name anyone could register
   docs/           this file, necromancer.config.schema.json, verdict-rules.md, verdicts.md,
-                  security-rules.md, images/
+                  security-rules.md, images/, troubleshooting.md
   scripts/        npm packaging script, docs checks, and their tests
   CHANGELOG.md
   CODE_OF_CONDUCT.md
