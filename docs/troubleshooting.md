@@ -58,4 +58,4 @@ No. `scan` and `check` only report. `fix` rewrites links, and `fix --dry-run` pr
 
 ## A link was flagged but looks fine
 
-Check that one address on its own with `necro check <url>`. If the verdict still looks wrong, open a Wrong verdict issue and include the address, unless naming it could let someone register the domain or account. In that case, describe it without naming it.
+Check that one address on its own with `necro check <url>`. If the verdict still looks wrong, open a Wrong verdict issue and include the address. If the domain or account is free to register, do not open an issue. Report it in private, the way [SECURITY.md](../SECURITY.md) describes.
