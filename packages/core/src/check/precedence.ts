@@ -21,11 +21,11 @@ import type { VerdictCandidate } from "../types.js";
  * Every reason code, grouped by verdict in precedence order, highest
  * priority first within each verdict.
  *
- * Only the vampire order is mandated (R1.9). The other groups put the most
+ * Only the vampire order is mandated. The other groups put the most
  * specific or most authoritative signal first.
  */
 export const REASON_PRIORITY: readonly ReasonCode[] = [
-  // vampire (R1.9)
+  // vampire
   "domain-available",
   "parked",
   "hostile-redirect",

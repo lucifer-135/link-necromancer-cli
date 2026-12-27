@@ -1,6 +1,6 @@
 /**
- * Which findings get a recall, in what order, and which one runs next
- * (Requirements 7.1–7.3). Recalls run in their own lane beside the checks:
+ * Which findings get a recall, in what order, and which one runs next.
+ * Recalls run in their own lane beside the checks:
  * the selected row first, then the findings where a comparison can change
  * the verdict.
  *

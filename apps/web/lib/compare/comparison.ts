@@ -73,7 +73,7 @@ export interface ComparisonInput {
 
 export type PlanView = Pick<PlanResponse, "occurrences" | "commits" | "targets">;
 
-/** Reasons whose live page text is never shown (Requirement 11.7); a hijacked page gets only its quote (now-statement.ts). */
+/** Reasons whose live page text is never shown; a hijacked page gets only its quote (now-statement.ts). */
 const HIDDEN_LIVE_TEXT = new Set<Finding["reasonCode"]>(["parked", "hostile-redirect", "page-hijacked"]);
 
 const CDX_TIMESTAMP = /^(\d{4})(\d{2})(\d{2})(\d{2})?(\d{2})?(\d{2})?$/;
@@ -146,7 +146,7 @@ export function driftValue(drift: number): string {
   return `${pct(drift)} of the text changed (${marks})`;
 }
 
-/** Every evidence field present on the finding, in a fixed order (Requirement 5.8). */
+/** Every evidence field present on the finding, in a fixed order. */
 export function evidenceLines(f: Finding): EvidenceLine[] {
   const e = f.evidence;
   const hostile = hostileHost(f);

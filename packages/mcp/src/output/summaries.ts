@@ -1,5 +1,5 @@
 /**
- * One fixed sentence per reason code (requirement R2.4).
+ * One fixed sentence per reason code.
  *
  * Templates are filled only with numbers, HTTP statuses, ISO dates and the
  * fixed label of a hijack category, never with text from a page, a URL or a
@@ -115,7 +115,7 @@ export function summarize(code: ReasonCode, input: SummaryInput): string {
 /**
  * The summary for a finding. When the Wayback Machine answered that it never
  * captured the page, the sentence `No record that this page ever existed.`
- * is appended (unbreakable-links R10.2, R10.5). A page without a capture may
+ * is appended. A page without a capture may
  * still have been real, so no summary calls a link invented or fake. When the
  * archive did not answer, the summary says that the page was not compared.
  */

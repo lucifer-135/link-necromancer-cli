@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * The scan screen (design, Scan screen; Phone and tablet). The view is a pure
+ * The scan screen. The view is a pure
  * function of the scan state and the query string, so it renders on the
  * server and in tests; `ScanScreen` adds the store, the controller, the
  * query string, focus and the keyboard.
@@ -46,7 +46,7 @@ import { VERDICT_WORDS } from "./icons/VerdictIcon";
 import { LanternMark } from "./icons/LanternMark";
 import { Ledger } from "./Ledger";
 import { savedLabel } from "./LedgerRow";
-import { LiveRegion, ProgressBar, progressAnnouncement } from "./Progress";
+import { LiveRegion, ProgressBar, progressAnnouncement, scanEndAnnouncement } from "./Progress";
 import { scanSteps } from "./ScanSteps";
 import { ShortcutHelp } from "./ShortcutHelp";
 import { NoticeLine, StateNotice, isSlim, type Notice, type NoticeAction, type NoticeHandlers } from "./StateNotice";
@@ -101,7 +101,7 @@ function waitLeft(s: ScanState, i: NoticeInput): number {
   return Math.max(0, (s.error?.retryAfterS ?? 60) - waited);
 }
 
-/** Every notice the page shows for a state, in reading order (Requirement 14). */
+/** Every notice the page shows for a state, in reading order. */
 export function noticesFor(i: NoticeInput): Notice[] {
   const s = i.state;
   const out: Notice[] = [];
@@ -511,9 +511,9 @@ export function ScanScreen({ owner, repo, scansEnabled, message, demo, demoPath,
   useEffect(() => {
     if (lastPhase.current === state.phase) return;
     lastPhase.current = state.phase;
-    const counted = `${prog.decided.toLocaleString("en-US")} of ${prog.total.toLocaleString("en-US")} links`;
-    if (state.phase === "done") announce(`Finished. Checked ${counted}.`);
-    if (state.phase === "cancelled") announce(`Cancelled: ${counted} checked.`);
+    if (state.phase === "done" || state.phase === "cancelled") {
+      announce(scanEndAnnouncement(state.phase, prog.decided, prog.total));
+    }
   }, [state.phase, prog.decided, prog.total, announce]);
 
   useEffect(() => {
@@ -542,7 +542,7 @@ export function ScanScreen({ owner, repo, scansEnabled, message, demo, demoPath,
       }
       if (how === "pointer" && isPhone())
         requestAnimationFrame(() => document.getElementById(COMPARISON_HEADING_ID)?.focus() ?? document.getElementById(COMPARISON_ID)?.focus());
-      // A pending row is sent next and its recall starts at once (Requirements 3.10, 7.3).
+      // A pending row is sent next and its recall starts at once.
       const s = store.get();
       const entry = s.entries.get(key);
       const ctx = ctxRef.current;

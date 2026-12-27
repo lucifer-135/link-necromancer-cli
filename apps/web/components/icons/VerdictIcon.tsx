@@ -1,5 +1,5 @@
 /**
- * Verdict icons (design, Icons): pixel drawings with light from the upper
+ * Verdict icons: pixel drawings with light from the upper
  * left, in their own colours. The word beside an icon carries the verdict
  * colour token. Beside the word the icon is hidden from assistive
  * technology; standalone it is an image named by <title>.

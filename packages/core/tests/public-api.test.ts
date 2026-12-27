@@ -1,6 +1,6 @@
 /**
- * Exports of the package entries: the public API in the core-engine design
- * and the names the surface specs ask for (Core changes needed).
+ * Exports of the package entries: the public API and the names that the CLI,
+ * the Action, the MCP server and the web app use.
  */
 
 import { describe, expect, it } from "vitest";
@@ -10,7 +10,7 @@ import * as testing from "../src/testing.js";
 import * as node from "../src/node/index.js";
 
 const RUNTIME_EXPORTS = [
-  // core-engine design, public API
+  // public API
   "scan",
   "extractUrls",
   "checkUrl",
@@ -22,7 +22,7 @@ const RUNTIME_EXPORTS = [
   "formatReport",
   "shouldFail",
   "NecroError",
-  // cli-and-action C2, C3
+  // used by the CLI and the Action
   "DiskCache",
   "InMemoryCache",
   "Scheduler",
@@ -30,7 +30,7 @@ const RUNTIME_EXPORTS = [
   // used by the MCP server
   "resolveConfig",
   "createHttpClient",
-  // web-graveyard 1, 2
+  // used by the web app
   "createDnsResolver",
   "createRdapClient",
   "createWaybackClient",
@@ -39,7 +39,7 @@ const RUNTIME_EXPORTS = [
   "extractMainText",
   "VERDICT_PRECEDENCE",
   "compareVerdicts",
-  // unbreakable-links C8, C9
+  // links.lock and links that run code
   "NO_HISTORY_SENTENCE",
   "sanitizeTitle",
   "parseLock",

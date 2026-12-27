@@ -1,6 +1,6 @@
 /**
  * Types for the code-run detector: links whose target people execute or
- * install (unbreakable-links R7).
+ * install.
  */
 
 export type ExecutionKind =

@@ -1,6 +1,6 @@
 /**
  * Séance (Step 9): compare the live page with its Wayback capture from
- * around the date the link was first committed (R8).
+ * around the date the link was first committed.
  *
  * 1. Live text comes from the body the check already buffered, or from one
  *    guardedFetch of the URL when the caller has none.

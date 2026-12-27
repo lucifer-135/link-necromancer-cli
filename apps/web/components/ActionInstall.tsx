@@ -2,7 +2,7 @@
 
 /**
  * How to keep checking a repository: the GitHub Action workflow as a
- * copyable snippet (Requirement 9.4). The web app itself never opens pull
+ * copyable snippet. The web app itself never opens pull
  * requests. `CopyButton` is shared by every "Copy" control on the screen.
  */
 

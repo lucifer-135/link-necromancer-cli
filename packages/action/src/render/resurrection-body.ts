@@ -19,7 +19,7 @@ const MAX_REVIEW = 50;
 const DEAD = new Set(["vampire", "ghost", "zombie", "wanderer"]);
 
 export function resurrectionTitle(n: number): string {
-  return `Resurrection: ${n} links restored`;
+  return `Resurrection: ${n} ${n === 1 ? "link" : "links"} restored`;
 }
 
 function wasApplied(f: Finding, applied: readonly AppliedFix[]): boolean {

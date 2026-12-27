@@ -6,10 +6,10 @@
  * and returns the occurrences that need a
  * network check. URLs with a non-http(s) scheme, URLs that do not parse, and
  * URLs matching `ignoreUrls` are left out of that list; use
- * `extractUrlsWithSkipped` to also get them as `unknown/skipped` findings
- * (R2.7, R2.8), built without any network access. URLs with template text
+ * `extractUrlsWithSkipped` to also get them as `unknown/skipped` findings,
+ * built without any network access. URLs with template text
  * (`$NAME`, `${...}`, `{{...}}`, ...; see template.ts) are dropped from both
- * lists (R2.10).
+ * lists.
  */
 
 import path from "node:path";
@@ -117,7 +117,7 @@ function workflowHits(text: string): RawHit[] {
 }
 
 /**
- * True when a hit is an address built from template text (R2.10): the URL
+ * True when a hit is an address built from template text: the URL
  * itself has a template form, or the bare URL stops right before a
  * `<name>` placeholder.
  */

@@ -1,12 +1,12 @@
 "use client";
 
 /**
- * "Export" menu, the scan page's one strongest button (Requirement 9): JSON, SARIF, Markdown and patch, built in
+ * "Export" menu, the scan page's one strongest button: JSON, SARIF, Markdown and patch, built in
  * the browser by `lib/scan/export.ts` from the decided findings. The menu
  * states how many targets are missing because they were not checked.
  */
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { ReportFormat } from "@link-necromancer/core/pure";
 import { PRIMARY_BUTTON } from "./buttons";
 
@@ -17,6 +17,10 @@ export const EXPORT_FORMATS: readonly { format: ReportFormat; label: string }[] 
   { format: "markdown", label: "Markdown" },
   { format: "patch", label: "Patch (unified diff)" },
 ];
+
+export function closesMenu(key: string, open: boolean): boolean {
+  return open && key === "Escape";
+}
 
 export interface ExportMenuViewProps {
   open: boolean;
@@ -33,9 +37,37 @@ export interface ExportMenuViewProps {
 export function ExportMenuView({ open, unchecked, pending, savedLabel, busy, error, onToggle, onExport }: ExportMenuViewProps) {
   const menuId = useId();
   const missing = unchecked + pending;
+  const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const onKey = (event: KeyboardEvent) => {
+      if (!closesMenu(event.key, open)) return;
+      if (event.target instanceof Element && event.target.closest("dialog[open]")) return;
+      event.preventDefault();
+      event.stopPropagation();
+      onToggle?.();
+      trigger.current?.focus();
+    };
+    const onClick = (event: MouseEvent) => {
+      if (event.target instanceof Node && !root.current?.contains(event.target)) onToggle?.();
+    };
+
+    // Capture Escape before ScanScreen's document listener can close the phone comparison.
+    document.addEventListener("keydown", onKey, true);
+    document.addEventListener("click", onClick, true);
+    return () => {
+      document.removeEventListener("keydown", onKey, true);
+      document.removeEventListener("click", onClick, true);
+    };
+  }, [open, onToggle]);
+
   return (
-    <div className="relative">
+    <div ref={root} className="relative">
       <button
+        ref={trigger}
         type="button"
         aria-expanded={open}
         aria-controls={menuId}

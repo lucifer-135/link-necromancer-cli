@@ -92,7 +92,7 @@ describe("content-drift", () => {
     expect(out.candidates).toEqual([]);
   });
 
-  it("drift at the threshold gives zombie/content-drift with formula confidence (R8.6, R8.7)", () => {
+  it("drift at the threshold gives zombie/content-drift with formula confidence", () => {
     const out = applySeance(finding(), seance(0.6), {});
     expect(out.verdict).toBe("zombie");
     expect(out.reasonCode).toBe("content-drift");

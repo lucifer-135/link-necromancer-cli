@@ -312,7 +312,7 @@ export function createClassifier(ports: Ports, options: ClassifierOptions): Clas
     const finalUrl = http.finalUrl ?? canonicalUrl;
 
     // After Step 6: a GitHub link that no longer answers, under an owner name
-    // that no longer exists, may be open to registration (C5).
+    // that no longer exists, may be open to registration.
     if (http.finalStatus === 404 || http.finalStatus === 410) {
       const owner = githubOwnerOf(canonicalUrl)?.toLowerCase();
       if (owner !== undefined && (await ownerStatus(owner)) === "missing") {
@@ -392,7 +392,7 @@ export function createClassifier(ports: Ports, options: ClassifierOptions): Clas
   ): Promise<{ finding: Finding; page: PageCheck }> {
     const p = await page(canonicalUrl);
     // A bare origin that answers 404, named only in code or configuration,
-    // is a service endpoint: its 404 says nothing (R5.25).
+    // is a service endpoint: its 404 says nothing.
     const serviceOrigin = p.status === 404 && isServiceOrigin(canonicalUrl, occurrences);
     const candidates = p.candidates.map((c) => (serviceOrigin && c.reasonCode === "http-404" ? { ...SKIPPED } : { ...c }));
     const evidence: Evidence = { ...p.evidence };
@@ -501,7 +501,7 @@ export function resolvePhaseC(finding: Finding, result: SeanceResult, config: Ne
     resolved = applySeance(dated, { ran: true, evidence: standIn }, config);
     const evidence = { ...resolved.evidence };
     delete evidence.seance;
-    // R3.2: lock drift has no capture date, so its confidence is 0.5 + 0.5 × drift.
+    // Lock drift has no capture date, so its confidence is 0.5 + 0.5 × drift.
     const lockConfidence = 0.5 + 0.5 * Math.min(1, Math.max(0, reference.drift));
     const candidates = resolved.candidates.map((c) =>
       c.reasonCode === "content-drift" ? { ...c, confidence: lockConfidence } : c,

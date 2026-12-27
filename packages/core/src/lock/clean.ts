@@ -2,7 +2,7 @@
  * Cleaning of observations before they enter `links.lock`.
  *
  * Everything `mergeLock` and `updateLock` write must be accepted by
- * `parseLock`, or a user's own lock would lock them out (R6.5 exits 2). Page
+ * `parseLock`, or a user's own lock would lock them out (the command exits 2). Page
  * titles, final URLs and blame dates come from the network or from git, so
  * each field is cleaned or dropped here with the same rules `parseLock`
  * applies. A URL that cannot be a lock key is skipped as a whole; surfaces

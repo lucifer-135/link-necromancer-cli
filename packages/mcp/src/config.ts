@@ -1,5 +1,5 @@
 /**
- * Workspace config for `scan_path` (requirements R5.7, R11.8).
+ * Workspace config for `scan_path`.
  *
  * Reads `<root>/necromancer.config.json` through core's contained read (at
  * most 64 KiB). Only the keys below are taken; unknown keys and

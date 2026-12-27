@@ -1,8 +1,8 @@
 /**
- * The `links.lock` drift reference a scan uses (core change C7).
+ * The `links.lock` drift reference a scan uses.
  *
  * It only answers lookups by canonical URL. Scans never iterate over it, so
- * a URL that is only in the lock is never fetched (R6.6). Browser-safe.
+ * a URL that is only in the lock is never fetched. Browser-safe.
  */
 
 import type { LockReference } from "../runtime.js";

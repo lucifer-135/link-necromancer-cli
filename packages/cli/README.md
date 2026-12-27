@@ -38,9 +38,9 @@ Every request goes through an SSRF guard that refuses private and internal addre
 
 ## Commands
 
-`--version` (or `-V`) prints the version number alone, for example `1.0.9`, and exits 0.
+`--version` (or `-V`) prints the version number alone, for example `1.0.10`, and exits 0.
 
-Paths default to the current folder. Put a path that starts with `-` after `--`. `necro help`, `necro --help` and `necro -h` print the usage text; `-h` and `--help` also work after any command.
+Paths default to the current folder. Put a path that starts with `-` after `--`. `necro help`, `necro --help` and `necro -h` print the usage of every command. After a command, as in `necro fix --help`, `-h` and `--help` print the usage of that command and one line for each of its flags.
 
 ### `necro scan [paths...]`
 
@@ -54,6 +54,8 @@ Checks the links in the selected files and prints a report. It does not search f
 | `--fail-on vampire\|ghost\|zombie\|none` | Lowest verdict that makes the command exit `1`. Overrides `failOn` in the config. |
 | `--no-seance` | Skip the Wayback comparison. |
 | `--no-baseline` | Show findings that `.necromancer/baseline.json` would hide. |
+
+While the links are checked, a line on stderr shows how many are done so far, such as `Checked 120 links`. It is drawn only when stderr is a terminal, and removed before the report is printed, so CI logs, redirected stderr and the report itself do not change.
 
 Pretty output groups findings by verdict with `vampire` first. For each occurrence it shows `file:line:col`, the URL, the verdict, the reason code, the confidence and an `[unverified]` marker when the verdict could not be confirmed. `unknown` findings are in a separate "could not decide" group, and `alive` findings are hidden. Colour is used when stdout is a terminal, or when `FORCE_COLOR` is set to `1`, `2`, `3` or `true`, and never when `NO_COLOR` is set or the report goes to a file with `--output`. Reports go to stdout and diagnostics to stderr. See [Verdicts and reason codes](../../docs/verdicts.md) for what each verdict and reason code means and what to do about it.
 
@@ -209,11 +211,11 @@ Example:
 
 ### Checking other file types
 
-The default `include` list has Markdown, HTML, `package.json` and workflow files. It does not have `.txt`, `.rst` or `.adoc` files, even though `necro` can read them.
+The default `include` list has Markdown, HTML, `package.json` and workflow files. It does not have `.txt`, `.rst`, `.adoc` or `.asciidoc` files, even though `necro` can read them.
 
 `include` replaces the default list instead of adding to it. A list that adds a type must repeat the default patterns, or those files stop being checked. For example, `"include": ["**/*.rst"]` checks the `.rst` files and no Markdown file.
 
-This config adds the three types to the default list:
+This config adds these types to the default list:
 
 ```json
 {
@@ -221,14 +223,14 @@ This config adds the three types to the default list:
     "**/*.{md,markdown,mdx,html,htm}",
     "**/package.json",
     ".github/workflows/*.{yml,yaml}",
-    "**/*.{txt,rst,adoc}"
+    "**/*.{txt,rst,adoc,asciidoc}"
   ]
 }
 ```
 
 In AsciiDoc files, `necro` reads links such as `link:https://example.org/[text]` as well as plain addresses. In `.txt` and `.rst` files, and in any other type that `include` names, it finds plain addresses only.
 
-A `.txt`, `.rst` or `.adoc` file named on the command line, such as `necro scan notes.rst`, is read without a change to `include`. A file of another type, such as `notes.rs`, is skipped with the message `its type is not scanned` unless `include` matches it.
+A `.txt`, `.rst`, `.adoc` or `.asciidoc` file named on the command line, such as `necro scan notes.rst`, is read without a change to `include`. A file of another type, such as `notes.rs`, is skipped with the message `its type is not scanned` unless `include` matches it.
 
 ## The baseline workflow
 
@@ -257,4 +259,23 @@ The ref is resolved to a commit first. The comparison is with the working tree, 
 | `FORCE_COLOR` | Set to `1`, `2`, `3` or `true`, turns colour on when stdout is not a terminal, for example in a CI log. |
 | `NECRO_DEBUG=1` | Prints the stack trace of an error. |
 
+## Cached results
+
 Results are cached between runs in the user cache folder: `%LOCALAPPDATA%\link-necromancer` on Windows, `~/Library/Caches/link-necromancer` on macOS, and `$XDG_CACHE_HOME/link-necromancer` or `~/.cache/link-necromancer` elsewhere. The cache is never placed inside the scanned repository. When no such folder can be used, the run keeps its cache in memory and says so once. Each run first deletes the cache files that are older than 7 days, the longest time that a result is used.
+
+How long each kind of result is used:
+
+| Result | Used for |
+| --- | --- |
+| The answer of a page | 24 hours |
+| Wayback Machine lookups | 7 days |
+| Domain registration lookups (RDAP) | 7 days |
+| Name server lookups | 7 days |
+
+There is no option to skip the kept results. If you repaired a page, it is checked again after 24 hours, or at once when you delete the cache folder. Deleting the folder is safe: it holds only results that `necro` can fetch again.
+
+To delete the cache folder:
+
+- Windows (PowerShell): `Remove-Item -Recurse -Force "$env:LOCALAPPDATA\link-necromancer"`
+- macOS: `rm -r ~/Library/Caches/link-necromancer`
+- Linux: `rm -r ~/.cache/link-necromancer` (or `rm -r "$XDG_CACHE_HOME/link-necromancer"` when `XDG_CACHE_HOME` is set)

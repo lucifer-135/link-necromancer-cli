@@ -1,5 +1,5 @@
 /**
- * Pure keyboard-shortcut logic for the scan page (design, Keyboard).
+ * Pure keyboard-shortcut logic for the scan page.
  */
 
 export type Shortcut =
@@ -85,7 +85,7 @@ export const SHORTCUTS: readonly ShortcutHelpEntry[] = [
   { keys: ["/"], context: "Not in a text field", action: "Focus the file filter" },
   {
     keys: ["Escape"],
-    context: "Sheet, shortcut list, phone comparison",
+    context: "Export menu, sheet, shortcut list, phone comparison",
     action: "Close and return focus",
   },
   { keys: ["?"], context: "Not in a text field", action: "Show this list" },

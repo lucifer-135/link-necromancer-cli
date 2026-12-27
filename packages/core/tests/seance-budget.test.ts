@@ -1,5 +1,5 @@
 /**
- * Tests for src/seance/budget.ts: Phase B séance budget allocation (R8.9, R8.10).
+ * Tests for src/seance/budget.ts: Phase B séance budget allocation.
  */
 
 import { describe, it, expect } from "vitest";

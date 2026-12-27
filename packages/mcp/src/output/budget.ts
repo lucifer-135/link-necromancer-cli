@@ -1,5 +1,5 @@
 /**
- * Keeps every tool payload within the Response_Budget (requirements R9.1-R9.3).
+ * Keeps every tool payload within the Response_Budget.
  *
  * Static caps (100 findings, 5 occurrences, 5 alternatives, 10 hops) are
  * applied by the mappers before this pass. Here, while the serialized payload

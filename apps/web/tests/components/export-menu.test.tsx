@@ -3,7 +3,15 @@ import { fileURLToPath } from "node:url";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { ActionInstall, actionRepoFrom, workflowSnippet } from "../../components/ActionInstall";
-import { ExportMenuView } from "../../components/ExportMenu";
+import { closesMenu, ExportMenuView } from "../../components/ExportMenu";
+
+describe("closesMenu", () => {
+  it("reserves Escape for the menu only while it is open", () => {
+    expect(closesMenu("Escape", true)).toBe(true);
+    expect(closesMenu("Escape", false)).toBe(false);
+    expect(closesMenu("Enter", true)).toBe(false);
+  });
+});
 
 describe("ExportMenuView", () => {
   it("offers the four formats", () => {

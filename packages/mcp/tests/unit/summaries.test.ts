@@ -50,7 +50,7 @@ describe("SUMMARIES", () => {
     expect(Object.keys(SUMMARIES).sort()).toEqual([...ALL_CODES].sort());
   });
 
-  it("gives the design's example sentences", () => {
+  it("gives the example sentences", () => {
     expect(summarize("http-404", {})).toBe("The server answered 404 Not Found.");
     expect(
       summarize("domain-reregistered", { rdapRegistrationDate: new Date("2024-03-01T12:00:00Z") }),

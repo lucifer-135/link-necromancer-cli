@@ -1,5 +1,5 @@
 /**
- * Phase B: séance budget allocation (R8.9, R8.10).
+ * Phase B: séance budget allocation.
  *
  * Eligible links (final status 200, linkedAt known, séance enabled) are
  * ordered with re-registration signals first, then oldest linkedAt, and the

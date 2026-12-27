@@ -1,6 +1,5 @@
 /**
- * Tests for src/node/baseline.ts (correctness properties 2 and 3 of the
- * cli-and-action design).
+ * Tests for src/node/baseline.ts.
  */
 
 import fc from "fast-check";

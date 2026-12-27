@@ -1,5 +1,5 @@
 /**
- * SARIF 2.1.0 report formatter (R13.2).
+ * SARIF 2.1.0 report formatter.
  *
  * - One rule per verdict/reason-code pair, ID `NECRO-<VERDICT>-<REASON-CODE>`
  *   in upper case (e.g. `NECRO-GHOST-HTTP-404`); level from VERDICT_SARIF_LEVEL.

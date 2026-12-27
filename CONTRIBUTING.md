@@ -124,7 +124,7 @@ No test, fixture or document may name a domain or a GitHub account that someone 
 A live link that is reported as dead is the most serious kind of bug here. To report one:
 
 1. Run `necro check <url> --linked-at <date>` with the date the link was added, and keep the whole output.
-2. Check that the result is fresh. Page results are cached for 24 hours in the folder named at the end of [packages/cli/README.md](packages/cli/README.md). Delete that folder to check again.
+2. Check that the result is fresh. Page results are cached for 24 hours in the folder named in the "Cached results" section of [packages/cli/README.md](packages/cli/README.md). Delete that folder to check again.
 3. Open the page in a browser and note what you see.
 4. Open an issue with the "Wrong verdict" form.
 

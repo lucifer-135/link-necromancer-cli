@@ -115,7 +115,7 @@ describe("runSeance: capture selection", () => {
     expect(wb.fetched).toEqual([]);
   });
 
-  it("queries CDX for 200 captures near linkedAt within 365 days (R8.2)", async () => {
+  it("queries CDX for 200 captures near linkedAt within 365 days", async () => {
     const wb = wayback([]);
     await runSeance(URL_, LINKED_AT, ports(wb.client), {}, undefined, { liveBody: page(WORDS_A) });
     expect(wb.queries).toHaveLength(1);
@@ -125,7 +125,7 @@ describe("runSeance: capture selection", () => {
     expect(o?.windowDays).toBe(365);
   });
 
-  it("fetches the capture closest to linkedAt and records its id_ URL (R8.3)", async () => {
+  it("fetches the capture closest to linkedAt and records its id_ URL", async () => {
     const wb = wayback([cap(ts(90)), cap(ts(-2)), cap(ts(10))], { [ts(-2)]: { body: page(WORDS_A) } });
     const res = await runSeance(URL_, LINKED_AT, ports(wb.client), {}, undefined, { liveBody: page(WORDS_A) });
     expect(wb.fetched).toEqual([ts(-2)]);
@@ -182,7 +182,7 @@ describe("runSeance: drift and evidence", () => {
     expect(r2.evidence?.drift).toBe(1);
   });
 
-  it("stores both texts and a unified word diff, archive as old and live as new (R8.8)", async () => {
+  it("stores both texts and a unified word diff, archive as old and live as new", async () => {
     const changed = [...WORDS_A.slice(0, 30), "replacement", ...WORDS_A.slice(31)];
     const wb = wayback([cap(ts(0))], { [ts(0)]: { body: page(WORDS_A) } });
     const res = await runSeance(URL_, LINKED_AT, ports(wb.client), {}, undefined, { liveBody: page(changed) });

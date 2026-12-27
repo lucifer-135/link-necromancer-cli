@@ -1,5 +1,5 @@
 /**
- * vampire/namespace-available (core changes C4, C5; unbreakable-links task 7).
+ * vampire/namespace-available.
  */
 
 import { readFileSync } from "node:fs";
