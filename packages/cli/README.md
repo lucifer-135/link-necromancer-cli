@@ -107,7 +107,7 @@ Checks one URL and prints its full evidence. When the verdict is vampire, ghost,
 
 A field of `evidence` is missing when the check behind it did not run. The fields that scripts need most are `httpStatus`, the last HTTP status; `redirectChain`, a list of `{ url, status }` for each redirect; and `finalUrl`, the last address that answered after a redirect.
 
-One finding from `necro check --format json https://nodejs.org/en/docs/old-guide`, shortened to one fix:
+An example finding with made-up values: a link that answers 404 and has one archived copy to fix it with. Real output can have more fields in `evidence` and more fixes, or none.
 
 ```json
 [
@@ -115,8 +115,8 @@ One finding from `necro check --format json https://nodejs.org/en/docs/old-guide
     "file": null,
     "line": null,
     "col": null,
-    "url": "https://nodejs.org/en/docs/old-guide",
-    "canonicalUrl": "https://nodejs.org/en/docs/old-guide",
+    "url": "https://example.com/docs/old-guide",
+    "canonicalUrl": "https://example.com/docs/old-guide",
     "fragment": null,
     "verdict": "ghost",
     "reasonCode": "http-404",
@@ -126,7 +126,7 @@ One finding from `necro check --format json https://nodejs.org/en/docs/old-guide
     "evidence": { "httpStatus": 404 },
     "fixes": [
       {
-        "url": "https://web.archive.org/web/20210601000000/https://nodejs.org/en/docs/old-guide",
+        "url": "https://web.archive.org/web/20210601000000/https://example.com/docs/old-guide",
         "confidence": 0.9,
         "source": "snapshot-pin",
         "autoApply": true
