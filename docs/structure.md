@@ -34,6 +34,8 @@ link-necromancer-cli/
   LICENSE         Apache-2.0
   README.md
   SECURITY.md
+  SUPPORT.md
+  
   eslint.config.js
   links.lock
   necromancer.config.json
