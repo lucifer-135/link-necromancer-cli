@@ -16,7 +16,7 @@ If that fails, check `node --version` first. pnpm is only for contributors, and 
 
 `necro` reads `necromancer.config.json` from the current folder, so run it from the folder that holds that file. If the config is invalid, the command exits with code 2. See the "Config file" section of the [CLI reference](../packages/cli/README.md) for the settings it accepts.
 
-To skip links on purpose, use the `ignoreUrls` list in `necromancer.config.json`. Each entry is a pattern matched against the whole canonical URL, where `*` matches any run of characters and everything else is literal. A matching URL is reported as `unknown` with reason `skipped`.
+To skip links on purpose, use the `ignoreUrls` list in `necromancer.config.json`. Each entry is a pattern matched against the whole canonical URL, where `*` matches any run of characters and everything else is literal. A matching link is listed under `NOT CHECKED` in the report.
 
 ## Exit codes
 
@@ -36,7 +36,7 @@ A link that cannot be fetched is `unknown` and is listed under `COULD NOT DECIDE
 
 ## Results look stale
 
-Results are cached for fixed periods: the answer of a page for 24 hours, and Wayback Machine, domain registration (RDAP) and name server lookups for 7 days each. There is no config setting to change these periods. If a page has changed since the last run and the report still shows the old result, delete the cache folder, then run the command again. The cache folder is `%LOCALAPPDATA%\link-necromancer` on Windows, `~/Library/Caches/link-necromancer` on macOS, and `$XDG_CACHE_HOME/link-necromancer` or `~/.cache/link-necromancer` on Linux.
+Results are cached for fixed periods: the answer of a page for 24 hours, and Wayback Machine, domain registration (RDAP) and name server lookups for 7 days each. There is no config setting to change these periods. If a page has changed since the last run and the report still shows the old result, delete the cache folder, then run the command again. See [Cached results](../packages/cli/README.md#cached-results) for where the cache folder is and how to delete it.
 
 ## A changed page is not detected
 
@@ -50,7 +50,7 @@ Do not paste private links, tokens or authenticated addresses into a public issu
 
 ## Reporting a problem
 
-See [SUPPORT.md](../SUPPORT.md) for where and how to report a problem. If a command crashes, run it again with `NECRO_DEBUG=1`, which prints the stack trace of the error, and include that output with secrets removed.
+See [SUPPORT.md](../SUPPORT.md) for where and how to report a problem. For a security problem, follow [SECURITY.md](../SECURITY.md) instead of opening a public issue. If a command crashes, run it again with `NECRO_DEBUG=1`, which prints the stack trace of the error, and include that output with secrets removed.
 
 ## Will it change my files?
 
