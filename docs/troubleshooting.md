@@ -16,7 +16,7 @@ If that fails, check `node --version` first. pnpm is only for contributors, and 
 
 `necro` reads `necromancer.config.json` from the current folder, so run it from the folder that holds that file. If the config is invalid, the command exits with code 2. See the "Config file" section of the [CLI reference](../packages/cli/README.md) for the settings it accepts.
 
-To skip links on purpose, use the `ignore` list in `necromancer.config.json`. Each entry is a substring of the address, and matching links are skipped quietly.
+To skip links on purpose, use the `ignoreUrls` list in `necromancer.config.json`. Each entry is a pattern matched against the whole canonical URL, where `*` matches any run of characters and everything else is literal. A matching URL is reported as `unknown` with reason `skipped`.
 
 ## Exit codes
 
@@ -36,7 +36,7 @@ A link that cannot be fetched is `unknown` and is listed under `COULD NOT DECIDE
 
 ## Results look stale
 
-Fetch results are cached for 24 hours by default. If a page has changed since the last run and the report still shows the old result, set `cache.ttlHours` to `0` in `necromancer.config.json` to turn the cache off for a fresh run. The cache is stored outside your repository, so deleting files in the repository will not clear it.
+Results are cached for fixed periods: the answer of a page for 24 hours, and Wayback Machine, domain registration (RDAP) and name server lookups for 7 days each. There is no config setting to change these periods. If a page has changed since the last run and the report still shows the old result, delete the cache folder, then run the command again. The cache folder is `%LOCALAPPDATA%\link-necromancer` on Windows, `~/Library/Caches/link-necromancer` on macOS, and `$XDG_CACHE_HOME/link-necromancer` or `~/.cache/link-necromancer` on Linux.
 
 ## A changed page is not detected
 
@@ -54,7 +54,7 @@ See [SUPPORT.md](../SUPPORT.md) for where and how to report a problem. If a comm
 
 ## Will it change my files?
 
-No. `scan` and `check` only report. `fix` rewrites links, and `fix --dry-run` prints what it would do without writing anything, so use that first. `lock` writes `links.lock`, and `baseline` writes `.necromancer-baseline.json`.
+No. `scan` and `check` only report. `fix` rewrites links, and `fix --dry-run` prints what it would do without writing anything, so use that first. `lock` writes `links.lock`, and `baseline` writes `.necromancer/baseline.json`.
 
 ## A link was flagged but looks fine
 
