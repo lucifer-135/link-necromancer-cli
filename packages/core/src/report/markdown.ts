@@ -1,8 +1,8 @@
 /**
- * Markdown report formatter (R13.3).
+ * Markdown report formatter.
  *
  * Findings whose links run code come first under "Runs code", each with a
- * `Runs code: <kinds>` label (unbreakable-links R9). The other findings are
+ * `Runs code: <kinds>` label. The other findings are
  * grouped by verdict in precedence order, so vampire findings come next.
  * Each entry shows the POSIX path and line of every
  * occurrence, the URL, the reason code and the confidence, plus the best
@@ -57,7 +57,7 @@ export function formatMarkdown(findings: Finding[], _config?: NecroConfig): stri
     .join(", ");
   lines.push(`${findings.length} ${findings.length === 1 ? "finding" : "findings"}: ${summary}.`, "");
 
-  // Links that run code come first, whatever their verdict (R9.1).
+  // Links that run code come first, whatever their verdict.
   if (codeRunning.length > 0) {
     lines.push(`## Runs code (${codeRunning.length})`, "");
     for (const f of codeRunning) lines.push(...entry(f));

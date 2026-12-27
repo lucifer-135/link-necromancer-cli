@@ -1,5 +1,5 @@
 /**
- * Missing history (core change C6; unbreakable-links task 9, property 11).
+ * Missing history: a dead link that no archive captured.
  */
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";

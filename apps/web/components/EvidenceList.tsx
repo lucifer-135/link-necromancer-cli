@@ -1,7 +1,7 @@
 /**
  * Below the date line: every evidence field present on the finding, and every
  * fix candidate with its source, confidence and whether it may be applied
- * without review (Requirement 5.8).
+ * without review.
  */
 
 import type { FixCandidate, FixSource } from "@link-necromancer/core/pure";

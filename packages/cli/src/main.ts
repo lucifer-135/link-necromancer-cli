@@ -25,7 +25,7 @@ export interface CliDeps {
   cwd: string;
   env: Readonly<Record<string, string | undefined>>;
   stdout: NodeJS.WritableStream & { isTTY?: boolean };
-  stderr: NodeJS.WritableStream;
+  stderr: NodeJS.WritableStream & { isTTY?: boolean };
   /** Default: core/node createNodePorts({ githubToken: env.GITHUB_TOKEN, git, scheduler }). */
   ports?: Ports;
   /** Default: core DiskCache in the user cache folder (see cache-dir.ts); never inside the scanned repository. */
@@ -70,7 +70,7 @@ export async function run(argv: readonly string[], deps: CliDeps): Promise<ExitC
       return 0;
     }
     if (cmd.name === "help") {
-      await write(deps.stdout, `${usage()}\n`);
+      await write(deps.stdout, `${usage(cmd.command)}\n`);
       return 0;
     }
     const ctx = await createContext(deps);

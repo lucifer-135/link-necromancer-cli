@@ -151,6 +151,14 @@ function settleOnce<T>(
   });
 }
 
+/**
+ * The requests whose stream still runs. Node aborts `request.signal` only
+ * while the Request object exists, and the handler returns long before its
+ * stream ends. Without this reference a garbage collection loses the abort,
+ * and the checks go on after the visitor has left.
+ */
+const streamingRequests = new Set<Request>();
+
 export function createCheckHandler(deps: CheckDeps): (req: Request) => Promise<Response> {
   const checkUrls = deps.checkUrls ?? coreCheckUrls;
   const resurrect = deps.resurrect ?? coreResurrect;
@@ -178,13 +186,13 @@ export function createCheckHandler(deps: CheckDeps): (req: Request) => Promise<R
       if (!parsed.targets.every((t) => verifyTag(sid, t.key, t.url, t.linkedAt, t.tag, tagKey))) {
         return errorResponse(401, "bad-tag", "A target in this request was not issued by the plan.");
       }
-      return stream(parsed.targets, req.signal);
+      return stream(parsed.targets, req);
     } catch (err) {
       return toErrorResponse(err);
     }
   };
 
-  function stream(targets: CheckRequestTarget[], requestSignal: AbortSignal): Response {
+  function stream(targets: CheckRequestTarget[], req: Request): Response {
     const encoder = new TextEncoder();
     const cancelled = new AbortController();
     let sink: ReadableStreamDefaultController<Uint8Array> | undefined;
@@ -209,7 +217,7 @@ export function createCheckHandler(deps: CheckDeps): (req: Request) => Promise<R
 
     const fixTimer = timer(deps.fixDeadlineMs ?? LIMITS.fixDeadlineMs);
     const decideTimer = timer(deps.checkDeadlineMs ?? LIMITS.checkDeadlineMs);
-    const fixSignal = AbortSignal.any([requestSignal, cancelled.signal, fixTimer.signal]);
+    const fixSignal = AbortSignal.any([req.signal, cancelled.signal, fixTimer.signal]);
     const decideSignal = AbortSignal.any([fixSignal, decideTimer.signal]);
     const scheduler = new Scheduler();
     const runtime: Runtime = { scheduler, cache: new InMemoryCache(), signal: decideSignal };
@@ -238,12 +246,14 @@ export function createCheckHandler(deps: CheckDeps): (req: Request) => Promise<R
       });
     };
 
+    streamingRequests.add(req);
     void (async () => {
       try {
         await Promise.all(targets.map(decide));
         await Promise.all(fixJobs);
         write({ type: "done" });
       } finally {
+        streamingRequests.delete(req);
         fixTimer.clear();
         decideTimer.clear();
         if (!closed && sink !== undefined) {

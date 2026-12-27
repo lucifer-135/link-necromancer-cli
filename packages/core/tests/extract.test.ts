@@ -168,7 +168,7 @@ describe("markdown extraction", () => {
   it("property: canonicalUrl equals normalizeUrl of the URL as written", async () => {
     // Entity references are decoded by Markdown, so the written text would not be the URL.
     const entity = /&(?:#[0-9]+|#[xX][0-9a-fA-F]+|[A-Za-z][A-Za-z0-9]*);/;
-    // Addresses with template text are not extracted at all (R2.10).
+    // Addresses with template text are not extracted at all.
     const urls = fc
       .webUrl({ withQueryParameters: true, withFragments: true })
       .filter((u) => !entity.test(u) && !hasTemplateText(u));

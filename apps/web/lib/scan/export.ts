@@ -1,5 +1,5 @@
 /**
- * Exports (Requirement 9): JSON, SARIF, Markdown and unified diff patch, all
+ * Exports: JSON, SARIF, Markdown and unified diff patch, all
  * produced by core `formatReport` over the decided findings in ledger order.
  * The patch needs the files' bytes, fetched from raw.githubusercontent.com at
  * the plan's commit, only for files with a finding that has fixes.

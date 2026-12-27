@@ -2,7 +2,7 @@
 
 /**
  * The thin progress bar in the header (share of targets decided, no motion)
- * and the page's one polite live region (Requirement 17.5). Progress is
+ * and the page's one polite live region. Progress is
  * announced at most every 5 s; completion, cancellation, errors and keyboard
  * selection changes are announced at once.
  */
@@ -45,6 +45,12 @@ export function progressAnnouncement(counts: Record<CounterKey, number>, total: 
   ].filter((x): x is string => x !== undefined);
   const head = `Checked ${decided.toLocaleString("en-US")} of ${plural(total, "link", "links")}.`;
   return dead.length > 0 ? `${head} ${dead.join(", ")}.` : head;
+}
+
+export function scanEndAnnouncement(phase: "done" | "cancelled", decided: number, total: number): string {
+  const counted = `${decided.toLocaleString("en-US")} of ${plural(total, "link", "links")}`;
+  if (phase === "done") return `Finished. Checked ${counted}.`;
+  return `Cancelled: ${counted} checked.`;
 }
 
 export function ProgressBar({ decided, total }: { decided: number; total: number }) {

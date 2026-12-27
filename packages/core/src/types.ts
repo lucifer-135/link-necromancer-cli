@@ -235,7 +235,7 @@ export interface SeanceResult {
 
 /**
  * What the page said around the date it was linked, for pages that no longer
- * answer 200 (web-graveyard core change 5). `archiveText` is plain main
+ * answer 200. `archiveText` is plain main
  * text, never HTML. `reason` is as in `SeanceResult`; "page-too-short"
  * means every usable capture had no main text.
  */

@@ -85,7 +85,7 @@ describe("publishResurrection", () => {
     const api = setup();
     gh.on("GET", `${R}/git/ref/heads/${BRANCH}`, 200, { object: { sha: "5".repeat(40) } });
     gh.on("GET", `${R}/compare/main...${BRANCH}`, 200, {
-      commits: [{ sha: "5".repeat(40), commit: { message: `Resurrection: 1 links restored\n\n${TRAILER}\n` } }],
+      commits: [{ sha: "5".repeat(40), commit: { message: `Resurrection: 1 link restored\n\n${TRAILER}\n` } }],
     });
     writePath();
     gh.on("PATCH", `${R}/git/refs/heads/${BRANCH}`, 200, {});
@@ -103,7 +103,7 @@ describe("publishResurrection", () => {
     gh.on("GET", `${R}/git/ref/heads/${BRANCH}`, 200, { object: { sha: "5".repeat(40) } });
     gh.on("GET", `${R}/compare/main...${BRANCH}`, 200, {
       commits: [
-        { sha: "5".repeat(40), commit: { message: `Resurrection: 1 links restored\n\n${TRAILER}\n` } },
+        { sha: "5".repeat(40), commit: { message: `Resurrection: 1 link restored\n\n${TRAILER}\n` } },
         { sha: "6".repeat(40), commit: { message: `my own work\n\nmentions ${TRAILER} in passing` } },
       ],
     });

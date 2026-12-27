@@ -13,7 +13,7 @@ export type ArchiveHistory = "captured" | "never-captured";
 export type HijackCategory = NonNullable<Evidence["hijack"]>["category"];
 
 export interface EvidenceSummary {
-  /** Fixed template per reason code (R2.4). */
+  /** Fixed template per reason code. */
   summary: string;
   httpStatus?: number;
   /** At most 10 hops. */

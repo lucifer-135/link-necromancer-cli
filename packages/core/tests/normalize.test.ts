@@ -200,7 +200,7 @@ describe("charIndexToByteOffset", () => {
   });
 });
 
-describe("normalizeUrl — property: idempotence (R3.8)", () => {
+describe("normalizeUrl — property: idempotence", () => {
   /**
    * For all valid URL strings u,
    * normalizeUrl(normalizeUrl(u)) === normalizeUrl(u)
@@ -223,7 +223,7 @@ describe("normalizeUrl — property: idempotence (R3.8)", () => {
   });
 });
 
-describe("normalizeUrl — property: equal URLs normalize equally (R3.9)", () => {
+describe("normalizeUrl — property: equal URLs normalize equally", () => {
   /**
    * Pairs of URLs that represent the same resource should normalize to the same
    * canonical form. We generate them by taking a URL and adding/removing a

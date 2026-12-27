@@ -1,6 +1,6 @@
 /**
- * The scannable-file rule shared by the CLI, the MCP server and the web app
- * (web-graveyard core change 6). Browser-safe: no Node built-ins.
+ * The scannable-file rule shared by the CLI, the MCP server and the web app.
+ * Browser-safe: no Node built-ins.
  */
 
 const SCANNABLE_EXTENSIONS: ReadonlySet<string> = new Set([
@@ -15,14 +15,15 @@ const SCANNABLE_EXTENSIONS: ReadonlySet<string> = new Set([
   ".asciidoc",
 ]);
 
-/** GitHub Actions workflow files, whose `uses:` lines run code (unbreakable-links R7.1). */
+/** GitHub Actions workflow files and composite actions (`action.yml`), whose `uses:` lines run code. */
 const WORKFLOW = /(?:^|\/)(?:\.github\/workflows\/[^/]+|action)\.ya?ml$/i;
 
 /**
  * True when core extracts links from a file with this path: extension `.md`,
  * `.mdx`, `.markdown`, `.html`, `.htm`, `.txt`, `.rst`, `.adoc` or
- * `.asciidoc` (any case), a file named `package.json`, or a workflow file under
- * `.github/workflows/`. Paths inside `node_modules/` are never scannable.
+ * `.asciidoc` (any case), a file named `package.json`, a workflow file under
+ * `.github/workflows/`, or a composite action named `action.yml` or
+ * `action.yaml`. Paths inside `node_modules/` are never scannable.
  * `\` is read as a path separator.
  */
 export function isScannableFile(path: string): boolean {

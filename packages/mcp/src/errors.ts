@@ -1,5 +1,5 @@
 /**
- * Tool error codes (requirements R10.4) and the error type tool handlers throw.
+ * Tool error codes and the error type tool handlers throw.
  */
 
 export const ERROR_CODES = [

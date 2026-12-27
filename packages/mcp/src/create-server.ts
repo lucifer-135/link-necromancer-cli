@@ -1,6 +1,5 @@
 /**
- * Builds the MCP server (requirements R1.1-R1.4, R6.7, R11.4-R11.6): the
- * fixed list of four read-only tools, the call handler with validation,
+ * Builds the MCP server: the fixed list of four read-only tools, the call handler with validation,
  * deadlines, cancellation and progress, and the workspace roots.
  *
  * The low-level SDK `Server` is used with JSON Schema literals, so no schema
@@ -26,7 +25,7 @@ import { seanceTool } from "./tools/seance.js";
 import { createWorkspaceRoots } from "./workspace/roots.js";
 
 export const SERVER_NAME = "link-necromancer";
-export const SERVER_VERSION = "1.0.9";
+export const SERVER_VERSION = "1.0.10";
 export const PROGRESS_INTERVAL_MS = 10_000;
 
 type Env = Readonly<Record<string, string | undefined>>;

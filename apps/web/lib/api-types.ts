@@ -100,7 +100,7 @@ export interface RecallResponse {
   /** want=then */
   then?: ThenRecall;
   archive: ArchiveFacts;
-  /** Share of the text that changed, estimated from the links.lock fingerprint (Requirement 8.2). */
+  /** Share of the text that changed, estimated from the links.lock fingerprint. */
   lockEstimate?: number;
   reason?: "archive-unavailable";
 }

@@ -1,6 +1,6 @@
 /**
  * The Notice that opens every tool result, and the Untrusted_Text wrapper for
- * text taken from a fetched page (requirements R8.1, R8.2).
+ * text taken from a fetched page.
  */
 import { sanitizeTextDetailed, sanitizeUrl } from "./sanitize.js";
 

@@ -1,5 +1,5 @@
 /**
- * Self-hosted fonts (design, Fonts). Latin-subset woff2 files under the SIL
+ * Self-hosted fonts. Latin-subset woff2 files under the SIL
  * Open Font License 1.1; the licence texts sit beside them in `app/fonts/`.
  *
  * - Jacquard 24: the logo name, the headline, section headings, big numbers

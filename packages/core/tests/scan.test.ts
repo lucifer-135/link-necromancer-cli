@@ -1,5 +1,5 @@
 /**
- * scan() orchestration (core-engine task 18): extraction, Phase A checks,
+ * scan() orchestration: extraction, Phase A checks,
  * Phase B séance budget, Phase C resolution, and every Runtime field.
  */
 
@@ -225,7 +225,7 @@ describe("scan", () => {
     expect(key(f)).toBe("https://acme.dev/post# zombie/content-drift");
     expect(f.confidence).toBeCloseTo(1, 1);
     expect(f.evidence.reference?.source).toBe("links.lock");
-    // No séance query; the only CDX call is the History_Check for the dead finding (R10.1).
+    // No séance query; the only CDX call is the History_Check for the dead finding.
     expect(n.cdxQueries).toEqual([{ url: "https://acme.dev/post", options: { limit: 1 } }]);
   });
 

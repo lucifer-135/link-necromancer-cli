@@ -1,6 +1,6 @@
 /**
  * Tests for src/seance/cdx.ts: séance CDX query options, capture ranking,
- * the id_ capture URL, timestamps, confidence, and the `before` query (R8.13).
+ * the id_ capture URL, timestamps, confidence, and the `before` query.
  */
 
 import { describe, it, expect } from "vitest";
@@ -57,7 +57,7 @@ describe("timestamps", () => {
 });
 
 describe("rawCaptureUrl", () => {
-  it("builds the id_ raw-capture URL (R8.3)", () => {
+  it("builds the id_ raw-capture URL", () => {
     expect(rawCaptureUrl("20190310123456", "https://docs.acme.dev/guide?x=1")).toBe(
       "https://web.archive.org/web/20190310123456id_/https://docs.acme.dev/guide?x=1",
     );
@@ -65,7 +65,7 @@ describe("rawCaptureUrl", () => {
 });
 
 describe("seanceCdxOptions", () => {
-  it("asks for 200 captures closest to linkedAt within 365 days (R8.2)", () => {
+  it("asks for 200 captures closest to linkedAt within 365 days", () => {
     const o = seanceCdxOptions(LINKED_AT);
     expect(o.statusFilter).toEqual([200]);
     expect(o.nearDate?.getTime()).toBe(LINKED_AT.getTime());
@@ -113,7 +113,7 @@ describe("rankCapturesNear", () => {
   });
 });
 
-describe("closeness and seanceConfidence (R8.7)", () => {
+describe("closeness and seanceConfidence", () => {
   it("closeness is 1 on linkedAt, 0.5 at half a year, 0 at and beyond 365 days", () => {
     expect(closeness(LINKED_AT, at(0))).toBe(1);
     expect(closeness(LINKED_AT, at(182.5))).toBeCloseTo(0.5, 10);
@@ -146,7 +146,7 @@ describe("closeness and seanceConfidence (R8.7)", () => {
   });
 });
 
-describe("before query (R8.13)", () => {
+describe("before query", () => {
   const BEFORE = new Date("2021-02-01T00:00:00Z");
 
   it("builds CDX options with the before date, 200 only, newest first", () => {

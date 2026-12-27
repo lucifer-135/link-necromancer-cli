@@ -1,5 +1,5 @@
 /**
- * GitHub owner names in URLs (unbreakable-links R8.4). Route names and
+ * GitHub owner names in URLs. Route names and
  * strings that cannot be GitHub logins are never treated as owners.
  */
 

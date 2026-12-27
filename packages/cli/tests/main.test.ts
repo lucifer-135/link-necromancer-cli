@@ -117,6 +117,21 @@ describe("run", () => {
     }
   });
 
+  it("fix --help exits 0 and prints only the help of fix", async () => {
+    const h = harness(root, noNetworkPorts());
+    expect(await run(["fix", "--help"], h.deps)).toBe(0);
+    expect(h.stdout.text()).toContain("necro fix");
+    expect(h.stdout.text()).toContain("--min-confidence");
+    expect(h.stdout.text()).not.toContain("necro scan");
+    expect(h.stderr.text()).toBe("");
+  });
+
+  it("help alone still prints every command", async () => {
+    const h = harness(root, noNetworkPorts());
+    expect(await run(["help"], h.deps)).toBe(0);
+    for (const name of ["scan", "fix", "check", "baseline", "lock"]) expect(h.stdout.text()).toContain(`necro ${name}`);
+  });
+
   it("a UsageError exits 2 with the message and usage on stderr", async () => {
     const h = harness(root, noNetworkPorts());
     expect(await run(["scan", "--fail-on", "wanderer"], h.deps)).toBe(2);

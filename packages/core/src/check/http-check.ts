@@ -22,7 +22,7 @@ import type { Evidence, VerdictCandidate } from "../types.js";
 
 export { BROWSER_ACCEPT } from "./browser-accept.js";
 
-export const CORE_VERSION = "1.0.9";
+export const CORE_VERSION = "1.0.10";
 /**
  * No project URL is advertised until the public repository exists. Callers
  * that want a contact URL pass a full `userAgent` in HttpCheckOptions.
@@ -298,7 +298,7 @@ const SIGNED_IN_ONLY_PATH = /^\/[^/]+\/[^/]+\/(?:stargazers|watchers)\/?$/;
 
 /**
  * True for GitHub pages that answer 404 to anybody who is not signed in:
- * `/OWNER/REPO/stargazers` and `/OWNER/REPO/watchers` (R5.26). Their 404
+ * `/OWNER/REPO/stargazers` and `/OWNER/REPO/watchers`. Their 404
  * says nothing about the link, like a sign-in page.
  */
 export function isSignedInOnlyGithubPage(url: URL): boolean {

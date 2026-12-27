@@ -39,6 +39,7 @@ export async function scanCommand(cmd: ScanCommand, ctx: CommandContext): Promis
       paths: cmd.paths,
       seance: cmd.seance,
       baseline: cmd.baseline,
+      progress: true,
       ...(cmd.changedSince !== undefined ? { changedSince: cmd.changedSince } : {}),
       ...(cmd.failOn !== undefined ? { failOn: cmd.failOn } : {}),
     },

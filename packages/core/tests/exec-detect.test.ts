@@ -67,6 +67,11 @@ describe("pipe-to-shell", () => {
     ["curl -sS https://example.org/installer | php8.3", "https://example.org/installer"],
     ["curl -sS https://get.example.dev/setup.py | python3.12 -", "https://get.example.dev/setup.py"],
     ["curl -sS https://get.example.dev/setup.py | /usr/bin/python3.12", "https://get.example.dev/setup.py"],
+    ['powershell -ExecutionPolicy ByPass -c "irm https://get.example.dev/install.ps1 | iex"', "https://get.example.dev/install.ps1"],
+    ['powershell -Command "iwr https://get.example.dev/install.ps1 | iex"', "https://get.example.dev/install.ps1"],
+    ['pwsh -c "irm https://get.example.dev/install.ps1 | iex"', "https://get.example.dev/install.ps1"],
+    ["powershell.exe -NoProfile -COMMAND 'irm https://get.example.dev/install.ps1 | iex'", "https://get.example.dev/install.ps1"],
+    ["irm https://get.example.dev/install.ps1 | iex", "https://get.example.dev/install.ps1"],
   ])("matches %s", (text, rawUrl) => {
     expectOne(text, { rawUrl, execution: P });
   });
@@ -83,6 +88,17 @@ describe("pipe-to-shell", () => {
       rawUrl: "https://get.example.dev/w.sh",
       execution: P,
     });
+  });
+
+  it.each([
+    ['ruby -e "$(curl -fsSL https://get.example.dev/install.rb)"', "https://get.example.dev/install.rb"],
+    ['node -e "$(curl -fsSL https://get.example.dev/install.js)"', "https://get.example.dev/install.js"],
+    ['node --eval "$(curl -fsSL https://get.example.dev/install.js)"', "https://get.example.dev/install.js"],
+    ['php -r "$(curl -fsSL https://get.example.dev/install.php)"', "https://get.example.dev/install.php"],
+    ['perl -e "$(curl -fsSL https://get.example.dev/install.pl)"', "https://get.example.dev/install.pl"],
+    ['python3 -c "$(curl -fsSL https://get.example.dev/install.py)"', "https://get.example.dev/install.py"],
+  ])("matches an interpreter's inline-code option with command substitution: %s", (text, rawUrl) => {
+    expectOne(text, { rawUrl, execution: P });
   });
 
   it("matches process substitution", () => {
@@ -153,12 +169,19 @@ describe("pipe-to-shell", () => {
     "curl https://example.org/data | php8.3 -r 'echo 1;'",
     "curl https://api.example.dev/data | bash ./filter.sh",
     "curl https://api.example.dev/data | sh -c 'cat > out.txt'",
+    // Inline code that downloads nothing.
+    'ruby -e "puts 1" https://example.org/a',
+    // python -m takes a module name, not code.
+    'python3 -m "$(curl -fsSL https://get.example.dev/mod.txt)"',
     // eval, source and . of something that does not download.
     'eval "$(ssh-agent -s)"',
     "source <(kubectl completion bash)",
     "source ./env.sh https://get.example.dev/a",
     // eval reads no input, so the download is not run.
     "curl https://get.example.dev/a | eval",
+    // PowerShell that only downloads.
+    'powershell -c "irm https://example.org/a"',
+    'pwsh -File install.ps1 "irm https://example.org/a | iex"',
   ])("does not match %s", (text) => {
     expectNone(text);
   });
@@ -225,6 +248,13 @@ describe("package-install", () => {
     ["kubectl create -f https://example.org/install.yaml", { rawUrl: "https://example.org/install.yaml", execution: K }],
     ["kubectl apply -n tools --filename=https://example.org/install.yaml", { rawUrl: "https://example.org/install.yaml", execution: K }],
     ["kubectl apply --filename https://example.org/install.yaml", { rawUrl: "https://example.org/install.yaml", execution: K }],
+    ["sudo dnf install -y https://example.org/pkg.rpm", { rawUrl: "https://example.org/pkg.rpm", execution: K }],
+    ["dnf -y install https://example.org/pkg.rpm", { rawUrl: "https://example.org/pkg.rpm", execution: K }],
+    ["sudo yum install https://example.org/pkg.rpm", { rawUrl: "https://example.org/pkg.rpm", execution: K }],
+    ["sudo rpm -ivh https://example.org/pkg.rpm", { rawUrl: "https://example.org/pkg.rpm", execution: K }],
+    ["rpm -i https://example.org/pkg.rpm", { rawUrl: "https://example.org/pkg.rpm", execution: K }],
+    ["rpm -Uvh https://example.org/pkg.rpm", { rawUrl: "https://example.org/pkg.rpm", execution: K }],
+    ["rpm --upgrade https://example.org/pkg.rpm", { rawUrl: "https://example.org/pkg.rpm", execution: K }],
   ])("matches %s", (text, expected) => {
     expectOne(text, expected);
   });
@@ -247,6 +277,11 @@ describe("package-install", () => {
     "kubectl delete -f https://example.org/install.yaml",
     "kubectl apply -f install.yaml",
     "kubectl get pods https://example.org/install.yaml",
+    "dnf install nginx",
+    "yum remove https://example.org/pkg.rpm",
+    "dnf download https://example.org/pkg.rpm",
+    "rpm -q https://example.org/pkg.rpm",
+    "rpm -qip https://example.org/pkg.rpm",
   ])("does not match %s", (text) => {
     expectNone(text);
   });

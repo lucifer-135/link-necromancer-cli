@@ -20,7 +20,7 @@ export function runsCodeLabel(
   return kinds.length === 0 ? undefined : `Runs code: ${kinds.join(", ")}`;
 }
 
-/** The R8.5 warning for vampire/namespace-available. */
+/** The warning for vampire/namespace-available. */
 export function namespaceSentence(
   finding: Pick<Finding, "evidence" | "reasonCode">,
 ): string | undefined {
@@ -47,7 +47,7 @@ function cdxDay(timestamp: string): string {
 }
 
 /**
- * Where the drift was measured (R3.6): `links.lock (recorded <date>)` or
+ * Where the drift was measured: `links.lock (recorded <date>)` or
  * `Wayback snapshot <date>`, with the drift value; undefined when no drift
  * was measured.
  */

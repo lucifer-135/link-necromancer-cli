@@ -1,5 +1,5 @@
 /**
- * Template text inside an address (core-engine R2.10). An address built from
+ * Template text inside an address. An address built from
  * a shell, CI or template variable is not a link anybody can follow, so the
  * extractor drops it. A dollar sign or a bracket can be legal in a real
  * address, so only clear template forms count:

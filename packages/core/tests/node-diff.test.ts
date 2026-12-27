@@ -1,6 +1,5 @@
 /**
- * Tests for src/node/diff.ts: unified diff parsing and changed-line filters
- * (correctness properties 4 and 5 of the cli-and-action design).
+ * Tests for src/node/diff.ts: unified diff parsing and changed-line filters.
  */
 
 import { execFileSync } from "node:child_process";

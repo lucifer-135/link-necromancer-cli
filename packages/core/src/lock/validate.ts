@@ -1,5 +1,5 @@
 /**
- * Reader for `links.lock`. The lock is untrusted input (R6).
+ * Reader for `links.lock`. The lock is untrusted input.
  *
  * Order of checks: size, UTF-8 decoding in fatal mode, `JSON.parse`,
  * duplicate keys, root shape, `lockfileVersion`, entry count, then each key

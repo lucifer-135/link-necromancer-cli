@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { CounterBar } from "../../components/CounterBar";
 import { Filters } from "../../components/Filters";
-import { LiveRegion, PROGRESS_INTERVAL_MS, ProgressBar, nextAnnouncement, progressAnnouncement } from "../../components/Progress";
+import { LiveRegion, PROGRESS_INTERVAL_MS, ProgressBar, nextAnnouncement, progressAnnouncement, scanEndAnnouncement } from "../../components/Progress";
 import type { CounterKey } from "../../lib/scan/selectors";
 
 const counts: Record<CounterKey, number> = { vampire: 2, ghost: 12, zombie: 4, wanderer: 3, unknown: 1, alive: 300, unchecked: 5, pending: 673 };
@@ -56,6 +56,13 @@ describe("Progress", () => {
   it("writes the progress announcement", () => {
     expect(progressAnnouncement(counts, 1000)).toBe("Checked 322 of 1,000 links. 2 vampires, 12 ghosts, 4 zombies.");
     expect(progressAnnouncement({ ...counts, vampire: 1, ghost: 0, zombie: 0 }, 10)).toBe("Checked 305 of 10 links. 1 vampire.");
+  });
+
+  it("uses singular link wording when a scan finishes with one link", () => {
+    expect(scanEndAnnouncement("done", 1, 1)).toBe("Finished. Checked 1 of 1 link.");
+    expect(scanEndAnnouncement("cancelled", 0, 1)).toBe("Cancelled: 0 of 1 link checked.");
+    expect(scanEndAnnouncement("done", 340, 1000)).toBe("Finished. Checked 340 of 1,000 links.");
+    expect(scanEndAnnouncement("cancelled", 340, 1000)).toBe("Cancelled: 340 of 1,000 links checked.");
   });
 
   it("announces progress at most every 5 s, and selection or completion at once", () => {

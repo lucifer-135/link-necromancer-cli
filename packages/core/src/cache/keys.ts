@@ -7,7 +7,7 @@ import type { CdxQueryOptions } from "../ports/wayback.js";
 
 const DAY_MS = 86_400_000;
 
-/** TTLs from the design's cache-key table. */
+/** How long each kind of cached result is kept. */
 export const CACHE_TTL_MS = {
   /** HTTP check results: 24 hours. */
   http: DAY_MS,
@@ -38,7 +38,7 @@ function serialiseCdxOptions(options: CdxQueryOptions): string {
   return params.map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&");
 }
 
-/** Builders for the cache keys in the design's cache-key table. */
+/** Builders for the cache keys, one for each kind of cached result. */
 export const cacheKeys = {
   http: (canonicalUrl: string): string => `http:${canonicalUrl}`,
   cdx: (canonicalUrl: string, options: CdxQueryOptions): string =>

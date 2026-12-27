@@ -1,5 +1,5 @@
 /**
- * Occurrences that run code (core change C2): shell code in Markdown,
+ * Occurrences that run code: shell code in Markdown,
  * `<script src>` in HTML, and `uses:` in workflow files.
  */
 

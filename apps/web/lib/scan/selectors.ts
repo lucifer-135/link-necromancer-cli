@@ -12,7 +12,7 @@ import type { WireOccurrence } from "../wire";
 import { findingKey } from "../wire";
 import type { Entry, SavedPlan, ScanState, UncheckedReason } from "./state";
 
-/** Ledger verdict order (Requirement 4.2). Unchecked rows sit with `unknown`. */
+/** Ledger verdict order. Unchecked rows sit with `unknown`. */
 export const LEDGER_ORDER: readonly Verdict[] = ["vampire", "ghost", "zombie", "wanderer", "unknown", "alive"];
 
 export type CounterKey = Verdict | "unchecked" | "pending";
@@ -147,7 +147,7 @@ function text(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
-/** Requirement 4.2: verdict, links that run code, confidence descending, first file:line. Pending rows last, in plan order. */
+/** Ledger order: verdict, links that run code, confidence descending, first file:line. Pending rows last, in plan order. */
 export function compareRows(a: LedgerRow, b: LedgerRow): number {
   const pa = a.status === "pending";
   const pb = b.status === "pending";

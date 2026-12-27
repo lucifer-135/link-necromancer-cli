@@ -1,8 +1,17 @@
 name: CI
 
 on:
+  # Pull requests, also from forks, run through pull_request; a push runs CI
+  # for main only, so a branch or a tag does not run the same commit again.
   push:
+    branches: [main]
   pull_request:
+
+# A new push to a pull request cancels its older run. A run on main always
+# finishes, because it shows whether that commit is good.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   ci:
@@ -34,6 +43,31 @@ jobs:
 
       - name: Lint
         run: pnpm lint
+
+      - name: Test
+        run: pnpm test
+
+  windows:
+    # Its own job, not a matrix of `ci`: the branch rules need that job's exact name.
+    name: Typecheck and Test on Windows
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Enable corepack
+        run: corepack enable
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
 
       - name: Test
         run: pnpm test
