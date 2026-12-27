@@ -463,7 +463,7 @@ export function formatPretty(findings: readonly PrettyFinding[], o: PrettyOption
   const wrap = (prefix: Seg[], body: Seg[], indent: number, gap = "  "): string[] =>
     layout(prefix, body, { color: o.color, width, indent, gap });
 
-  out.push(...wrap([{ text: "Link Necromancer:", style: "bold" }, { text: " " }], [{ text: summary(shown, aliveCount) }], 2, " "));
+  out.push(...wrap([{ text: "Link Necromancer:", style: "bold" }, { text: " " }], [{ text: summary(shown, couldNotDecide.length, notChecked.length, aliveCount) }], 2, " "));
 
   for (const g of groups) {
     out.push("");
@@ -496,9 +496,13 @@ export function formatPretty(findings: readonly PrettyFinding[], o: PrettyOption
   return `${out.join("\n")}\n`;
 }
 
-function summary(shown: readonly PrettyFinding[], aliveCount: number): string {
+function summary(
+  shown: readonly PrettyFinding[],
+  undecidedCount: number,
+  notCheckedCount: number,
+  aliveCount: number,
+): string {
   const decided = shown.filter((f) => f.verdict !== "unknown");
-  const unknownCount = shown.length - decided.length;
   const parts: string[] = [];
   if (decided.length > 0) {
     const counts = DECIDED.map((v) => [v, decided.filter((f) => f.verdict === v).length] as const)
@@ -507,12 +511,13 @@ function summary(shown: readonly PrettyFinding[], aliveCount: number): string {
     parts.push(`${plural(decided.length, "link problem", "link problems")}: ${counts.join(", ")}.`);
     const rc = decided.filter((f) => runsCodeOf(f).length > 0).length;
     if (rc > 0) parts.push(`${plural(rc, "of them runs", "of them run")} code.`);
-  } else if (unknownCount > 0) {
+  } else if (undecidedCount + notCheckedCount > 0) {
     parts.push("No dead links found.");
   } else {
     parts.push("No link problems found.");
   }
-  if (unknownCount > 0) parts.push(`${plural(unknownCount, "link", "links")} could not be decided.`);
+  if (undecidedCount > 0) parts.push(`${plural(undecidedCount, "link", "links")} could not be decided.`);
+  if (notCheckedCount > 0) parts.push(`${plural(notCheckedCount, "link was", "links were")} not checked.`);
   if (aliveCount > 0) parts.push(`${plural(aliveCount, "link", "links")} alive.`);
   return parts.join(" ");
 }
