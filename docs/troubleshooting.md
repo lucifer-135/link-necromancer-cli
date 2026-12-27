@@ -51,3 +51,11 @@ Do not paste private links, tokens or authenticated addresses into a public issu
 ## Reporting a problem
 
 See [SUPPORT.md](../SUPPORT.md) for where and how to report a problem. If a command crashes, run it again with `NECRO_DEBUG=1`, which prints the stack trace of the error, and include that output with secrets removed.
+
+## Will it change my files?
+
+No. `scan` and `check` only report. `fix` rewrites links, and `fix --dry-run` prints what it would do without writing anything, so use that first. `lock` writes `links.lock`, and `baseline` writes `.necromancer-baseline.json`.
+
+## A link was flagged but looks fine
+
+Check that one address on its own with `necro check <url>`. If the verdict still looks wrong, open a Wrong verdict issue and include the address, unless naming it could let someone register the domain or account. In that case, describe it without naming it.
