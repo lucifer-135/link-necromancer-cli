@@ -579,6 +579,23 @@ describe("formatCheck", () => {
 });
 
 describe("formatPretty NOT CHECKED", () => {
+  const notChecked = (n: number) => finding("unknown", "skipped", `https://skipped${n}.example.org/`);
+  const undecided = (n: number) =>
+    finding("unknown", "skipped", `https://challenge${n}.example.org/`, { evidence: { httpStatus: 403 } });
+  const firstLine = (findings: PrettyFinding[]) => formatPretty(findings, plain).split("\n")[0];
+
+  it("counts links that were not checked apart from undecided ones in the first line", () => {
+    expect(firstLine([notChecked(1), undecided(1)])).toBe(
+      "Link Necromancer: No dead links found. 1 link could not be decided. 1 link was not checked.",
+    );
+    expect(firstLine([notChecked(1), notChecked(2)])).toBe(
+      "Link Necromancer: No dead links found. 2 links were not checked.",
+    );
+    expect(firstLine([undecided(1), undecided(2)])).toBe(
+      "Link Necromancer: No dead links found. 2 links could not be decided.",
+    );
+  });
+
   it("lists never-requested skipped links separately from blocked ones", () => {
     const text = formatPretty(
       [
