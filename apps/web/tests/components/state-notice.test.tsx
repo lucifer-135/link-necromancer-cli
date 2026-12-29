@@ -26,7 +26,7 @@ describe("StateNotice", () => {
     const html = render({ kind: "empty", files: 7 });
     expect(html).toContain("No links found in 7 files");
     expect(render({ kind: "empty", files: 1 })).toMatch(/No links found in 1 file\b/);
-    for (const ext of [".md", ".mdx", ".html", ".rst", ".adoc", ".asciidoc", "package.json", ".github/workflows/*.yml", ".github/workflows/*.yaml"]) {
+    for (const ext of [".md", ".mdx", ".html", ".rst", ".adoc", ".asciidoc", "package.json", ".github/workflows/*.yml", ".github/workflows/*.yaml", "action.yml", "action.yaml"]) {
       expect(html).toContain(ext);
     }
   });

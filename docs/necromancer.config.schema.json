@@ -22,7 +22,8 @@
       "default": [
         "**/*.{md,markdown,mdx,html,htm}",
         "**/package.json",
-        ".github/workflows/*.{yml,yaml}"
+        ".github/workflows/*.{yml,yaml}",
+        "**/action.{yml,yaml}"
       ],
       "description": "Globs relative to the current folder. If the original path does not match, the scanner also tries the lower-case path, so the default globs include GUIDE.MD. A list you set replaces the default list."
     },

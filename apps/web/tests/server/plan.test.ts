@@ -325,6 +325,8 @@ describe("POST /api/plan: file selection", () => {
       "sub/package.json",
       ".github/workflows/ci.yml",
       ".github/workflows/release.YAML",
+      "action.yml",
+      "actions/setup/action.yaml",
     ]) {
       expect(isScannablePath(p), p).toBe(true);
     }
@@ -340,6 +342,7 @@ describe("POST /api/plan: file selection", () => {
       "config/ci.yaml",
       ".github/workflows/nested/ci.yml",
       "node_modules/pkg/.github/workflows/ci.yml",
+      "transaction.yml",
     ]) {
       expect(isScannablePath(p), p).toBe(false);
     }

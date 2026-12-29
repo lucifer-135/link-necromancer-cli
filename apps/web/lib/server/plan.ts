@@ -64,8 +64,8 @@ const TEXT_EXTENSIONS: Readonly<Record<string, number>> = {
 const README_GROUP = 0;
 const WORKFLOW_GROUP = 1;
 const PACKAGE_JSON_GROUP = 4;
-/** GitHub Actions workflow files, matching packages/core/src/scannable.ts. */
-const WORKFLOW_PATH = /(?:^|\/)\.github\/workflows\/[^/]+\.ya?ml$/i;
+/** GitHub Actions workflow files and composite actions (`action.yml`), matching packages/core/src/scannable.ts. */
+const WORKFLOW_PATH = /(?:^|\/)(?:\.github\/workflows\/[^/]+|action)\.ya?ml$/i;
 const SYMLINK_MODE = "120000";
 
 function basename(path: string): string {

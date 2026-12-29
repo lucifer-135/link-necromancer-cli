@@ -62,6 +62,8 @@ export const SCANNED_TYPES = [
   "package.json",
   ".github/workflows/*.yml",
   ".github/workflows/*.yaml",
+  "action.yml",
+  "action.yaml",
 ];
 
 function n(count: number): string {
