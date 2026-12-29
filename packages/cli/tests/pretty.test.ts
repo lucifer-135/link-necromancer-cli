@@ -228,6 +228,28 @@ describe("formatPretty", () => {
       expect(formatPretty([f], plain)).toContain("Not checked: not an http(s) link");
     });
 
+    it("says the request failed when DNS resolved and no HTTP status arrived", () => {
+      for (const evidence of [{ dnsResult: "resolved" as const }, { dnsResult: "resolved" as const, ssrfRejected: false }]) {
+        const f = finding("unknown", "skipped", "https://site.example/dropped", { evidence });
+        const out = formatPretty([f], plain);
+        expect(out).toContain("The request failed before the site answered.");
+        expect(out).toContain("It is not counted as dead.");
+        expect(out).not.toContain("Not checked");
+        expect(formatCheck(f, [], { color: false })).toContain("The request failed before the site answered.");
+      }
+    });
+
+    it("keeps SSRF refusals and unresolved DNS failures as not checked", () => {
+      const ssrf = finding("unknown", "skipped", "https://internal.example/a", {
+        evidence: { dnsResult: "resolved", ssrfRejected: true },
+      });
+      expect(formatPretty([ssrf], plain)).toContain("Not checked: the address is private or reserved.");
+      const nx = finding("unknown", "skipped", "https://unknown-tld.example/a", {
+        evidence: { dnsResult: "nxdomain" },
+      });
+      expect(formatPretty([nx], plain)).toContain("Not checked: not an http(s) link");
+    });
+
     it("sanitizes the destination", () => {
       const f = finding("wanderer", "permanent-redirect", "https://site.example/old", {
         evidence: redirected(one, `https://site.example/new${ESC}[31m\u202e`),
@@ -616,6 +638,40 @@ describe("formatPretty NOT CHECKED", () => {
       lineOf(text, "NOT CHECKED"),
     );
     expect(text).toContain("none; this link was not checked");
-    
+  });
+
+  it("lists a dropped connection under COULD NOT DECIDE and keeps SSRF refusals under NOT CHECKED", () => {
+    const dropped = finding("unknown", "skipped", "https://dropped.example.org/a", {
+      evidence: { dnsResult: "resolved" },
+    });
+    const privateHost = finding("unknown", "skipped", "https://private.example.org/a", {
+      evidence: { dnsResult: "resolved", ssrfRejected: true },
+    });
+    const blockedLiteral = finding("unknown", "skipped", "http://127.0.0.1/a", {
+      evidence: { ssrfRejected: true },
+    });
+    const neverRequested = finding("unknown", "skipped", "ftp://files.example.org/a", {
+      evidence: {},
+    });
+    const text = formatPretty([dropped, privateHost, blockedLiteral, neverRequested], plain);
+
+    expect(text.split("\n")[0]).toBe(
+      "Link Necromancer: No dead links found. 1 link could not be decided. 3 links were not checked.",
+    );
+    expect(lineOf(text, "COULD NOT DECIDE")).toBeLessThan(lineOf(text, "https://dropped.example.org/a"));
+    expect(lineOf(text, "https://dropped.example.org/a")).toBeLessThan(lineOf(text, "NOT CHECKED"));
+    expect(lineOf(text, "NOT CHECKED")).toBeLessThan(lineOf(text, "https://private.example.org/a"));
+    expect(lineOf(text, "NOT CHECKED")).toBeLessThan(lineOf(text, "http://127.0.0.1/a"));
+    expect(lineOf(text, "NOT CHECKED")).toBeLessThan(lineOf(text, "ftp://files.example.org/a"));
+
+    const undecidedSection = text.slice(text.indexOf("COULD NOT DECIDE"), text.indexOf("NOT CHECKED"));
+    expect(undecidedSection).toContain("The request failed before the site answered.");
+    expect(undecidedSection).toContain("none; check again later or by hand");
+    expect(undecidedSection).not.toContain("Not checked");
+    expect(undecidedSection).not.toContain("this link was not checked");
+
+    const notCheckedSection = text.slice(text.indexOf("NOT CHECKED"));
+    expect(notCheckedSection).toContain("Not checked: the address is private or reserved.");
+    expect(notCheckedSection).toContain("none; this link was not checked");
   });
 });

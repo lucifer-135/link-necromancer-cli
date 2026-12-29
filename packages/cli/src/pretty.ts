@@ -352,7 +352,9 @@ export function describeNow(f: PrettyFinding): string {
             ? "Not judged: the site answered with a bot challenge page."
             : e.httpStatus !== undefined
               ? `The site answered HTTP ${e.httpStatus}, which does not show whether the page exists.`
-              : "Not checked: not an http(s) link, a reserved name, or ignored by the config.",
+              : e.dnsResult === "resolved"
+                ? "The request failed before the site answered."
+                : "Not checked: not an http(s) link, a reserved name, or ignored by the config.",
       );
       break;
   }
@@ -373,9 +375,16 @@ function bestFix(fixes: readonly FixCandidate[]): FixCandidate | undefined {
   return best;
 }
 
+/** True for a skipped finding whose link was never requested (including SSRF refusals). */
+function isNotChecked(f: PrettyFinding): boolean {
+  if (f.reasonCode !== "skipped") return false;
+  if (f.evidence.ssrfRejected) return true;
+  return f.evidence.httpStatus === undefined && f.evidence.dnsResult !== "resolved";
+}
+
 function fixSegs(f: PrettyFinding, c: FixCandidate | undefined, searched = true): Seg[] {
   if (!c) {
-    if (f.reasonCode === "skipped" && f.evidence.httpStatus === undefined) return [{ text: "none; this link was not checked" }];
+    if (isNotChecked(f)) return [{ text: "none; this link was not checked" }];
     if (f.verdict === "unknown") return [{ text: "none; check again later or by hand" }];
     return [{ text: searched ? "no replacement found" : "not searched; run necro fix --dry-run to look for one" }];
   }
@@ -438,9 +447,7 @@ export function formatPretty(findings: readonly PrettyFinding[], o: PrettyOption
     if (list.length > 0) groups.push({ title: v.toUpperCase(), blurb: GROUP_TEXT[v], style: VERDICT_STYLE[v], findings: list });
   }
   const unknown = shown.filter((f) => f.verdict === "unknown");
-  const notChecked = unknown.filter(
-    (f) => f.reasonCode === "skipped" && f.evidence.httpStatus === undefined,
-  );
+  const notChecked = unknown.filter(isNotChecked);
   const couldNotDecide = unknown.filter((f) => !notChecked.includes(f));
   if (couldNotDecide.length > 0) {
     groups.push({
