@@ -16,25 +16,39 @@ export interface CopyButtonProps {
   className?: string;
 }
 
+export type CopyState = "idle" | "copied" | "failed";
+
+export function copyLabel(state: CopyState): string {
+  if (state === "copied") {
+    return "Copied";
+  }
+  if (state === "failed") {
+    return "Failed";
+  }
+  return "Copy";
+}
+
 export function CopyButton({ text, label = "the text", className = "" }: CopyButtonProps) {
-  const [copied, setCopied] = useState(false);
+  const [state, setState] = useState<CopyState>("idle");
+
   async function copy() {
     try {
       await navigator.clipboard.writeText(text);
-      setCopied(true);
+      setState("copied");
     } catch {
-      setCopied(false);
+      setState("failed");
     }
   }
+
   return (
     <button
       type="button"
       onClick={() => void copy()}
-      onBlur={() => setCopied(false)}
+      onBlur={() => setState("idle")}
       className={`inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-control border border-rule px-3 text-sm text-ink hover:bg-raised ${className}`}
     >
-      {copied ? "Copied" : "Copy"}
-      <span className="sr-only"> {label}</span>
+      {copyLabel(state)}
+      <span className="sr-only"> {state === "failed" ? `to copy ${label}` : label}</span>
     </button>
   );
 }

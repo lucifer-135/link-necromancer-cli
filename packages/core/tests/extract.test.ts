@@ -572,6 +572,37 @@ describe("package.json extraction", () => {
     ]);
   });
 
+  it("keeps balanced parentheses inside person URLs and excludes the outer pair", async () => {
+    const buf = Buffer.from(String.raw`{
+      "author": "Zoë (editor) (https://example.org/Tool_(JS))",
+      "contributors": ["Ada (https:\/\/example.org\/docs(a(b))?lang=en)"],
+      "maintainers": ["Sam (https://example.org/one) (https://example.org/two(x))  "]
+    }`);
+    const occs = await extractUrls(buf, "package.json", noBlame, cfg);
+    assertRanges(buf, occs);
+    expect(occs.map((o) => [o.linkText, o.rawUrl, o.url])).toEqual([
+      ["author", "https://example.org/Tool_(JS)", "https://example.org/Tool_(JS)"],
+      [
+        "contributors[0]",
+        String.raw`https:\/\/example.org\/docs(a(b))?lang=en`,
+        "https://example.org/docs(a(b))?lang=en",
+      ],
+      ["maintainers[0]", "https://example.org/two(x)", "https://example.org/two(x)"],
+    ]);
+  });
+
+  it("skips incomplete or non-final parenthesized person URLs", async () => {
+    const buf = Buffer.from(JSON.stringify({
+      contributors: [
+        "Ada (https://example.org/Tool_(JS)",
+        "Bob (https://example.org/Tool_(JS)))",
+        "Pat (https://example.org/Tool_(JS)) extra",
+        "Jo (https://example.org/Tool_(JS) with spaces)",
+      ],
+    }));
+    expect(await extractUrls(buf, "package.json", noBlame, cfg)).toEqual([]);
+  });
+
   it("accepts funding as a single string or a single object", async () => {
     const a = await extractUrls(
       Buffer.from('{"funding": "https://f.example.org/s"}'),

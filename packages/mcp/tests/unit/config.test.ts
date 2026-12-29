@@ -109,7 +109,15 @@ describe("loadWorkspaceConfig", () => {
     [{ ignoreUrls: ["x".repeat(501)] }],
   ])("rejects out-of-range or mistyped values: %j", async (value) => {
     write(value);
-    await invalid();
+    const err = await invalid();
+    expect(err.message).toMatch(/^necromancer\.config\.json: /);
+    expect(err.message).not.toContain("Invalid config");
+  });
+
+  it("names the config file and the allowed timeout range", async () => {
+    write({ timeoutMs: 5 });
+    const err = await invalid();
+    expect(err.message).toBe("necromancer.config.json: timeoutMs: must be between 1000 and 30000");
   });
 
   it("rejects a file that is not JSON or not an object", async () => {

@@ -4,6 +4,24 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 ## [Unreleased]
 
+## [1.0.11] - 2026-12-27
+
+### Added
+
+- A JSON Schema for `necromancer.config.json`. With its address in `$schema`, an editor completes the keys and marks wrong values. (#208)
+- The address after `deno run` and `deno install` is checked, and is found as code that is installed. (#198)
+
+### Changed
+
+- The first line of the report counts links that were not checked apart from links that could not be decided. (#255)
+- The guide of the command line tool explains each field of the JSON report. (#203)
+
+### Fixed
+
+- In `package.json`, an address with parentheses in the text of `author`, `contributors` or `maintainers` is read as a whole. Before, it was left out. (#256)
+- The web app says "This repository has no files to scan" when a scan finds no file to read. Before, it said "No links found in 0 files". (#253)
+- In the web app, Escape or a click outside the Export menu closes it. (#249)
+
 ## [1.0.10] - 2026-12-27
 
 ### Added
@@ -206,6 +224,7 @@ First release. The file `link-necromancer-cli-1.0.0.tgz` and the Action's `v1` t
 - The web app and the MCP server, as source code.
 
 [Unreleased]: https://github.com/lucifer-135/link-necromancer-cli/commits/main
+[1.0.11]: https://github.com/lucifer-135/link-necromancer-cli/releases/tag/v1.0.11
 [1.0.10]: https://github.com/lucifer-135/link-necromancer-cli/releases/tag/v1.0.10
 [1.0.9]: https://github.com/lucifer-135/link-necromancer-cli/releases/tag/v1.0.9
 [1.0.8]: https://github.com/lucifer-135/link-necromancer-cli/releases/tag/v1.0.8

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { ActionInstall, actionRepoFrom, workflowSnippet } from "../../components/ActionInstall";
+import { ActionInstall, actionRepoFrom, CopyButton, copyLabel, workflowSnippet } from "../../components/ActionInstall";
 import { closesMenu, ExportMenuView } from "../../components/ExportMenu";
 
 describe("closesMenu", () => {
@@ -118,5 +118,18 @@ describe("ActionInstall", () => {
     expect(s).toContain("schedule:");
     expect(s).toContain("'pr'");
     expect(s).toContain("'patrol'");
+  });
+});
+describe("CopyButton", () => {
+  it("returns the label for each copy state", () => {
+    expect(copyLabel("idle")).toBe("Copy");
+    expect(copyLabel("copied")).toBe("Copied");
+    expect(copyLabel("failed")).toBe("Failed");
+  });
+
+  it("renders the idle text and screen-reader label", () => {
+    const html = renderToStaticMarkup(<CopyButton text="x" label="the link" />);
+    expect(html).toContain("Copy");
+    expect(html).toContain("the link");
   });
 });

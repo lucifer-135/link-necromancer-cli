@@ -227,7 +227,13 @@ export function StateNotice({ notice, ...h }: { notice: Notice } & NoticeHandler
       );
     case "empty":
       return (
-        <Frame title={`No links found in ${files(notice.files)}`}>
+        <Frame
+          title={
+            notice.files === 0
+              ? "This repository has no files to scan"
+              : `No links found in ${files(notice.files)}`
+          }
+        >
           <p className="text-sm text-muted">
             File types scanned: <span className="font-mono">{SCANNED_TYPES.join(" ")}</span>
           </p>

@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -25,14 +25,22 @@ function pnpm(args, cwd) {
 
 /** The npx that ships with this Node, run through node so no shell is needed. */
 function npx(args, options) {
+  // An outer npx -c or -p exports npm_config_call or npm_config_package.
+  // The inner npx needs its own command and the tarball in its arguments.
+  const env = { ...options.env };
+  for (const key of Object.keys(env)) {
+    const name = key.toLowerCase();
+    if (name === "npm_config_call" || name === "npm_config_package") delete env[key];
+  }
+  const spawnOptions = { ...options, env, encoding: "utf8" };
   const nodeDir = path.dirname(process.execPath);
   const candidates = [
     path.join(nodeDir, "node_modules", "npm", "bin", "npx-cli.js"),
     path.join(nodeDir, "..", "lib", "node_modules", "npm", "bin", "npx-cli.js"),
   ];
   const cli = candidates.find((file) => fs.existsSync(file));
-  if (cli) return spawnSync(process.execPath, [cli, ...args], { ...options, encoding: "utf8" });
-  return spawnSync("npx", args, { ...options, encoding: "utf8" });
+  if (cli) return spawnSync(process.execPath, [cli, ...args], spawnOptions);
+  return spawnSync("npx", args, spawnOptions);
 }
 
 /** The files of a .tgz as [name, content], read without a tar dependency. */
@@ -76,8 +84,9 @@ beforeAll(() => {
   tarball = path.join(ROOT, "dist", `link-necromancer-${version}.tgz`);
 }, 300_000);
 
-afterAll(() => {
+afterEach(() => {
   if (emptyDir) fs.rmSync(emptyDir, { recursive: true, force: true });
+  emptyDir = undefined;
 });
 
 describe("pack:cli", () => {
@@ -154,7 +163,11 @@ describe("pack:cli", () => {
     expect(readme).not.toMatch(/<(?:img|a)\b/i);
   });
 
-  it("runs with npx from an empty folder outside the repository, offline", () => {
+  it.each([
+    { mode: "directly", outerConfig: {} },
+    { mode: "inside npx -c", outerConfig: { npm_config_call: "pnpm test" } },
+    { mode: "inside npx -p", outerConfig: { npm_config_package: "node" } },
+  ])("runs with npx from an empty folder outside the repository, offline ($mode)", ({ outerConfig }) => {
     emptyDir = fs.mkdtempSync(path.join(os.tmpdir(), "necro-npx-"));
     // On Windows the temporary folder can be on another drive than the
     // repository; path.relative then gives an absolute path, which is outside too.
@@ -169,6 +182,7 @@ describe("pack:cli", () => {
       cwd: emptyDir,
       env: {
         ...process.env,
+        ...outerConfig,
         npm_config_offline: "true",
         npm_config_update_notifier: "false",
         npm_config_cache: path.join(emptyDir, ".npm-cache"),
