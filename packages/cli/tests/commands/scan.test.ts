@@ -191,4 +191,26 @@ describe("scan", () => {
     await writeFiles(root, { "necromancer.config.json": JSON.stringify({ failOn: "ghost" }) });
     expect((await runScan({})).code).toBe(1);
   });
+
+  it("lists a link whose connection was dropped under COULD NOT DECIDE, not NOT CHECKED", async () => {
+    const dropped = "https://docs.acme-tools.dev/dropped";
+    await writeFiles(root, { "docs/a.md": `[dropped](${dropped})\n` });
+    const base = fakePorts({ pages });
+    const ports = {
+      ...base,
+      http: {
+        async fetch() {
+          throw Object.assign(new Error("read ECONNRESET"), { code: "ECONNRESET" });
+        },
+      },
+    };
+    const { code, out } = await runScan({}, harness(root, ports));
+    expect(code).toBe(0);
+    expect(out).toContain("COULD NOT DECIDE (1):");
+    expect(out).toContain("The request failed before the site answered.");
+    expect(out).toContain("none; check again later or by hand");
+    expect(out).not.toContain("NOT CHECKED");
+    expect(out).not.toContain("Not checked");
+    expect(out).not.toContain("this link was not checked");
+  });
 });
