@@ -32,6 +32,8 @@ export type Command =
   | { name: "version" };
 
 export class UsageError extends Error {
+  command?: CommandName;
+
   constructor(message: string) {
     super(message);
     this.name = "UsageError";
@@ -222,6 +224,15 @@ export function parseCommand(argv: readonly string[]): Command {
     throw new UsageError(`Unknown command ${JSON.stringify(first)}. Run "necro help" for usage.`);
   }
 
+  try {
+    return parseKnownCommand(first, rest);
+  } catch (err) {
+    if (err instanceof UsageError) err.command = first;
+    throw err;
+  }
+}
+
+function parseKnownCommand(first: CommandName, rest: string[]): Command {
   if (first === "lock") return parseLock(rest);
 
   const p = parse(first, rest);

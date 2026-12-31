@@ -88,7 +88,7 @@ export async function run(argv: readonly string[], deps: CliDeps): Promise<ExitC
     }
   } catch (err) {
     let text = `necro: ${sanitizeTerminal(describe(err))}\n`;
-    if (err instanceof UsageError) text += `\n${usage()}\n`;
+    if (err instanceof UsageError) text += `\n${usage(err.command)}\n`;
     if (deps.env.NECRO_DEBUG === "1" && err instanceof Error && err.stack !== undefined) {
       text += `${sanitizeTerminal(err.stack, true)}\n`;
     }

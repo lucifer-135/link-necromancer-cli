@@ -140,6 +140,31 @@ describe("run", () => {
     expect(h.stdout.text()).toBe("");
   });
 
+  it.each([
+    { args: ["scan", "--formt", "json"], message: "--formt", option: "--changed-since" },
+    { args: ["scan", "--format", "xml"], message: "--format must be one of", option: "--changed-since" },
+    { args: ["lock", "--check", "--update"], message: "cannot be used together", option: "--no-archive" },
+  ])("prints only the command help for $args", async ({ args, message, option }) => {
+    const h = harness(root, noNetworkPorts());
+    expect(await run(args, h.deps)).toBe(2);
+    const err = h.stderr.text();
+    expect(err).toContain(message);
+    expect(err).toContain(`necro ${args[0]}`);
+    expect(err).toContain(option);
+    expect(err).not.toContain("necro fix");
+    expect(h.stdout.text()).toBe("");
+  });
+
+  it("prints the general usage on stderr after an unknown command", async () => {
+    const h = harness(root, noNetworkPorts());
+    expect(await run(["scna"], h.deps)).toBe(2);
+    const err = h.stderr.text();
+    expect(err).toContain('Unknown command "scna"');
+    expect(err).toContain("necro scan");
+    expect(err).toContain("necro fix");
+    expect(h.stdout.text()).toBe("");
+  });
+
   it("an invalid config (NecroError) exits 2 naming the key", async () => {
     await writeFiles(root, { "necromancer.config.json": JSON.stringify({ seance: { driftThreshold: 3 } }) });
     const h = harness(root, noNetworkPorts());
