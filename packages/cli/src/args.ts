@@ -60,6 +60,7 @@ Paths default to the current directory. Put paths that start with "-" after "--"
 Exit codes: 0 pass, 1 failure threshold met, 2 error.`;
 
 const PATHS_NOTE = `Paths default to the current directory. Put paths that start with "-" after "--".`;
+const DONE_NOTE = "Exit codes: 0 done, 2 error.";
 const EXIT_NOTE = "Exit codes: 0 pass, 1 failure threshold met, 2 error.";
 
 /** One command's usage and one line for each of its flags, from packages/cli/README.md. */
@@ -95,7 +96,7 @@ Options:
   -h, --help                Show this help.
 
 ${PATHS_NOTE}
-${EXIT_NOTE}`,
+${DONE_NOTE}`,
   check: `Usage:
   necro check <url> [--linked-at <ISO 8601 date>] [--format pretty|json]
 
@@ -117,7 +118,7 @@ Options:
   -h, --help   Show this help.
 
 ${PATHS_NOTE}
-${EXIT_NOTE}`,
+${DONE_NOTE}`,
   lock: `Usage:
   necro lock [paths...] [--check | --update [<url>]] [--no-archive]
 
@@ -130,7 +131,7 @@ Options:
   -h, --help        Show this help.
 
 ${PATHS_NOTE}
-${EXIT_NOTE}`,
+Exit codes: 0 pass, 1 lock problem (--check) or page could not be observed again (--update), 2 error.`,
 };
 
 /** The full usage, or the help of one command. */

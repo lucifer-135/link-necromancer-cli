@@ -328,6 +328,19 @@ describe("parseCommand: help and errors", () => {
     expect(parseCommand(argv)).toEqual({ name: "help", command });
   });
 
+  it("only describes a failure threshold for scan and check", () => {
+    for (const name of ["scan", "check"] as const) {
+      expect(usage(name)).toContain("1 failure threshold met");
+    }
+    for (const name of ["fix", "baseline", "lock"] as const) {
+      expect(usage(name)).not.toContain("threshold");
+    }
+  });
+
+  it("explains both ways lock can exit with status 1", () => {
+    expect(usage("lock")).toMatch(/^Exit codes: .*1 .*--check.*--update.*2 error/m);
+  });
+
   const COMMAND_FLAGS: Record<string, string[]> = {
     scan: ["--format", "--output", "--changed-since", "--fail-on", "--no-seance", "--no-baseline"],
     fix: ["--dry-run", "--min-confidence", "--no-seance", "--no-baseline"],
